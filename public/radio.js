@@ -13,6 +13,15 @@
  *
  * While a track is playing, <body> carries .fm-on — the 2D game
  * watches it and silences its own synthesized car radio.
+ *
+ * First load of the 2D game (Daniel, 2026-11-29): the page opts in
+ * with init({ autoplay: true }) and the radio starts ITSELF on
+ * Harmony Corruption instead of leaving the game's sounds in front.
+ * Browsers block sound before the first tap, so init tries to play
+ * at once and, when that is refused, starts on the visitor's first
+ * tap or keypress anywhere. Any deliberate radio control (pause,
+ * tune, skip) cancels the autostart for good — the radio never
+ * fights the listener. Other pages (e.g. /bambam/) don't opt in.
  */
 (function () {
   'use strict';
@@ -98,8 +107,9 @@
     _subs: [],
     _wasPlaying: false,
 
-    init: function () {
-      if (R.audio) return R;
+    init: function (opts) {
+      if (opts && opts.autoplay) R._autoplay = true;
+      if (R.audio) { if (R._autoplay) R._autoplayStart(); return R; }
       var a = R.audio = new Audio();
       a.preload = 'none';
       R.si = 0; R.ti = 0;
@@ -129,7 +139,43 @@
         } catch (e) { /* unsupported action */ }
       }
       R.load(false);
+      if (R._autoplay) R._autoplayStart();
       return R;
+    },
+
+    // First-load autostart (see the header note): try immediately —
+    // a returning visitor's browser may allow it — and if refused,
+    // start on the first genuine tap/keypress. _userDrove is set by
+    // every manual control below and cancels this permanently.
+    _autoplay: false,
+    _userDrove: false,
+    _inAutoplay: false,
+    _disarmAuto: null,
+    _autoplayStart: function () {
+      if (!R.audio || R.playing() || R._userDrove || R._disarmAuto) return;
+      R._inAutoplay = true;
+      R.play();
+      R._inAutoplay = false;
+      var start = function () {
+        R._disarmAutoplay();
+        if (!R._userDrove && !R.playing()) {
+          R._inAutoplay = true;
+          R.play();
+          R._inAutoplay = false;
+        }
+      };
+      R._disarmAuto = function () {
+        window.removeEventListener('pointerdown', start, true);
+        window.removeEventListener('keydown', start, true);
+      };
+      window.addEventListener('pointerdown', start, true);
+      window.addEventListener('keydown', start, true);
+    },
+    _disarmAutoplay: function () {
+      if (R._disarmAuto) { var d = R._disarmAuto; R._disarmAuto = null; d(); }
+    },
+    _drove: function () {
+      if (!R._inAutoplay) { R._userDrove = true; R._disarmAutoplay(); }
     },
 
     /** Subscribe to every state change (called once immediately). */
@@ -164,20 +210,23 @@
       if (play) R.play(); else R._emit();
     },
     play: function () {
+      R._drove();
       if (!R.track()) return;
       if (R.failed) { R.load(true); return; }
       var p = R.audio.play();
       if (p && p.catch) p.catch(function () { R._emit(); });
     },
-    pause: function () { if (R.audio) R.audio.pause(); },
+    pause: function () { R._drove(); if (R.audio) R.audio.pause(); },
     toggle: function () { if (R.playing()) R.pause(); else R.play(); },
     tune: function (i, play) {
+      R._drove();
       R.si = (i + STATIONS.length) % STATIONS.length;
       R.ti = 0;
       R.load(play);
     },
-    select: function (ti, play) { R.ti = ti; R.load(play); },
+    select: function (ti, play) { R._drove(); R.ti = ti; R.load(play); },
     step: function (d) {
+      R._drove();
       var n = STATIONS[R.si].tracks.length;
       if (!n) return;
       R.ti = (R.ti + d + n) % n;
@@ -186,6 +235,7 @@
     /** Like every car stereo: back restarts the song unless you're in
      *  its first few seconds. */
     prev: function () {
+      R._drove();
       if (R.audio.currentTime > 4) { R.audio.currentTime = 0; return; }
       R.step(-1);
     },

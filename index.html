@@ -985,7 +985,12 @@
       // Leaving the tab no longer stops the music: the radio keeps
       // playing over the 2D game, Models, Maps and the 3D tab.
       (function () {
-        var R = window.MVTRadio.init();
+        // First load: the radio starts itself on Harmony Corruption
+        // (CHSR) rather than the game's sounds leading — see the
+        // autostart note in /radio.js. The game silences itself
+        // while the radio plays (body.fm-on), so the song is the
+        // sound of the site from the first tap on.
+        var R = window.MVTRadio.init({ autoplay: true });
         var STATIONS = R.stations;
         var BAND_MIN = 88, BAND_MAX = 108;
         function $(id) { return document.getElementById(id); }
