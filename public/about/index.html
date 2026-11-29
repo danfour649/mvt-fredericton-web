@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About MVT Fredericton — the Fredericton game built from real city data</title>
+<meta name="description" content="MVT Fredericton is a free, browser-playable open-world game set in Fredericton, New Brunswick, built from real GeoNB LiDAR, roads and river data. Play the 2D city, watch the 3D Fredericton (Bam Bam) video, explore models and maps, and hear seven radio stations of original songs.">
+<link rel="canonical" href="https://www.mvtfredericton.ca/about/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MVT Fredericton">
+<meta property="og:title" content="About MVT Fredericton">
+<meta property="og:description" content="A free open-world game set in Fredericton, New Brunswick — the city rebuilt from the province's own LiDAR, road and river data, playable in your browser.">
+<meta property="og:url" content="https://www.mvtfredericton.ca/about/">
+<meta property="og:image" content="https://www.mvtfredericton.ca/bambam/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About MVT Fredericton">
+<meta name="twitter:description" content="Fredericton, rebuilt from real GeoNB data as a free browser game — plus a 3D music video, models, maps and seven radio stations of original songs.">
+<meta name="twitter:image" content="https://www.mvtfredericton.ca/bambam/poster.jpg">
+<meta name="theme-color" content="#0b1009">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": "https://www.mvtfredericton.ca/about/#page",
+      "url": "https://www.mvtfredericton.ca/about/",
+      "name": "About MVT Fredericton",
+      "description": "What MVT Fredericton is, how its Fredericton is built from real GeoNB data, and what is on the site.",
+      "inLanguage": "en",
+      "isPartOf": { "@type": "WebSite", "name": "MVT Fredericton", "url": "https://www.mvtfredericton.ca/" },
+      "mainEntity": { "@id": "https://www.mvtfredericton.ca/#game" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is MVT Fredericton?",
+          "acceptedAnswer": { "@type": "Answer", "text": "MVT Fredericton is an open-world game set in Fredericton, New Brunswick, Canada. The city in the game is built from real provincial data — GeoNB LiDAR building heights and terrain, the New Brunswick road network, 15 cm aerial imagery and measured river soundings — so its streets, landmarks and river are where they really are." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is MVT Fredericton free to play?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The top-down 2D version plays free in your browser at mvtfredericton.ca — no download, no install and no account. Tap or click where you want to go and the car drives itself there." }
+        },
+        {
+          "@type": "Question",
+          "name": "What else is on mvtfredericton.ca?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Alongside the playable 2D game: the Fredericton (Bam Bam) music video shot inside the 3D game, a gallery of the game's 3D models (landmarks, churches, vehicles), an explorable 3D map of downtown Fredericton on GeoNB imagery, and seven FM radio stations playing original songs about Fredericton." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a 3D version of MVT Fredericton?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes — a full 3D version is built in Godot. Its Fredericton (Bam Bam) music video, shot entirely in the 3D game, is on this site, and NB Tech News has covered how its 3D city was built from GeoNB LiDAR." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="/site.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0b1009; color: #eef3e6;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #site-header { position: sticky; }
+  a { color: #ffd23f; }
+  .ab { max-width: 880px; margin: 0 auto; padding: 28px 16px 64px; }
+  .ab-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #b9c8ab; margin: 0 0 12px; }
+  h1 { margin: 0; font-size: clamp(32px, 7vw, 52px); line-height: 1.02; font-weight: 900; letter-spacing: -0.01em; }
+  h1 span { color: #ffd23f; }
+  .ab-lede { font-size: 17px; line-height: 1.6; color: #d7e2cd; max-width: 44em; }
+  h2 { font-size: 22px; margin: 34px 0 10px; }
+  p, li { line-height: 1.6; color: #c3d2b6; font-size: 15.5px; }
+  ul { padding-left: 1.2em; }
+  li { margin: 6px 0; }
+  .ab-cta {
+    display: inline-block; margin-top: 8px; padding: 12px 22px; border-radius: 999px;
+    background: #ffd23f; color: #20180a; font-weight: 800; text-decoration: none;
+  }
+  .ab-cards { display: grid; gap: 10px; margin-top: 14px; }
+  .ab-card {
+    display: block; padding: 14px 16px; text-decoration: none; color: #eef3e6;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px;
+  }
+  .ab-card b { display: block; font-size: 15.5px; }
+  .ab-card span { display: block; font-size: 13px; color: #b9c8ab; margin-top: 2px; }
+  .ab-faq h3 { font-size: 16.5px; margin: 22px 0 6px; color: #fff; }
+  .ab-faq p { margin: 0; }
+  .ab-foot { margin-top: 36px; font-size: 13px; color: #8fa382; line-height: 1.6; }
+  @media (min-width: 720px) { .ab-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header id="site-header">
+  <a class="site-brand" href="/">MVT <span>FREDERICTON</span></a>
+  <nav id="site-tabs" aria-label="Site sections">
+    <a class="tab-link" href="/"><span class="tab-label">Play the game</span></a>
+    <a class="tab-link" href="/bambam/"><span class="tab-label">Bam Bam video</span></a>
+    <a class="tab-link on" href="/about/" aria-current="page"><span class="tab-label">About</span></a>
+  </nav>
+</header>
+<main class="ab">
+  <p class="ab-eyebrow">About the game</p>
+  <h1>MVT <span>Fredericton</span></h1>
+  <p class="ab-lede">MVT Fredericton is an open-world game set in Fredericton, New Brunswick, Canada — and the city in it is not drawn from imagination. It is rebuilt from New Brunswick's own open survey data: LiDAR-measured buildings and terrain, the provincial road network, 15&nbsp;cm aerial imagery and measured soundings of the Wolastoq (Saint John River). Queen Street is Queen Street, one-way where the real one is.</p>
+  <p><a class="ab-cta" href="/">▶ Play free in your browser</a></p>
+
+  <h2>Play the 2D city</h2>
+  <p>The landing page at <a href="https://www.mvtfredericton.ca/">mvtfredericton.ca</a> is the game itself: a top-down, GTA&nbsp;1-style Fredericton that runs in your browser with no download, no install and no account. Earn $250,000 across the district — payphone missions, the chop shop, crates and Kill Frenzies — mind your wanted stars, and get to the EXIT to clear it. Tap where you want to go and the car drives itself there.</p>
+
+  <h2>How the city is built</h2>
+  <ul>
+    <li><b>Buildings &amp; ground</b> — GeoNB's LiDAR-derived building footprints, each extruded to its measured height (roof elevation minus ground elevation), over terrain from the same survey: 414 LiDAR tiles and 26.3 billion points over the city.</li>
+    <li><b>Roads</b> — the New Brunswick Road Network, with real names, lane counts, speed limits and one-way flow; the game's traffic and routing run on it.</li>
+    <li><b>Imagery</b> — GeoNB orthophotos at 0.15&nbsp;m per pixel, the ground truth the world is checked against.</li>
+    <li><b>The river</b> — the Wolastoq's bed through Fredericton is sampled from Canadian Hydrographic Service NONNA soundings, mostly 2–8&nbsp;m deep in the channel.</li>
+    <li><b>Trees</b> — positions and heights from a LiDAR canopy model; species from the City of Fredericton's inventory of 21,186 city-managed trees, which is why autumn colour varies species by species.</li>
+  </ul>
+  <p>The data work lives in the open-source <a href="https://maps-of-nb.vercel.app">Maps of New Brunswick</a> project, and <a href="https://nbtechnews.ca/articles/mvt-fredericton-bam-bam-3d-preview-2026">NB Tech News has the full story of how the 3D city was built</a>.</p>
+
+  <h2>Also on this site</h2>
+  <div class="ab-cards">
+    <a class="ab-card" href="/bambam/"><b>Fredericton (Bam Bam) — the music video</b><span>The town anthem, shot entirely inside the 3D game: the Beaverbrook, the Legislature, City Hall, the Cathedral, the walking bridge and Killarney Lake.</span></a>
+    <a class="ab-card" href="/#models"><b>The models</b><span>Fredericton landmarks, churches and vehicles as explorable 3D models — the Fredericton Transit XDE40 bus, Christ Church Cathedral, the jet and more.</span></a>
+    <a class="ab-card" href="/#maps"><b>The maps</b><span>Downtown Fredericton in 3D on GeoNB's own imagery, every building at its LiDAR-measured height.</span></a>
+    <a class="ab-card" href="/#radio"><b>FM radio</b><span>Seven stations of original songs about Fredericton, playing on a car-radio head unit — and the music keeps playing while you drive.</span></a>
+  </div>
+
+  <h2>The 3D game</h2>
+  <p>MVT Fredericton also exists as a full 3D game built in Godot&nbsp;4.7 — the version the Bam Bam video was shot in, with landmarks such as Christ Church Cathedral, Wilmot United and St. Dunstan's modelled in Blender. The web version on this site is its top-down companion: the same city, the same data, playable anywhere.</p>
+
+  <section class="ab-faq" aria-label="Frequently asked questions">
+    <h2>Questions</h2>
+    <h3>What is MVT Fredericton?</h3>
+    <p>An open-world game set in Fredericton, New Brunswick, built from real provincial data — GeoNB LiDAR, the New Brunswick road network, aerial imagery and river soundings — so its streets, landmarks and river are where they really are.</p>
+    <h3>Is it free to play?</h3>
+    <p>Yes. The 2D version plays free in your browser at mvtfredericton.ca — no download, install or account.</p>
+    <h3>What else is on the site?</h3>
+    <p>The Fredericton (Bam Bam) music video from the 3D game, a 3D model gallery, an explorable 3D map of downtown, and seven FM stations of original Fredericton songs.</p>
+    <h3>Is there a 3D version?</h3>
+    <p>Yes — a full 3D version built in Godot. Its Bam Bam music video is on this site, and NB Tech News covered how its city was built from LiDAR.</p>
+  </section>
+
+  <p class="ab-foot">MVT Fredericton is an independent project by FUKD Entertainment, run by <a href="https://www.aoenterprises.ca/">Anthony &amp; Omolola Enterprises Inc.</a> Data: © GeoNB / Service New Brunswick under the Open Government Licence – New Brunswick; bathymetry © Canadian Hydrographic Service (NONNA); mission coordinates © OpenStreetMap contributors (ODbL).</p>
+</main>
+</body>
+</html>

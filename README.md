@@ -1,5 +1,7 @@
 # MVT Fredericton Web
 
+**▶ Play it live: [mvtfredericton.ca](https://www.mvtfredericton.ca/)** — free in your browser, no download. [About the game](https://www.mvtfredericton.ca/about/) · [Bam Bam music video](https://www.mvtfredericton.ca/bambam/)
+
 A minimalist, web-playable, top-down (GTA 1 style) take on **MVT Fredericton** —
 drive and walk the real streets of downtown Fredericton, New Brunswick, in your
 browser. Real building footprints and real roads, sprites not dots, pursuing
