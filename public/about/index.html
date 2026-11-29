@@ -51,6 +51,11 @@
         },
         {
           "@type": "Question",
+          "name": "Is there a GTA Fredericton game?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes — MVT Fredericton is the game people mean by GTA Fredericton: a GTA 1-style open-world game with payphone missions, a chop shop, wanted stars and police pursuit, set on Fredericton's real streets and playable free in your browser. It is an independent game made in Fredericton and is not affiliated with Rockstar Games." }
+        },
+        {
+          "@type": "Question",
           "name": "Is there a 3D version of MVT Fredericton?",
           "acceptedAnswer": { "@type": "Answer", "text": "Yes — a full 3D version is built in Godot. Its Fredericton (Bam Bam) music video, shot entirely in the 3D game, is on this site, and NB Tech News has covered how its 3D city was built from GeoNB LiDAR." }
         }
@@ -82,6 +87,15 @@
     display: inline-block; margin-top: 8px; padding: 12px 22px; border-radius: 999px;
     background: #ffd23f; color: #20180a; font-weight: 800; text-decoration: none;
   }
+  .ab-oss {
+    display: flex; gap: 14px; align-items: center; margin-top: 22px; padding: 16px 18px;
+    background: rgba(255,210,63,0.08); border: 1.5px solid #ffd23f; border-radius: 14px;
+    text-decoration: none; color: #eef3e6;
+  }
+  .ab-oss svg { flex: none; width: 38px; height: 38px; }
+  .ab-oss b { display: block; font-size: 17px; color: #fff; }
+  .ab-oss span { display: block; font-size: 14px; color: #d7e2cd; line-height: 1.5; margin-top: 2px; }
+  .ab-oss u { color: #ffd23f; }
   .ab-cards { display: grid; gap: 10px; margin-top: 14px; }
   .ab-card {
     display: block; padding: 14px 16px; text-decoration: none; color: #eef3e6;
@@ -113,6 +127,11 @@
   <p class="ab-lede">MVT Fredericton is an open-world game set in Fredericton, New Brunswick, Canada — and the city in it is not drawn from imagination. It is rebuilt from New Brunswick's own open survey data: LiDAR-measured buildings and terrain, the provincial road network, 15&nbsp;cm aerial imagery and measured soundings of the Wolastoq (Saint John River). Queen Street is Queen Street, one-way where the real one is.</p>
   <p><a class="ab-cta" href="/">▶ Play free in your browser</a></p>
 
+  <a class="ab-oss" href="https://github.com/danfour649/mvt-fredericton-web">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffd23f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>
+    <span><b>Open source — the whole 2D game</b><span>MVT Fredericton Web is open-sourced: the full game code, the city-generation pipeline and the tests. Read it, fork it, or file an issue — <u>github.com/danfour649/mvt-fredericton-web</u></span></span>
+  </a>
+
   <h2>Play the 2D city</h2>
   <p>The landing page at <a href="https://www.mvtfredericton.ca/">mvtfredericton.ca</a> is the game itself: a top-down, GTA&nbsp;1-style Fredericton that runs in your browser with no download, no install and no account. Earn $250,000 across the district — payphone missions, the chop shop, crates and Kill Frenzies — mind your wanted stars, and get to the EXIT to clear it. Tap where you want to go and the car drives itself there.</p>
 
@@ -128,6 +147,7 @@
 
   <h2>Also on this site</h2>
   <div class="ab-cards">
+    <a class="ab-card" href="/gta-fredericton/"><b>GTA Fredericton</b><span>Looking for the GTA Fredericton game? This is it — the GTA-style Fredericton, explained: what you do, how the city was built, and how to play.</span></a>
     <a class="ab-card" href="/bambam/"><b>Fredericton (Bam Bam) — the music video</b><span>The town anthem, shot entirely inside the 3D game: the Beaverbrook, the Legislature, City Hall, the Cathedral, the walking bridge and Killarney Lake.</span></a>
     <a class="ab-card" href="/#models"><b>The models</b><span>Fredericton landmarks, churches and vehicles as explorable 3D models — the Fredericton Transit XDE40 bus, Christ Church Cathedral, the jet and more.</span></a>
     <a class="ab-card" href="/#maps"><b>The maps</b><span>Downtown Fredericton in 3D on GeoNB's own imagery, every building at its LiDAR-measured height.</span></a>
@@ -145,11 +165,13 @@
     <p>Yes. The 2D version plays free in your browser at mvtfredericton.ca — no download, install or account.</p>
     <h3>What else is on the site?</h3>
     <p>The Fredericton (Bam Bam) music video from the 3D game, a 3D model gallery, an explorable 3D map of downtown, and seven FM stations of original Fredericton songs.</p>
+    <h3>Is there a GTA Fredericton game?</h3>
+    <p>Yes — this is it. MVT Fredericton is the GTA-style Fredericton people search for as "GTA Fredericton": payphone missions, a chop shop, wanted stars and police pursuit on the city's real streets, free in your browser. It's an independent game made in Fredericton, not affiliated with Rockstar Games. More on the <a href="/gta-fredericton/">GTA Fredericton page</a>.</p>
     <h3>Is there a 3D version?</h3>
     <p>Yes — a full 3D version built in Godot. Its Bam Bam music video is on this site, and NB Tech News covered how its city was built from LiDAR.</p>
   </section>
 
-  <p class="ab-foot">MVT Fredericton is an independent project by FUKD Entertainment, run by <a href="https://www.aoenterprises.ca/">Anthony &amp; Omolola Enterprises Inc.</a> Data: © GeoNB / Service New Brunswick under the Open Government Licence – New Brunswick; bathymetry © Canadian Hydrographic Service (NONNA); mission coordinates © OpenStreetMap contributors (ODbL).</p>
+  <p class="ab-foot">MVT Fredericton is an independent project by FUKD Entertainment, run by <a href="https://www.aoenterprises.ca/">Anthony &amp; Omolola Enterprises Inc.</a> The 2D game is open source on GitHub: <a href="https://github.com/danfour649/mvt-fredericton-web">danfour649/mvt-fredericton-web</a>. Data: © GeoNB / Service New Brunswick under the Open Government Licence – New Brunswick; bathymetry © Canadian Hydrographic Service (NONNA); mission coordinates © OpenStreetMap contributors (ODbL).</p>
 </main>
 </body>
 </html>
