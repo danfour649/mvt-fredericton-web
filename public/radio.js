@@ -65,7 +65,9 @@
       ['When Evening Falls', 'when-evening-falls.ogg'],
       ['God of the Living Waters', 'god-of-the-living-waters.ogg'],
       ['Cod Be With You', 'cod-be-with-you.ogg'],
-      ['Bless Me Father', 'bless-me-father.ogg']
+      ['Bless Me Father', 'bless-me-father.ogg'],
+      ['Sunday-sized Pour', 'sunday-sized-pour.ogg'],
+      ['Just a Drop', 'just-a-drop.ogg']
     ]}
   ];
 
