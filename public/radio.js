@@ -147,6 +147,14 @@
     // a returning visitor's browser may allow it — and if refused,
     // start on the first genuine tap/keypress. _userDrove is set by
     // every manual control below and cancels this permanently.
+    //
+    // The starter listens for click as well as pointerdown, and
+    // stays armed until playback actually begins: on touch devices
+    // Chrome grants media activation to the click that follows a
+    // tap, NOT to the tap's pointerdown — a pointerdown-only starter
+    // fired, called play(), was refused and disarmed, leaving the
+    // game sounds in front (Daniel's phone, 2026-11-29; reproduced
+    // in an incognito touch-emulation context before this fix).
     _autoplay: false,
     _userDrove: false,
     _inAutoplay: false,
@@ -157,18 +165,21 @@
       R.play();
       R._inAutoplay = false;
       var start = function () {
-        R._disarmAutoplay();
-        if (!R._userDrove && !R.playing()) {
-          R._inAutoplay = true;
-          R.play();
-          R._inAutoplay = false;
-        }
+        if (R._userDrove || R.playing()) { R._disarmAutoplay(); return; }
+        R._inAutoplay = true;
+        R.play();
+        R._inAutoplay = false;
+        // Stay armed: if this gesture didn't carry media activation
+        // (a touch pointerdown), the click behind it still can.
+        // _emit disarms the moment playback truly starts.
       };
       R._disarmAuto = function () {
         window.removeEventListener('pointerdown', start, true);
+        window.removeEventListener('click', start, true);
         window.removeEventListener('keydown', start, true);
       };
       window.addEventListener('pointerdown', start, true);
+      window.addEventListener('click', start, true);
       window.addEventListener('keydown', start, true);
     },
     _disarmAutoplay: function () {
@@ -182,6 +193,7 @@
     on: function (fn) { R._subs.push(fn); fn(R); },
     _emit: function () {
       var on = R.playing();
+      if (on) R._disarmAutoplay(); // autostart achieved; never re-arm
       if (on !== R._wasPlaying) {
         R._wasPlaying = on;
         document.documentElement.classList.toggle('fm-on', on);
