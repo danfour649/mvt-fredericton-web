@@ -17,6 +17,47 @@
     <meta name="twitter:description" content="The playable top-down Fredericton, seven radio stations of original songs, the 3D music video, models and maps." />
     <meta name="twitter:image" content="https://www.mvtfredericton.ca/bambam/poster.jpg" />
     <meta name="theme-color" content="#0b1009" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://www.mvtfredericton.ca/#website",
+          "url": "https://www.mvtfredericton.ca/",
+          "name": "MVT Fredericton",
+          "alternateName": "MVTF",
+          "description": "The official site of MVT Fredericton, a browser-playable open-world game set in Fredericton, New Brunswick, Canada.",
+          "inLanguage": "en"
+        },
+        {
+          "@type": "VideoGame",
+          "@id": "https://www.mvtfredericton.ca/#game",
+          "name": "MVT Fredericton",
+          "alternateName": "MVTF",
+          "url": "https://www.mvtfredericton.ca/",
+          "description": "A top-down, GTA 1-style game set in a real-data Fredericton, New Brunswick — buildings, roads and terrain built from GeoNB LiDAR, aerial imagery and river soundings. Play the 2D city free in your browser, watch the 3D game's Fredericton (Bam Bam) music video, explore the 3D models and maps, and listen to seven radio stations of original Fredericton songs.",
+          "image": "https://www.mvtfredericton.ca/bambam/poster.jpg",
+          "applicationCategory": "Game",
+          "operatingSystem": "Web browser",
+          "gamePlatform": "Web browser",
+          "genre": ["Action", "Driving", "Open world"],
+          "playMode": "SinglePlayer",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD", "availability": "https://schema.org/InStock" },
+          "author": { "@type": "Organization", "name": "FUKD Entertainment" },
+          "publisher": { "@type": "Organization", "name": "FUKD Entertainment" },
+          "contentLocation": {
+            "@type": "City",
+            "name": "Fredericton",
+            "address": { "@type": "PostalAddress", "addressLocality": "Fredericton", "addressRegion": "NB", "addressCountry": "CA" }
+          },
+          "isPartOf": { "@id": "https://www.mvtfredericton.ca/#website" }
+        }
+      ]
+    }
+    </script>
     <link rel="stylesheet" href="/site.css" />
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -36,7 +77,7 @@
          /bambam/ preview page in-app, so the radio plays on through it.
          The mini radio at the header's end is built by /radio.js. -->
     <header id="site-header">
-      <div class="site-brand">MVT <span>FREDERICTON</span></div>
+      <h1 class="site-brand">MVT <span>FREDERICTON</span></h1>
       <nav id="site-tabs" aria-label="Site sections">
         <button type="button" data-view="game" class="on"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.2" r=".6"/><circle cx="18" cy="13.8" r=".6"/></svg></span><span class="tab-label">2D</span></button>
         <button type="button" data-view="3d" class="tab-3d"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9.2"/></svg></span><span class="tab-label">3D</span><span class="tab-new">New</span></button>
@@ -101,7 +142,7 @@
     <section id="view-models" class="showcase" hidden>
       <div class="sc-inner models-inner">
         <header class="sc-hero">
-          <h1>The models</h1>
+          <h2 class="sc-title">The models</h2>
           <p class="sc-sub">Custom Fredericton landmarks and vehicles, hand-built for MVT Fredericton in the model pipeline — the real game GLBs, streamed from the assets host. Drag to orbit, pinch or scroll to zoom. Every church has an interior too.</p>
           <nav class="sc-jump" aria-label="Jump to a group">
             <button type="button" data-jump="mg-vehicles">Vehicles &amp; aircraft</button>
@@ -333,7 +374,7 @@
 
     <section id="view-maps" class="showcase" hidden>
       <div class="sc-inner">
-        <h1>The maps</h1>
+        <h2 class="sc-title">The maps</h2>
         <p class="sc-sub">MVT Fredericton isn't drawn from imagination. The city in the game is baked from New Brunswick's own open survey data — the provincial road network, province-wide LiDAR, aerial orthophotos and measured river soundings — catalogued source by source in the <a href="https://maps-of-nb.vercel.app">Maps of New Brunswick</a> project. Here is that same data, live:</p>
 
         <div id="maps-map" role="img" aria-label="3D map of downtown Fredericton on GeoNB imagery, buildings at their LiDAR-measured heights"></div>
@@ -655,6 +696,8 @@
     </div>
     <div id="help" title="Controls">
       <span id="help-full" hidden>
+        <h3>About MVT Fredericton</h3>
+        <p><b>MVT Fredericton</b> is an open-world game set in Fredericton, New Brunswick, Canada, playable free in your browser at mvtfredericton.ca. The top-down 2D city is built from real GeoNB data — LiDAR-measured buildings, the provincial road network, 15&nbsp;cm aerial imagery and measured Wolastoq (Saint John River) soundings — so Queen Street, the Westmorland Street and Bill Thorpe walking bridges, Christ Church Cathedral, the Legislature and Killarney Lake are where they really are. This site is also home to the 3D game's <i>Fredericton (Bam Bam)</i> music video, its 3D models and maps, and seven FM radio stations of original Fredericton songs.</p>
         <h3>How to play</h3>
         <p><b>Goal: earn $250,000</b> (top-left), then get to the <b>EXIT</b> point to clear the district. The gold arrow at the screen edge points to your current objective.</p>
         <h3>Get work</h3>
