@@ -369,6 +369,65 @@ body { font-family: system-ui, sans-serif; }
 #ctl-right button.mute-btn.muted .i-slash { display: block; }
 #ctl-right button.mute-btn.muted .i-waves { display: none; }
 #ctl-right button.mute-btn.muted { opacity: 0.6; }
+/* Radio button + the little in-game player (Daniel, 2026-11-29).
+   The button matches the mute button's 56px target; its dot lights
+   gold while the radio plays. The player anchors above the whole
+   right cluster so it never covers a driving control, and every
+   target inside it is ≥44px. */
+#ctl-right button.radio-btn {
+  width: 56px; height: 56px; padding: 0; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+#ctl-right button.radio-btn svg {
+  width: 27px; height: 27px; fill: none; stroke: #fff;
+  stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
+#ctl-right button.radio-btn .radio-dot {
+  position: absolute; top: 7px; right: 7px; width: 9px; height: 9px;
+  border-radius: 50%; background: rgba(255,255,255,0.35); display: none;
+}
+#ctl-right button.radio-btn.playing .radio-dot { display: block; background: #ffd23f; }
+#ctl-right button.radio-btn.open { border-color: #ffd23f; opacity: 1; }
+#gradio {
+  position: absolute; right: 0; bottom: calc(100% + 12px); width: 276px;
+  pointer-events: auto; z-index: 40;
+  background: rgba(8, 11, 6, 0.92); border: 2px solid rgba(255, 210, 63, 0.65);
+  border-radius: 16px; padding: 12px; color: #fff;
+  font: 600 13px system-ui, sans-serif;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+}
+#gradio[hidden] { display: none; }
+#gradio .gr-top {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+}
+#gradio .gr-station { font: 800 14px system-ui, sans-serif; color: #ffd23f; }
+#gradio .gr-state { font-size: 10px; letter-spacing: 0.12em; opacity: 0.75; }
+#gradio .gr-track {
+  margin-top: 3px; font-size: 13px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+#gradio .gr-ctl { display: flex; gap: 8px; margin-top: 10px; }
+#gradio .gr-ctl button {
+  flex: 1; height: 44px; padding: 0; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+#gradio .gr-ctl svg {
+  width: 21px; height: 21px; fill: none; stroke: #fff;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+#gradio .gr-ctl #gr-play svg { fill: #fff; stroke: none; }
+#gradio .gr-ctl #gr-play .i-pause { display: none; }
+#gradio .gr-ctl #gr-play.playing .i-pause { display: block; }
+#gradio .gr-ctl #gr-play.playing .i-play { display: none; }
+#gradio .gr-presets {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+}
+#gradio .gr-presets button {
+  flex: 1 1 22%; height: 40px; padding: 2px 0; border-radius: 9px;
+  font: 800 11px system-ui, sans-serif; line-height: 1.15;
+}
+#gradio .gr-presets button small { display: block; font-weight: 600; opacity: 0.7; }
+#gradio .gr-presets button.on { background: rgba(255, 210, 63, 0.8); color: #20180a; border-color: #ffd23f; }
 /* v0.31 tilt: while DRIVING under the tilt scheme the sensors own
    steering — the stick zone must not capture left-side touches at
    all (the wheel is a mirror of the tilt value, not a control).

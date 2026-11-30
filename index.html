@@ -646,13 +646,35 @@
             <button id="btn-fire" type="button" class="round fire-btn" aria-label="fire weapon">FIRE</button>
           </div>
         </div>
-        <!-- Game-sound mute (Daniel, 2026-11-23): below the E button,
-             outside the state groups so it shows in car and foot
-             states alike — and it survives the follow scheme's trim,
-             which hides every #ctl-right button except the E buttons
-             and this one. Same setting as the ? overlay's checkbox. -->
+        <!-- Sound row (Daniel, 2026-11-23; radio added 2026-11-29):
+             below the E button, outside the state groups so it shows
+             in car and foot states alike — and it survives the follow
+             scheme's trim, which hides every #ctl-right button except
+             the E buttons and these. The mute is the site's ONE sound
+             switch (same setting as the ? overlay's Sound checkbox):
+             it silences the game AND the FM radio, which is what
+             plays on first load now. The radio button opens a little
+             in-game player (#gradio) for changing stations without
+             leaving the game. -->
         <div class="ctl-row mute-row">
-          <button id="btn-mute" type="button" class="round mute-btn" aria-label="Mute game sounds" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-spk" d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z"/><path class="i-waves" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="i-slash" d="M4.5 4.5l15 15"/></svg></button>
+          <button id="btn-radio" type="button" class="round radio-btn" aria-label="Open the radio player" aria-expanded="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="13" rx="2.5"/><path d="M6.5 8 17 3.5"/><circle cx="15.5" cy="14.5" r="3"/><path d="M5.8 12.5h3.6M5.8 15.5h3.6M5.8 18.2h3.6"/></svg><span class="radio-dot" aria-hidden="true"></span></button>
+          <button id="btn-mute" type="button" class="round mute-btn" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-spk" d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z"/><path class="i-waves" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="i-slash" d="M4.5 4.5l15 15"/></svg></button>
+        </div>
+        <!-- The little in-game radio player: station + track, station
+             and track skipping, play/pause, one-tap presets. Wired in
+             main.ts onto the shared /radio.js engine — the same radio
+             as the FM tab and the header mini player. -->
+        <div id="gradio" hidden role="dialog" aria-label="Radio player">
+          <div class="gr-top"><span class="gr-station" id="gr-station">—</span><span class="gr-state" id="gr-state">PAUSED</span></div>
+          <div class="gr-track" id="gr-track">—</div>
+          <div class="gr-ctl">
+            <button id="gr-st-prev" type="button" aria-label="Previous station"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6l-6 6 6 6M20 6l-6 6 6 6"/></svg></button>
+            <button id="gr-prev" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+            <button id="gr-play" type="button" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+            <button id="gr-next" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+            <button id="gr-st-next" type="button" aria-label="Next station"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6l6 6-6 6M4 6l6 6-6 6"/></svg></button>
+          </div>
+          <div class="gr-presets" id="gr-presets" role="group" aria-label="Stations"></div>
         </div>
       </div>
       <!-- Follow scheme (the default): no zone of its own — taps

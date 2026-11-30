@@ -120,6 +120,13 @@
       });
       var vol = parseInt(recall('mvt-radio-volume') || '80', 10);
       if (!(vol >= 0 && vol <= 100)) vol = 80;
+      // The game's Sound setting is the site's one mute (Daniel,
+      // 2026-11-29: the onscreen mute button must mute the radio
+      // too, now that the radio is what plays on first load). The
+      // game owns the 'mvt-audio' key; honour it from the first
+      // frame so even an immediate autoplay starts muted for a
+      // viewer who muted on a previous visit.
+      a.muted = recall('mvt-audio') === 'off';
       // iOS ignores element volume (hardware buttons only): probe it,
       // so the UIs can hide a slider that would do nothing.
       a.volume = 0.5;
@@ -211,6 +218,7 @@
       if (!R.track()) return 'COMING SOON';
       if (R.failed) return 'NO SIGNAL';
       if (!R.playing()) return 'PAUSED';
+      if (R.audio.muted) return 'MUTED';
       return R.loading() ? 'TUNING…' : 'PLAYING';
     },
 
@@ -263,6 +271,15 @@
       R.audio.volume = Math.max(0, Math.min(100, v)) / 100;
       remember('mvt-radio-volume', String(Math.round(v)));
     },
+    /** The site's one mute (the game's Sound setting / onscreen
+     *  mute button) drives this too — see the init note. Muting is
+     *  not pausing: the song keeps its place, sound just stops. */
+    setMuted: function (m) {
+      if (!R.audio) return;
+      R.audio.muted = !!m;
+      R._emit();
+    },
+    muted: function () { return !!R.audio && !!R.audio.muted; },
     volume: function () { return Math.round(R.audio.volume * 100); },
 
     _mediaSession: function () {
