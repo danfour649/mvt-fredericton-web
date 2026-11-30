@@ -105,6 +105,11 @@ export interface HudState {
   ammo: number | null;
   /** v0.30: armour pool (absorbs on-foot damage before health). */
   armour: number;
+  /** On-foot health 0..100. In the snapshot since 2026-11-29:
+   *  police return fire was draining it invisibly — the HUD had
+   *  no field for it, so taking fire looked like nothing happened
+   *  (Daniel's report). */
+  playerHealth: number;
   /** v0.30: holding a Get Outta Jail Free card. */
   jailCard: boolean;
   /** v0.30: class of the driven car (radio station source), null on foot. */
@@ -1787,7 +1792,47 @@ export class Game {
       if (stars === 0 && d > 200) continue;
       // Ramming.
       if (this.ramCooldown === 0) {
-        if (this.drivenCar && d < 3.5) {
+        if (this.drivenCar && d < 3.5 && cop.roadblock) {
+          // Roadblock resistance (Daniel, 2026-11-29: "you can ram
+          // straight thru a police road block with no resistance").
+          // The pursuit formula below keys damage off the COP's
+          // speed — a parked block car has none, so it did ~nothing
+          // and never slowed the player. A block is an obstacle:
+          // the impact kills most of the player's speed, hurts BOTH
+          // cars (a determined player can wreck a gap open, at a
+          // price), and shoves the block car a little. Short
+          // cooldown so sustained contact keeps resisting instead
+          // of letting the player lean through between hits.
+          this.ramCooldown = 0.45;
+          cop.ramCooldown = 0.45;
+          const mine = this.drivenCar;
+          const impact = Math.abs(mine.speed);
+          this.damageCar(mine, 3 + impact * 1.6);
+          this.damageCop(cop, 2 + impact * 2.2, true);
+          if (this.drivenCar === mine) {
+            // Shove the block car along the player's travel.
+            const tv = Math.hypot(mine.vel.x, mine.vel.z);
+            if (tv > 0.01) {
+              const shove = Math.min(0.9, impact * 0.09);
+              cop.pos = {
+                x: cop.pos.x + (mine.vel.x / tv) * shove,
+                z: cop.pos.z + (mine.vel.z / tv) * shove,
+              };
+            }
+            mine.speed *= 0.22;
+            mine.vel = { x: mine.vel.x * 0.22, z: mine.vel.z * 0.22 };
+            // Never leave the cars interpenetrated.
+            const away = { x: mine.pos.x - cop.pos.x, z: mine.pos.z - cop.pos.z };
+            const al = Math.hypot(away.x, away.z);
+            if (al > 0.001 && al < 2.7) {
+              mine.pos = {
+                x: cop.pos.x + (away.x / al) * 2.7,
+                z: cop.pos.z + (away.z / al) * 2.7,
+              };
+            }
+          }
+          this.showToast('Roadblock!');
+        } else if (this.drivenCar && d < 3.5) {
           this.ramCooldown = 0.9;
           cop.ramCooldown = 0.9;
           const mine = this.drivenCar;
@@ -2615,6 +2660,7 @@ export class Game {
       weaponName: this.loadout.def.name,
       ammo: this.loadout.def.usesAmmo ? this.loadout.ammo[this.loadout.weapon] : null,
       armour: Math.round(this.armour),
+      playerHealth: Math.round(this.playerHealth),
       jailCard: this.jailCard,
       carClass: this.drivenCar ? this.drivenCar.classId : null,
       frenzy: this.frenzy

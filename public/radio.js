@@ -89,6 +89,16 @@
   // Per-viewer convenience only: the volume.
   function recall(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function remember(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+  // Session state: the radio persists across page-to-page
+  // navigation (Daniel, 2026-11-29: going to the About page killed
+  // a playing song — it should persist on all pages). A full page
+  // load destroys the Audio element, so the cue (station, track,
+  // position, playing, muted) is kept in sessionStorage and the
+  // next page's init restores it and resumes — immediately where
+  // the browser allows, on the first tap where it doesn't (the
+  // autostart starter doubles as the resume path).
+  function recallS(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+  function rememberS(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } }
 
   function fmt(s) {
     if (!isFinite(s)) return '-:--';
@@ -120,13 +130,24 @@
       });
       var vol = parseInt(recall('mvt-radio-volume') || '80', 10);
       if (!(vol >= 0 && vol <= 100)) vol = 80;
+      // Restore the session cue if the visitor is mid-song on
+      // another page of the site (see the persistence note above).
+      var saved = null;
+      try { saved = JSON.parse(recallS('mvt-radio-state') || 'null'); } catch (e) { saved = null; }
+      if (saved && Date.now() - (saved.ts || 0) < 2 * 3600 * 1000
+          && STATIONS[saved.si] && STATIONS[saved.si].tracks[saved.ti]) {
+        R.si = saved.si;
+        R.ti = saved.ti;
+        R._resumeT = saved.t || 0;
+        R._resumePlaying = !!saved.playing;
+      }
       // The game's Sound setting is the site's one mute (Daniel,
       // 2026-11-29: the onscreen mute button must mute the radio
       // too, now that the radio is what plays on first load). The
       // game owns the 'mvt-audio' key; honour it from the first
       // frame so even an immediate autoplay starts muted for a
       // viewer who muted on a previous visit.
-      a.muted = recall('mvt-audio') === 'off';
+      a.muted = recall('mvt-audio') === 'off' || !!(saved && saved.muted);
       // iOS ignores element volume (hardware buttons only): probe it,
       // so the UIs can hide a slider that would do nothing.
       a.volume = 0.5;
@@ -146,8 +167,36 @@
         } catch (e) { /* unsupported action */ }
       }
       R.load(false);
-      if (R._autoplay) R._autoplayStart();
+      if (R._resumeT > 1) {
+        var seek = function () {
+          try { a.currentTime = R._resumeT; } catch (e) { /* not ready */ }
+          a.removeEventListener('loadedmetadata', seek);
+        };
+        a.addEventListener('loadedmetadata', seek);
+      }
+      // Keep the saved cue fresh: on pagehide, on play/pause
+      // transitions (_emit) and every few seconds while playing.
+      window.addEventListener('pagehide', function () { R._saveState(); });
+      var lastSave = 0;
+      a.addEventListener('timeupdate', function () {
+        var now = Date.now();
+        if (now - lastSave > 4000) { lastSave = now; R._saveState(); }
+      });
+      // Resuming a song the visitor already had playing outranks
+      // the fresh-load autostart; either way the same starter runs
+      // (immediate attempt + first-gesture fallback).
+      if (R._resumePlaying || R._autoplay) R._autoplayStart();
       return R;
+    },
+
+    _resumeT: 0,
+    _resumePlaying: false,
+    _saveState: function () {
+      if (!R.audio) return;
+      rememberS('mvt-radio-state', JSON.stringify({
+        si: R.si, ti: R.ti, t: R.audio.currentTime || 0,
+        playing: R.playing(), muted: !!R.audio.muted, ts: Date.now()
+      }));
     },
 
     // First-load autostart (see the header note): try immediately —
@@ -203,6 +252,7 @@
       if (on) R._disarmAutoplay(); // autostart achieved; never re-arm
       if (on !== R._wasPlaying) {
         R._wasPlaying = on;
+        R._saveState();
         document.documentElement.classList.toggle('fm-on', on);
         if (document.body) document.body.classList.toggle('fm-on', on);
         try { window.dispatchEvent(new CustomEvent('mvt-radio-playing', { detail: on })); } catch (e) { /* old engines */ }

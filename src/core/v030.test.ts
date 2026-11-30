@@ -471,3 +471,59 @@ describe('v0.30 radio mapping', () => {
     expect(noteHz(55, 0)).toBe(55);
   });
 });
+
+describe('2026-11-29 field reports (Daniel)', () => {
+  it('police return fire visibly drains on-foot health, and the HUD reports it', () => {
+    const g = new Game(toyWorld(), new MemoryStorage());
+    // On foot, no armour, 4 stars, one cop holding at 10 m.
+    g.wanted.heat = 4;
+    const cop = spawnCop({ x: g.playerPos.x + 10, z: g.playerPos.z }, Math.PI);
+    g.cops.push(cop);
+    const realRandom = Math.random;
+    Math.random = () => 0; // every shot hits; cooldown jitter minimal
+    try {
+      for (let i = 0; i < 30 && g.playerHealth >= 100; i++) {
+        cop.pos = { x: g.playerPos.x + 10, z: g.playerPos.z };
+        cop.shootCd = 0;
+        g.wanted.heat = 4;
+        g.update(0.05);
+      }
+    } finally {
+      Math.random = realRandom;
+    }
+    expect(g.playerHealth).toBeLessThan(100);
+    expect(g.hud().playerHealth).toBe(Math.round(g.playerHealth));
+  });
+
+  it('a roadblock car resists ramming: speed dies, both cars take damage', () => {
+    const g = new Game(toyWorld(), new MemoryStorage());
+    const car = g.cars.filter((c) => c.kind === 'parked')
+      .find((c) => Math.cos(c.heading) < -0.99) ?? g.cars.find((c) => c.kind === 'parked')!;
+    car.stolen = true;
+    g.drivenCar = car;
+    g.playerPos = { ...car.pos };
+    // A roadblock cop parked 3 m dead ahead of the driven car.
+    const ahead = {
+      x: car.pos.x + Math.cos(car.heading) * 3,
+      z: car.pos.z + Math.sin(car.heading) * 3,
+    };
+    const cop = spawnCop(ahead, car.heading + Math.PI / 2);
+    cop.roadblock = true;
+    g.cops.push(cop);
+    (g as unknown as { roadblockCd: number }).roadblockCd = 999;
+    const copHealth0 = cop.health;
+    const carHealth0 = car.health;
+    const copPos0 = { ...cop.pos };
+    g.carInput = { throttle: 1, steer: 0 };
+    g.wanted.heat = 3;
+    // Accelerate into the block over ~1.5 s of game time.
+    for (let i = 0; i < 30; i++) g.update(0.05);
+    // The block must have bitten: the car is far slower than a free
+    // 1.5 s full-throttle run, and the impact cost both cars health.
+    expect(Math.abs(car.speed)).toBeLessThan(6);
+    expect(car.health).toBeLessThan(carHealth0);
+    expect(cop.health).toBeLessThan(copHealth0);
+    // And the block car got shoved — it did not stay ghost-still.
+    expect(dist(cop.pos, copPos0)).toBeGreaterThan(0.05);
+  });
+});
