@@ -49,8 +49,7 @@
       ['The Bridge Is Breathing', 'the-bridge-is-breathing.ogg'],
       ['Thick Enough', 'thick-enough.ogg'],
       ['Get Me Out of My Mind', 'get-me-out-of-my-mind.ogg'],
-      ['Drawn Back Down', 'drawn-back-down.ogg'],
-      ['Testing for Echo', 'testing-for-echo.ogg']
+      ['Drawn Back Down', 'drawn-back-down.ogg']
     ]},
     { call: 'CFHA', freq: '91.7', name: 'Folk & Roots', tracks: [
       ['Eight Metres Rising (The 2018 Freshet)', 'eight-metres-rising.ogg'],
