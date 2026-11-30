@@ -1808,6 +1808,9 @@ export class Game {
           const mine = this.drivenCar;
           const impact = Math.abs(mine.speed);
           this.damageCar(mine, 3 + impact * 1.6);
+          // Same driver-injury rule as a pursuit ram: a hard
+          // roadblock impact costs the driver health too.
+          if (impact > 5) this.hurtPlayer(Math.round((3 + impact * 1.6) * 0.25));
           this.damageCop(cop, 2 + impact * 2.2, true);
           if (this.drivenCar === mine) {
             // Shove the block car along the player's travel.
@@ -1837,7 +1840,16 @@ export class Game {
           cop.ramCooldown = 0.9;
           const mine = this.drivenCar;
           const rel = Math.max(0, Math.abs(cop.speed) - Math.abs(mine.speed)) + Math.abs(cop.speed) * 0.4;
-          this.damageCar(mine, 4 + rel * 1.4);
+          const ramDmg = 4 + rel * 1.4;
+          this.damageCar(mine, ramDmg);
+          // The driver takes a cut of every police ram (Daniel,
+          // 2026-11-30: hits never moved his hit points — all ram
+          // damage used to land on the car's health alone, which
+          // the HUD barely shows, and the driver's own health only
+          // moved if the car actually exploded). A quarter of the
+          // impact, so repeated rams visibly eat the ❤ readout and
+          // can kill you before the car gives up.
+          this.hurtPlayer(Math.round(ramDmg * 0.25));
           // v0.25 fix (still load-bearing): the ram's damage used
           // to be able to null drivenCar mid-loop (the old instant
           // wreck ejected the player) and the shove then threw,
@@ -1855,9 +1867,18 @@ export class Game {
           cop.angVel *= 0.4;
           this.showToast('Police ram!');
         } else if (!this.drivenCar && d < 2.4) {
-          if (Math.abs(cop.speed) > 5) {
+          if (Math.abs(cop.speed) > 2.5) {
+            // A police car hitting you on foot ALWAYS costs health
+            // (Daniel, 2026-11-30: "getting hit by police cars
+            // doesn't seem to take hit points away"). The old gate
+            // needed cop speed > 5, but a cop pacing in for the bust
+            // (throttle 0.25 under 7 m) usually arrives slower than
+            // that, so most contacts were free. Damage now scales
+            // with the cop's speed from a much lower gate: a rolling
+            // contact still knocks you down and away, a fast one
+            // can nearly kill you outright.
             this.ramCooldown = 0.9;
-            this.hurtPlayer(22);
+            this.hurtPlayer(Math.round(6 + Math.abs(cop.speed) * 1.8));
             const away = {
               x: this.playerPos.x - cop.pos.x,
               z: this.playerPos.z - cop.pos.z,
@@ -1871,15 +1892,24 @@ export class Game {
       }
       // v0.30 return fire: at 4+ stars the police shoot at a
       // player on foot (GTA 1's shoot-on-sight tier). Deliberately
-      // survivable: one shot per cop per ~2 s, accuracy falls with
-      // distance, armour eats it first. In a car they still ram.
+      // survivable only if you MOVE: accuracy falls with distance,
+      // armour eats it first. In a car they still ram.
       cop.shootCd = Math.max(0, cop.shootCd - dt);
       if (stars >= 4 && !this.drivenCar && cop.shootCd <= 0 && d < 34 && d > 2.6) {
-        cop.shootCd = 1.7 + Math.random() * 1.2;
+        // Buffed 2026-11-30 (Daniel: being shot "doesn't take hit
+        // points away or ever kill you"). The old numbers — 7 dmg,
+        // a shot every ~2.3 s, ~49% hits at 10 m — gave one cop
+        // ~1.5 HP/s against a 6 HP/s regen that restarts after any
+        // 5 s lull: a full minute of standing in one cop's fire at
+        // 10 m only reached ~51 HP in simulation. Now: 10 dmg,
+        // a shot every ~1.6 s, better accuracy — one cop kills a
+        // stationary target in well under a minute, and the 4-star
+        // tier brings several.
+        cop.shootCd = 1.25 + Math.random() * 0.75;
         this.fx.push({ kind: 'muzzle', pos: { ...cop.pos }, t: 0, ttl: 0.09 });
         this.fx.push({ kind: 'tracer', pos: { ...cop.pos }, to: { ...this.playerPos }, t: 0, ttl: 0.12 });
-        if (Math.random() < Math.max(0.15, 0.6 - d * 0.011)) {
-          this.hurtPlayer(7);
+        if (Math.random() < Math.max(0.3, 0.68 - d * 0.012)) {
+          this.hurtPlayer(10);
           this.showToast('Taking police fire!');
         }
       }

@@ -80,6 +80,16 @@ export function updateCop(
   // timer) can happen; point-blank and facing away: reverse out.
   let throttle = 1;
   if (d < 7) throttle = 0.25;
+  // Closing-speed discipline (2026-11-30): flat-out to 7 m meant
+  // arriving at ~40 m/s, blowing straight past a stationary player
+  // and orbiting ~200 m away while the heat melted off — police
+  // pressure (and police damage) simply vanished after the first
+  // pass. Brake when the closing speed is too high for the gap,
+  // coast in through the last stretch, so the cop actually STAYS
+  // on the player: contact, return fire and the bust can all land.
+  const speed = Math.abs(cop.speed);
+  if (d < 14) throttle = Math.min(throttle, 0.3);
+  if (d < 30 && speed > Math.max(6, d * 0.55)) throttle = -0.55;
   if (d < 3.2 && Math.abs(err) > 2.2) throttle = -0.7;
   const stepped = stepCar(world, cop, { throttle, steer }, dt);
   cop.pos = stepped.car.pos;
