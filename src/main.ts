@@ -496,7 +496,7 @@ async function boot(): Promise<void> {
     // accepting a wheel event over a panel would freeze the panel's
     // scroll (Daniel's report, 2026-11-19: "the game takes over
     // scroll control").
-    if (t.closest('#site-header, .showcase, #help, #overlay, #loading, #pager')) return false;
+    if (t.closest('#site-header, .showcase, #help, #overlay, #loading, #pager, #gradio')) return false;
     return true;
   }
   function applyDesiredZoom(v: number): void {
@@ -615,7 +615,7 @@ async function boot(): Promise<void> {
     // Same chrome exclusion as zoomSurfaceOk: taps and drags that
     // start on the header or inside a showcase panel never plant a
     // drive target behind them (2026-11-19).
-    if (t.closest('#site-header, .showcase, #help, #overlay, #loading, #pager')) return false;
+    if (t.closest('#site-header, .showcase, #help, #overlay, #loading, #pager, #gradio')) return false;
     return true;
   }
   function followPointAt(clientX: number, clientY: number): void {
@@ -1017,24 +1017,111 @@ async function boot(): Promise<void> {
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   const audioToggle = el('audio-toggle') as HTMLInputElement;
   // The bottom-right mute button (below the E button in #ctl-right)
-  // and the ? overlay's checkbox are two faces of the one setting.
+  // and the ? overlay's checkbox are two faces of the one setting —
+  // and since 2026-11-29 that setting is the site's ONE sound
+  // switch: it also mutes the FM radio (/radio.js), which is what
+  // plays on first load now. Daniel: "the onscreen mute button
+  // needs to mute the radio now."
   const muteBtn = el('btn-mute') as HTMLButtonElement;
+  interface RadioApi {
+    stations: { call: string; freq: string; name: string }[];
+    si: number;
+    on(fn: (r: RadioApi) => void): void;
+    station(): { call: string; freq: string; name: string };
+    track(): [string, string] | undefined;
+    playing(): boolean;
+    stateLabel(): string;
+    play(): void; pause(): void; toggle(): void;
+    tune(i: number, play: boolean): void;
+    step(d: number): void; prev(): void;
+    setMuted(m: boolean): void; muted(): boolean;
+  }
+  const radio = (): RadioApi | undefined =>
+    (window as unknown as { MVTRadio?: RadioApi }).MVTRadio;
   const syncAudioChrome = (): void => {
     audioToggle.checked = audioOn;
     muteBtn.classList.toggle('muted', !audioOn);
     muteBtn.setAttribute('aria-pressed', String(!audioOn));
-    muteBtn.setAttribute('aria-label', audioOn ? 'Mute game sounds' : 'Unmute game sounds');
+    muteBtn.setAttribute('aria-label', audioOn ? 'Mute sound' : 'Unmute sound');
   };
   const setAudioOn = (on: boolean): void => {
     audioOn = on;
     store.set('mvt-audio', on ? 'on' : 'off');
     if (!on) audio.silence();
     else audio.refreshMaster();
+    radio()?.setMuted(!on);
     syncAudioChrome();
   };
   syncAudioChrome();
+  radio()?.setMuted(!audioOn);
   audioToggle.addEventListener('change', () => setAudioOn(audioToggle.checked));
   muteBtn.addEventListener('click', () => setAudioOn(!audioOn));
+
+  // The little in-game radio player (Daniel, 2026-11-29: "make it a
+  // little radio player where the player can change stations") —
+  // #gradio, opened by the radio button beside the mute. A view onto
+  // the same /radio.js engine as the FM tab and the header mini
+  // player; the game keeps running under it, and taps inside it (or
+  // the outside tap that closes it) never reach the driving layer.
+  const radioBtn = el('btn-radio') as HTMLButtonElement;
+  const gradio = el('gradio');
+  const grStation = el('gr-station');
+  const grState = el('gr-state');
+  const grTrack = el('gr-track');
+  const grPlay = el('gr-play') as HTMLButtonElement;
+  const grPresets = el('gr-presets');
+  const setGradioOpen = (open: boolean): void => {
+    gradio.hidden = !open;
+    radioBtn.classList.toggle('open', open);
+    radioBtn.setAttribute('aria-expanded', String(open));
+  };
+  radioBtn.addEventListener('click', () => setGradioOpen(Boolean(gradio.hidden)));
+  grPlay.addEventListener('click', () => radio()?.toggle());
+  el('gr-st-prev').addEventListener('click', () => { const r = radio(); if (r) r.tune(r.si - 1, true); });
+  el('gr-st-next').addEventListener('click', () => { const r = radio(); if (r) r.tune(r.si + 1, true); });
+  el('gr-prev').addEventListener('click', () => radio()?.prev());
+  el('gr-next').addEventListener('click', () => radio()?.step(1));
+  // Taps inside the player are the player's — never a drive input.
+  gradio.addEventListener('pointerdown', (e) => e.stopPropagation());
+  // Light dismiss, mini-player rules: the closing tap is eaten so
+  // it can't also send the car somewhere.
+  let eatClick = false;
+  window.addEventListener('pointerdown', (e) => {
+    if (gradio.hidden) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (gradio.contains(t) || radioBtn.contains(t))) return;
+    setGradioOpen(false);
+    e.stopPropagation();
+    e.preventDefault();
+    eatClick = true;
+  }, true);
+  window.addEventListener('click', (e) => {
+    if (eatClick) { eatClick = false; e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  const r0 = radio();
+  if (r0) {
+    r0.stations.forEach((st, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = `${st.call}<small>${st.freq}</small>`;
+      b.setAttribute('aria-label', `${st.call} ${st.freq}, ${st.name}`);
+      b.addEventListener('click', () => { if (i !== r0.si || !r0.playing()) r0.tune(i, true); });
+      grPresets.appendChild(b);
+    });
+    r0.on((r) => {
+      const st = r.station();
+      grStation.textContent = `${st.call} ${st.freq} · ${st.name}`;
+      grTrack.textContent = r.track() ? r.track()![0] : '— songs coming soon —';
+      grState.textContent = r.stateLabel();
+      const on = r.playing();
+      radioBtn.classList.toggle('playing', on);
+      grPlay.classList.toggle('playing', on);
+      grPlay.setAttribute('aria-label', on ? 'Pause' : 'Play');
+      grPresets.querySelectorAll('button').forEach((b, i) => {
+        b.classList.toggle('on', i === r.si);
+      });
+    });
+  }
   // Input readout (v0.27): live STEER / THR / WHEEL° / km/h corner
   // box for diagnosing real-device input. Persisted, default OFF.
   let readoutOn = store.get('mvt-input-readout') === 'on';
