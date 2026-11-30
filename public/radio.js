@@ -39,8 +39,7 @@
       ['High Water', 'high-water.ogg'],
       ['Harmony Corruption', 'harmony-corruption.ogg'],
       ['Fredericton (Bam Bam)', 'fredericton-bambam-a.ogg'],
-      ['He Took My Name at Marysville', 'he-took-my-name-at-marysville.ogg'],
-      ['Five Stars on Queen Street', 'five-stars-on-queen-street.ogg']
+      ['He Took My Name at Marysville', 'he-took-my-name-at-marysville.ogg']
     ]},
     { call: 'CHSR', freq: '97.9', name: 'Campus / Grunge', tracks: [
       ['Beach Goth Party', 'beach-goth-party.ogg'],
@@ -51,7 +50,6 @@
       ['Thick Enough', 'thick-enough.ogg'],
       ['Get Me Out of My Mind', 'get-me-out-of-my-mind.ogg'],
       ['Drawn Back Down', 'drawn-back-down.ogg'],
-      ['Fourth Floor, Head Hall', 'fourth-floor-head-hall.ogg'],
       ['Testing for Echo', 'testing-for-echo.ogg']
     ]},
     { call: 'CFHA', freq: '91.7', name: 'Folk & Roots', tracks: [
@@ -60,14 +58,11 @@
       ['Two Days on the Nashwaak (1696)', 'two-days-on-the-nashwaak.ogg'],
       ['Twenty Shillings (Benedict Arnold)', 'twenty-shillings.ogg'],
       ['Pointe-Sainte-Anne (1759)', 'pointe-sainte-anne.ogg'],
-      ['Fiesta on the Wolastoq', 'fiesta-on-the-wolastoq.ogg'],
-      ['Mactaquac (The Valley They Flooded)', 'mactaquac.ogg']
+      ['Fiesta on the Wolastoq', 'fiesta-on-the-wolastoq.ogg']
     ]},
     { call: 'CFLO', freq: '94.3', name: 'Soul & World', tracks: [
       ["One Good Eye (Willie O'Ree)", 'one-good-eye.ogg'],
-      ['Light the River (Diwali in Fredericton)', 'light-the-river.ogg'],
-      ['Lagos to the Wolastoq', 'lagos-to-the-wolastoq.ogg'],
-      ['Saturday Morning (Boyce Market)', 'saturday-morning-boyce-market.ogg']
+      ['Light the River (Diwali in Fredericton)', 'light-the-river.ogg']
     ]},
     { call: 'CFSE', freq: '89.5', name: 'Francophone', tracks: [
       ['Ej Drive à Fredericton', 'ej-drive-a-fredericton.ogg'],
@@ -75,8 +70,7 @@
       ['Le Reel de Paquetville', 'le-reel-de-paquetville.ogg'],
       ['Mon Truck, Mon Ski-Doo, Ma Blonde', 'mon-truck.ogg'],
       ['Bleu Nuit', 'bleu-nuit.ogg'],
-      ["Ça Roule à l'Envers", 'ca-roule-a-lenvers.ogg'],
-      ['Râpée à Minuit', 'rapee-a-minuit.ogg']
+      ["Ça Roule à l'Envers", 'ca-roule-a-lenvers.ogg']
     ]},
     { call: 'CKCH', freq: '102.9', name: 'Sunday / Church', tracks: [
       ['Seventy-One Years to the Water', 'seventy-one-years-to-the-water.ogg'],
