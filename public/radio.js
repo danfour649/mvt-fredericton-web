@@ -68,7 +68,6 @@
       ['Bleu Nuit', 'bleu-nuit.ogg'],
       ["Ça Roule à l'Envers", 'ca-roule-a-lenvers.ogg']
     ]},
-    { call: 'CWOL', freq: '95.7', name: 'Wolastoqey', tracks: [] },
     { call: 'CKCH', freq: '102.9', name: 'Sunday / Church', tracks: [
       ['Seventy-One Years to the Water', 'seventy-one-years-to-the-water.ogg'],
       ['O King of Mercy', 'o-king-of-mercy-a.ogg'],
