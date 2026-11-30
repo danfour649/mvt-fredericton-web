@@ -34,13 +34,14 @@
     { call: 'CROC', freq: '98.5', name: 'Classic Rock', tracks: [
       ['Callie (506-555-0169)', 'callie-506-cr2.ogg'],
       ['High Water', 'high-water.ogg'],
-      ['Fiesta on the Wolastoq', 'fiesta-on-the-wolastoq.ogg'],
+      ['Harmony Corruption', 'harmony-corruption.ogg'],
       ['Fredericton (Bam Bam)', 'fredericton-bambam-a.ogg'],
       ['He Took My Name at Marysville', 'he-took-my-name-at-marysville.ogg']
     ]},
     { call: 'CHSR', freq: '97.9', name: 'Campus / Grunge', tracks: [
       ['Beach Goth Party', 'beach-goth-party.ogg'],
       ['Harmony Corruption', 'harmony-corruption.ogg'],
+      ['Fiesta on the Wolastoq', 'fiesta-on-the-wolastoq.ogg'],
       ['Woke Up in the Snowbank', 'woke-up-in-the-snowbank.ogg'],
       ['The Bridge Is Breathing', 'the-bridge-is-breathing.ogg'],
       ['Thick Enough', 'thick-enough.ogg'],
@@ -51,7 +52,8 @@
       ['Eight Metres Rising (The 2018 Freshet)', 'eight-metres-rising.ogg'],
       ["Marysville (Boss Gibson's Town)", 'marysville.ogg'],
       ['Two Days on the Nashwaak (1696)', 'two-days-on-the-nashwaak.ogg'],
-      ['Twenty Shillings (Benedict Arnold)', 'twenty-shillings.ogg']
+      ['Twenty Shillings (Benedict Arnold)', 'twenty-shillings.ogg'],
+      ['Fiesta on the Wolastoq', 'fiesta-on-the-wolastoq.ogg']
     ]},
     { call: 'CFLO', freq: '94.3', name: 'Soul & World', tracks: [
       ["One Good Eye (Willie O'Ree)", 'one-good-eye.ogg'],
