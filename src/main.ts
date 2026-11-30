@@ -1847,7 +1847,7 @@ async function boot(): Promise<void> {
       hudStars.textContent = '★'.repeat(hud.stars) + '☆'.repeat(5 - hud.stars);
       hudLives.textContent = '♥'.repeat(Math.max(0, hud.lives));
       hudSpeed.textContent = hud.inCar
-        ? `${hud.reversing ? 'R · ' : ''}${hud.speedKmh} km/h${hud.carHealth !== null && hud.carHealth < 45 ? ` · car ${hud.carHealth}%` : ''}`
+        ? `${hud.reversing ? 'R · ' : ''}${hud.speedKmh} km/h${hud.carHealth !== null ? ` · car ${hud.carHealth}%` : ''}`
         : '';
       goalFill.style.width = `${Math.round(hud.goalPct * 100)}%`;
       // Pager: only when it has something to say — and only while
@@ -1873,7 +1873,10 @@ async function boot(): Promise<void> {
       // Gear line (v0.30): weapon + ammo on foot, armour/card always.
       {
         const bits = [
-          hud.inCar ? '' : `❤ ${hud.playerHealth}`,
+          // Health shows in AND out of the car (2026-11-30):
+          // police rams now injure the driver too, and a ❤ that
+          // only appears on foot read as "hits cost nothing".
+          `❤ ${hud.playerHealth}`,
           hud.inCar
             ? ''
             : `${hud.weaponId === 'fists' ? '👊' : '🔫'} ${hud.weaponName}${hud.ammo !== null ? ` · ${hud.ammo}` : ''}`,

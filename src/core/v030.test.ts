@@ -527,3 +527,59 @@ describe('2026-11-29 field reports (Daniel)', () => {
     expect(dist(cop.pos, copPos0)).toBeGreaterThan(0.05);
   });
 });
+
+describe('2026-11-30 field reports (Daniel)', () => {
+  it('one cop’s return fire kills a player who stays in range', () => {
+    // Real gameplay, no forced hits: the player keeps ~12 m from a
+    // single pursuing cop at 4 stars (out of bust reach, in firing
+    // range) and never fights back. Before the 2026-11-30 buff a
+    // full minute of this left the player at ~51 HP — the regen
+    // out-healed the fire, so being shot could never kill you.
+    const g = new Game(toyWorld(), new MemoryStorage());
+    g.wanted.heat = 4;
+    const cop = spawnCop({ x: g.playerPos.x + 12, z: g.playerPos.z }, Math.PI);
+    g.cops.push(cop);
+    for (let i = 0; i < 90 * 20 && g.lives >= 5; i++) {
+      g.cops = g.cops.filter((c) => c === cop);
+      g.playerPos = { x: cop.pos.x - 12, z: cop.pos.z };
+      g.update(0.05);
+    }
+    expect(g.lives).toBeLessThan(5);
+  });
+
+  it('a police car hitting you on foot costs health', () => {
+    // 1 star: no return fire, no roadblocks — the only thing that
+    // can hurt the stationary player is the cop car itself.
+    const g = new Game(toyWorld(), new MemoryStorage());
+    g.wanted.heat = 1;
+    const cop = spawnCop({ x: g.playerPos.x + 25, z: g.playerPos.z }, Math.PI);
+    g.cops.push(cop);
+    let minHealth = 100;
+    for (let i = 0; i < 20 * 20; i++) {
+      g.update(0.05);
+      minHealth = Math.min(minHealth, g.playerHealth);
+      if (minHealth < 100) break;
+    }
+    expect(minHealth).toBeLessThanOrEqual(85);
+  });
+
+  it('police rams injure the driver, not just the car', () => {
+    const g = new Game(toyWorld(), new MemoryStorage());
+    const car = g.cars.find((c) => c.kind === 'parked')!;
+    car.stolen = true;
+    g.drivenCar = car;
+    g.playerPos = { ...car.pos };
+    g.wanted.heat = 3;
+    const cop = spawnCop({ x: car.pos.x + 25, z: car.pos.z }, Math.PI);
+    g.cops.push(cop);
+    let hurtAt: number | null = null;
+    for (let i = 0; i < 15 * 20; i++) {
+      g.update(0.05);
+      if (g.playerHealth < 100) { hurtAt = car.health; break; }
+    }
+    // The driver's health moved while the car was still intact —
+    // the injury came from the rams, not an explosion.
+    expect(hurtAt).not.toBeNull();
+    expect(hurtAt!).toBeGreaterThan(0);
+  });
+});

@@ -22,6 +22,9 @@
  * tap or keypress anywhere. Any deliberate radio control (pause,
  * tune, skip) cancels the autostart for good — the radio never
  * fights the listener. Other pages (e.g. /bambam/) don't opt in.
+ * Exception (2026-11-30): the fresh autostart never fires for the
+ * Maps / Models / 3D views — see _autoplayBlocked. A song already
+ * playing still resumes there; a silent visit stays silent.
  */
 (function () {
   'use strict';
@@ -216,13 +219,40 @@
     _userDrove: false,
     _inAutoplay: false,
     _disarmAuto: null,
+    // Fresh-load autostart must never fire for the Maps / Models /
+    // 3D views (Daniel, 2026-11-30: "click from about to maps, the
+    // radio starts playing" — reproduced live both ways: landing on
+    // /#maps started Harmony Corruption on load, and Maps as the
+    // first tap on the game page started it too). The autostart is
+    // the GAME's soundtrack: it may start in the game view or the FM
+    // view, nowhere else. Blocked gestures don't disarm it — close
+    // the panel back to the game and the next game tap still starts
+    // it. Resuming a song the visitor actually had playing (the
+    // cross-page persistence above) is NOT blocked: that music was
+    // already theirs, on every page.
+    _autoplayBlocked: function (ev) {
+      // A tab tap decides by the tab it OPENS, not the view still
+      // on screen: this starter runs in the capture phase, before
+      // the tab's own click handler switches panels.
+      var t = ev && ev.target && ev.target.closest
+        ? ev.target.closest('#site-tabs [data-view]') : null;
+      if (t) return t.dataset.view !== 'game' && t.dataset.view !== 'radio';
+      if (!document.body || !document.body.classList.contains('showcase-open')) return false;
+      var radio = document.getElementById('view-radio');
+      return !radio || radio.hidden;
+    },
     _autoplayStart: function () {
       if (!R.audio || R.playing() || R._userDrove || R._disarmAuto) return;
-      R._inAutoplay = true;
-      R.play();
-      R._inAutoplay = false;
-      var start = function () {
+      var fresh = !R._resumePlaying;
+      if (!(fresh && R._autoplayBlocked(null))) {
+        R._inAutoplay = true;
+        R.play();
+        R._inAutoplay = false;
+      }
+      var start = function (ev) {
         if (R._userDrove || R.playing()) { R._disarmAutoplay(); return; }
+        // Blocked view (Maps/Models/3D): skip this gesture, stay armed.
+        if (fresh && R._autoplayBlocked(ev)) return;
         R._inAutoplay = true;
         R.play();
         R._inAutoplay = false;

@@ -46,6 +46,15 @@ test('dist ships the Saint John River as water features (v0.28)', () => {
   assert.equal(doc.meta.counts.water, doc.water.features.length);
 });
 
+test('dist radio.js keeps the fresh autostart out of Maps/Models/3D', () => {
+  // Daniel 2026-11-30: clicking About → Maps started the radio.
+  // The guard lives in the shared radio engine; pin its presence
+  // in the shipped file so it can't silently regress.
+  const js = readFileSync(join(dist, 'radio.js'), 'utf8');
+  assert.match(js, /_autoplayBlocked/);
+  assert.match(js, /showcase-open/);
+});
+
 test('dist ships the full-city PMTiles archive', () => {
   const p = join(dist, 'fredericton.pmtiles');
   assert.ok(existsSync(p), 'missing dist/fredericton.pmtiles');
