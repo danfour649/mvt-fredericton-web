@@ -53,6 +53,7 @@
       ["Marysville (Boss Gibson's Town)", 'marysville.ogg'],
       ['Two Days on the Nashwaak (1696)', 'two-days-on-the-nashwaak.ogg'],
       ['Twenty Shillings (Benedict Arnold)', 'twenty-shillings.ogg'],
+      ['Pointe-Sainte-Anne (1759)', 'pointe-sainte-anne.ogg'],
       ['Fiesta on the Wolastoq', 'fiesta-on-the-wolastoq.ogg']
     ]},
     { call: 'CFLO', freq: '94.3', name: 'Soul & World', tracks: [
@@ -60,7 +61,6 @@
       ['Light the River (Diwali in Fredericton)', 'light-the-river.ogg']
     ]},
     { call: 'CFSE', freq: '89.5', name: 'Francophone', tracks: [
-      ['Pointe-Sainte-Anne (1759)', 'pointe-sainte-anne.ogg'],
       ['Ej Drive à Fredericton', 'ej-drive-a-fredericton.ogg'],
       ['Quinze-Août (Fais du Bruit)', 'quinze-aout.ogg'],
       ['Le Reel de Paquetville', 'le-reel-de-paquetville.ogg'],
