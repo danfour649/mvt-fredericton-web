@@ -1873,6 +1873,7 @@ async function boot(): Promise<void> {
       // Gear line (v0.30): weapon + ammo on foot, armour/card always.
       {
         const bits = [
+          hud.inCar ? '' : `❤ ${hud.playerHealth}`,
           hud.inCar
             ? ''
             : `${hud.weaponId === 'fists' ? '👊' : '🔫'} ${hud.weaponName}${hud.ammo !== null ? ` · ${hud.ammo}` : ''}`,
