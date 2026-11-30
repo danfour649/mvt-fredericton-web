@@ -61,7 +61,8 @@
     ]},
     { call: 'CFLO', freq: '94.3', name: 'Soul & World', tracks: [
       ["One Good Eye (Willie O'Ree)", 'one-good-eye.ogg'],
-      ['Light the River (Diwali in Fredericton)', 'light-the-river.ogg']
+      ['Light the River (Diwali in Fredericton)', 'light-the-river.ogg'],
+      ['Saturday Morning (Boyce Market)', 'saturday-morning-boyce-market.ogg']
     ]},
     { call: 'CFSE', freq: '89.5', name: 'Francophone', tracks: [
       ['Ej Drive à Fredericton', 'ej-drive-a-fredericton.ogg'],
