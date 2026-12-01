@@ -63,8 +63,7 @@
       ['Hard Charge up Smythe', 'hard-charge-up-smythe.ogg', 'Inspired by Hard Charger'],
       ['Snowed In on Mountain Road', 'snowed-in-on-mountain-road.ogg', 'Inspired by Julie Doiron'],
       ['Viral Geometry', 'viral-geometry.ogg', 'Inspired by Omnivide'],
-      ['Ça Sent le Moulin', 'ca-sent-le-moulin.ogg', 'Inspired by Nirvana'],
-      ['Homard Drive-Thru', 'homard-drive-thru.ogg', 'Inspired by Radio Radio']
+      ['Ça Sent le Moulin', 'ca-sent-le-moulin.ogg', 'Inspired by Nirvana']
     ]},
     { call: 'CFHA', freq: '91.7', name: 'Folk & Roots', tracks: [
       ['Eight Metres Rising (The 2018 Freshet)', 'eight-metres-rising.ogg'],
@@ -104,7 +103,8 @@
       ['Les Trois Soeurs de la Baie', 'les-trois-soeurs-de-la-baie.ogg', 'Inspired by Les Hay Babies'],
       ['Moontune sur la Main', 'moontune-sur-la-main.ogg', 'Inspired by Les Moontunes'],
       ['Coeur de Madawaska', 'coeur-de-madawaska.ogg', 'Inspired by Roch Voisine'],
-      ['Patente-moi un Char', 'patente-moi-un-char.ogg', 'Inspired by La Patente']
+      ['Patente-moi un Char', 'patente-moi-un-char.ogg', 'Inspired by La Patente'],
+      ['Homard Drive-Thru', 'homard-drive-thru.ogg', 'Inspired by Radio Radio']
     ]},
     { call: 'CKCH', freq: '102.9', name: 'Sunday / Church', tracks: [
       ['Seventy-One Years to the Water', 'seventy-one-years-to-the-water.ogg'],
