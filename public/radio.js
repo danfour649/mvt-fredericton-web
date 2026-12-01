@@ -46,7 +46,8 @@
       ['He Took My Name at Marysville', 'he-took-my-name-at-marysville.ogg'],
       ['Perth-Andover Blues', 'perth-anderover-blues.ogg', 'Inspired by Matt Andersen'],
       ['Steam Off the Radiator', 'steam-off-the-radiator.ogg', 'Inspired by Radiator Nate and the Busy Boys'],
-      ["Monoxide Heart (Moncton '97)", 'monoxide-heart.ogg', 'Inspired by The Monoxides']
+      ["Monoxide Heart (Moncton '97)", 'monoxide-heart.ogg', 'Inspired by The Monoxides'],
+      ['Dorchester Blues', 'dorchester-blues.ogg', 'Inspired by Matt Minglewood']
     ]},
     { call: 'CHSR', freq: '97.9', name: 'Campus / Grunge', tracks: [
       ['Beach Goth Party', 'beach-goth-party.ogg'],
@@ -62,7 +63,8 @@
       ['Hard Charge up Smythe', 'hard-charge-up-smythe.ogg', 'Inspired by Hard Charger'],
       ['Snowed In on Mountain Road', 'snowed-in-on-mountain-road.ogg', 'Inspired by Julie Doiron'],
       ['Viral Geometry', 'viral-geometry.ogg', 'Inspired by Omnivide'],
-      ['Ça Sent le Moulin', 'ca-sent-le-moulin.ogg', 'Inspired by Nirvana']
+      ['Ça Sent le Moulin', 'ca-sent-le-moulin.ogg', 'Inspired by Nirvana'],
+      ['Homard Drive-Thru', 'homard-drive-thru.ogg', 'Inspired by Radio Radio']
     ]},
     { call: 'CFHA', freq: '91.7', name: 'Folk & Roots', tracks: [
       ['Eight Metres Rising (The 2018 Freshet)', 'eight-metres-rising.ogg'],
@@ -79,7 +81,9 @@
       ['Salsa on George Street', 'salsa-on-george-street.ogg'],
       ['Karaoke Kings', 'karaoke-kings.ogg'],
       ['Perogies and Fiddles', 'perogies-and-fiddles.ogg'],
-      ['Decal on the Civic', 'decal-on-the-civic.ogg']
+      ['Decal on the Civic', 'decal-on-the-civic.ogg'],
+      ["Stompin' on the Wolastoq", 'stompin-on-the-wolastoq.ogg', "Inspired by Stompin' Tom Connors"],
+      ['Playhouse to Parliament', 'playhouse-to-parliament.ogg', 'Inspired by David Myles']
     ]},
     { call: 'CFLO', freq: '94.3', name: 'Soul & World', tracks: [
       ["One Good Eye (Willie O'Ree)", 'one-good-eye.ogg'],
