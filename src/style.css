@@ -1043,6 +1043,8 @@ body.car-burning #ctl-buttons [data-action="interact"] {
 .hu-playlist li button:focus-visible { outline: 2px solid #ffd23f; outline-offset: -2px; }
 .hu-playlist .n { flex: 0 0 1.4em; text-align: right; font-size: 13px; color: #6f777d; font-variant-numeric: tabular-nums; }
 .hu-playlist .t { flex: 1 1 auto; min-width: 0; }
+.hu-playlist .note { flex: 0 1 auto; font-size: 12px; font-style: italic; color: #8f979e; text-align: right; }
+.hu-playlist li.on .note { color: #c9a227; }
 .hu-playlist li.on button { color: #ffd23f; font-weight: 700; background: rgba(255, 210, 63, 0.06); }
 .hu-playlist li.on .n { color: #ffd23f; }
 .hu-playlist .eq { display: none; flex: 0 0 auto; align-items: flex-end; gap: 2px; height: 14px; }

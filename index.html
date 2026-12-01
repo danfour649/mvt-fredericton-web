@@ -1056,6 +1056,12 @@
             b.type = 'button';
             b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="t"></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
             b.querySelector('.t').textContent = t[0];
+            if (t[2]) {
+              var nt = document.createElement('span');
+              nt.className = 'note';
+              nt.textContent = t[2];
+              b.insertBefore(nt, b.querySelector('.eq'));
+            }
             b.addEventListener('click', function () {
               if (i === R.ti && !R.failed) { R.toggle(); return; }
               R.select(i, true);
