@@ -31,6 +31,10 @@
   if (window.MVTRadio) return;
 
   var BASE = 'https://mvtf-assets.vercel.app/songs/';
+  // Track entries are [title, file] — the NB-derivative songs carry a
+  // third element, an 'Inspired by <act>' credit the FM tab's playlist
+  // renders beside the title (Daniel, 2026-12-01: the bands that
+  // inspired the derivative batches are acknowledged on the dial).
   // Presets mirror the MVTF6 game dial where it has a match (CROC,
   // CHSR, CFHA, CFLO, CFSE) plus CKCH for the church pack.
   var STATIONS = [
@@ -40,7 +44,8 @@
       ['Harmony Corruption', 'harmony-corruption.ogg'],
       ['Fredericton (Bam Bam)', 'fredericton-bambam-a.ogg'],
       ['He Took My Name at Marysville', 'he-took-my-name-at-marysville.ogg'],
-      ['Perth-Andover Blues', 'perth-anderover-blues.ogg']
+      ['Perth-Andover Blues', 'perth-anderover-blues.ogg', 'Inspired by Matt Andersen'],
+      ['Steam Off the Radiator', 'steam-off-the-radiator.ogg', 'Inspired by Radiator Nate and the Busy Boys']
     ]},
     { call: 'CHSR', freq: '97.9', name: 'Campus / Grunge', tracks: [
       ['Beach Goth Party', 'beach-goth-party.ogg'],
@@ -51,7 +56,11 @@
       ['Thick Enough', 'thick-enough.ogg'],
       ['Get Me Out of My Mind', 'get-me-out-of-my-mind.ogg'],
       ['Drawn Back Down', 'drawn-back-down.ogg'],
-      ['Art School Arson (Sellout Season)', 'art-school-arson.ogg']
+      ['Art School Arson (Sellout Season)', 'art-school-arson.ogg', 'Inspired by Motherhood'],
+      ['Chill at the Tannery', 'chill-at-the-tannery.ogg', 'Inspired by Chillteens'],
+      ['Hard Charge up Smythe', 'hard-charge-up-smythe.ogg', 'Inspired by Hard Charger'],
+      ['Snowed In on Mountain Road', 'snowed-in-on-mountain-road.ogg', 'Inspired by Julie Doiron'],
+      ['Ça Sent le Garage', 'ca-sent-le-garage.ogg', 'Inspired by Nirvana']
     ]},
     { call: 'CFHA', freq: '91.7', name: 'Folk & Roots', tracks: [
       ['Eight Metres Rising (The 2018 Freshet)', 'eight-metres-rising.ogg'],
@@ -60,22 +69,26 @@
       ['Twenty Shillings (Benedict Arnold)', 'twenty-shillings.ogg'],
       ['Pointe-Sainte-Anne (1759)', 'pointe-sainte-anne.ogg'],
       ['Fiesta on the Wolastoq', 'fiesta-on-the-wolastoq.ogg'],
-      ['Wax Cylinder', 'wax-cylinder.ogg']
+      ['Wax Cylinder', 'wax-cylinder.ogg', 'Inspired by Jeremy Dutcher'],
+      ['The Grand Manan Bandits', 'the-grand-manan-bandits.ogg', 'Inspired by Sam Salmon and the Grand Manan Bandits']
     ]},
     { call: 'CFLO', freq: '94.3', name: 'Soul & World', tracks: [
       ["One Good Eye (Willie O'Ree)", 'one-good-eye.ogg'],
       ['Light the River (Diwali in Fredericton)', 'light-the-river.ogg'],
-      ['Saturday Morning (Boyce Market)', 'saturday-morning-boyce-market.ogg']
+      ['Saturday Morning (Boyce Market)', 'saturday-morning-boyce-market.ogg'],
+      ['Velvet Painting (Yard Sale Glamour)', 'velvet-painting.ogg', 'Inspired by Kitsch']
     ]},
     { call: 'CFSE', freq: '89.5', name: 'Francophone', tracks: [
       ['Ej Drive à Fredericton', 'ej-drive-a-fredericton.ogg'],
       ['Quinze-Août (Fais du Bruit)', 'quinze-aout.ogg'],
       ['Le Reel de Paquetville', 'le-reel-de-paquetville.ogg'],
       ['Mon Truck, Mon Ski-Doo, Ma Blonde', 'mon-truck.ogg'],
-      ['Bleu Nuit', 'bleu-nuit.ogg'],
+      ['Bleu Nuit', 'bleu-nuit.ogg', 'Inspired by Roch Voisine'],
       ["Ça Roule à l'Envers", 'ca-roule-a-lenvers.ogg'],
-      ['Banjo dans le Pickup', 'banjo-dans-le-pickup.ogg'],
-      ['Les Trois Soeurs de la Baie', 'les-trois-soeurs-de-la-baie.ogg']
+      ['Banjo dans le Pickup', 'banjo-dans-le-pickup.ogg', 'Inspired by Lisa LeBlanc'],
+      ['Les Trois Soeurs de la Baie', 'les-trois-soeurs-de-la-baie.ogg', 'Inspired by Les Hay Babies'],
+      ['Moontune sur la Main', 'moontune-sur-la-main.ogg', 'Inspired by Les Moontunes'],
+      ['Coeur de Madawaska', 'coeur-de-madawaska.ogg', 'Inspired by Roch Voisine']
     ]},
     { call: 'CKCH', freq: '102.9', name: 'Sunday / Church', tracks: [
       ['Seventy-One Years to the Water', 'seventy-one-years-to-the-water.ogg'],
