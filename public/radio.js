@@ -39,7 +39,8 @@
       ['High Water', 'high-water.ogg'],
       ['Harmony Corruption', 'harmony-corruption.ogg'],
       ['Fredericton (Bam Bam)', 'fredericton-bambam-a.ogg'],
-      ['He Took My Name at Marysville', 'he-took-my-name-at-marysville.ogg']
+      ['He Took My Name at Marysville', 'he-took-my-name-at-marysville.ogg'],
+      ['Perth-Andover Blues', 'perth-anderover-blues.ogg']
     ]},
     { call: 'CHSR', freq: '97.9', name: 'Campus / Grunge', tracks: [
       ['Beach Goth Party', 'beach-goth-party.ogg'],
@@ -49,7 +50,8 @@
       ['The Bridge Is Breathing', 'the-bridge-is-breathing.ogg'],
       ['Thick Enough', 'thick-enough.ogg'],
       ['Get Me Out of My Mind', 'get-me-out-of-my-mind.ogg'],
-      ['Drawn Back Down', 'drawn-back-down.ogg']
+      ['Drawn Back Down', 'drawn-back-down.ogg'],
+      ['Art School Arson (Sellout Season)', 'art-school-arson.ogg']
     ]},
     { call: 'CFHA', freq: '91.7', name: 'Folk & Roots', tracks: [
       ['Eight Metres Rising (The 2018 Freshet)', 'eight-metres-rising.ogg'],
@@ -57,7 +59,8 @@
       ['Two Days on the Nashwaak (1696)', 'two-days-on-the-nashwaak.ogg'],
       ['Twenty Shillings (Benedict Arnold)', 'twenty-shillings.ogg'],
       ['Pointe-Sainte-Anne (1759)', 'pointe-sainte-anne.ogg'],
-      ['Fiesta on the Wolastoq', 'fiesta-on-the-wolastoq.ogg']
+      ['Fiesta on the Wolastoq', 'fiesta-on-the-wolastoq.ogg'],
+      ['Wax Cylinder', 'wax-cylinder.ogg']
     ]},
     { call: 'CFLO', freq: '94.3', name: 'Soul & World', tracks: [
       ["One Good Eye (Willie O'Ree)", 'one-good-eye.ogg'],
@@ -70,7 +73,9 @@
       ['Le Reel de Paquetville', 'le-reel-de-paquetville.ogg'],
       ['Mon Truck, Mon Ski-Doo, Ma Blonde', 'mon-truck.ogg'],
       ['Bleu Nuit', 'bleu-nuit.ogg'],
-      ["Ça Roule à l'Envers", 'ca-roule-a-lenvers.ogg']
+      ["Ça Roule à l'Envers", 'ca-roule-a-lenvers.ogg'],
+      ['Banjo dans le Pickup', 'banjo-dans-le-pickup.ogg'],
+      ['Les Trois Soeurs de la Baie', 'les-trois-soeurs-de-la-baie.ogg']
     ]},
     { call: 'CKCH', freq: '102.9', name: 'Sunday / Church', tracks: [
       ['Seventy-One Years to the Water', 'seventy-one-years-to-the-water.ogg'],
