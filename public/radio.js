@@ -73,7 +73,13 @@
       ['Fiesta on the Wolastoq', 'fiesta-on-the-wolastoq.ogg'],
       ['Wax Cylinder', 'wax-cylinder.ogg', 'Inspired by Jeremy Dutcher'],
       ['The Grand Manan Bandits', 'the-grand-manan-bandits.ogg', 'Inspired by Sam Salmon and the Grand Manan Bandits'],
-      ['Aberdeen Loops', 'aberdeen-loops.ogg', 'Inspired by Leandra Gold']
+      ['Aberdeen Loops', 'aberdeen-loops.ogg', 'Inspired by Leandra Gold'],
+      ['Naija to New Brunswick', 'naija-to-new-brunswick.ogg'],
+      ['Dabke at the Delta', 'dabke-at-the-delta.ogg'],
+      ['Salsa on George Street', 'salsa-on-george-street.ogg'],
+      ['Karaoke Kings', 'karaoke-kings.ogg'],
+      ['Perogies and Fiddles', 'perogies-and-fiddles.ogg'],
+      ['Decal on the Civic', 'decal-on-the-civic.ogg']
     ]},
     { call: 'CFLO', freq: '94.3', name: 'Soul & World', tracks: [
       ["One Good Eye (Willie O'Ree)", 'one-good-eye.ogg'],
