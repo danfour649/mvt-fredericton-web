@@ -61,7 +61,8 @@
       ['Chill at the Tannery', 'chill-at-the-tannery.ogg', 'Inspired by Chillteens'],
       ['Hard Charge up Smythe', 'hard-charge-up-smythe.ogg', 'Inspired by Hard Charger'],
       ['Snowed In on Mountain Road', 'snowed-in-on-mountain-road.ogg', 'Inspired by Julie Doiron'],
-      ['Viral Geometry', 'viral-geometry.ogg', 'Inspired by Omnivide']
+      ['Viral Geometry', 'viral-geometry.ogg', 'Inspired by Omnivide'],
+      ['Ça Sent le Moulin', 'ca-sent-le-moulin.ogg', 'Inspired by Nirvana']
     ]},
     { call: 'CFHA', freq: '91.7', name: 'Folk & Roots', tracks: [
       ['Eight Metres Rising (The 2018 Freshet)', 'eight-metres-rising.ogg'],
