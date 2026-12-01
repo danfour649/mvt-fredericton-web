@@ -75,12 +75,6 @@
       ['Wax Cylinder', 'wax-cylinder.ogg', 'Inspired by Jeremy Dutcher'],
       ['The Grand Manan Bandits', 'the-grand-manan-bandits.ogg', 'Inspired by Sam Salmon and the Grand Manan Bandits'],
       ['Aberdeen Loops', 'aberdeen-loops.ogg', 'Inspired by Leandra Gold'],
-      ['Naija to New Brunswick', 'naija-to-new-brunswick.ogg'],
-      ['Dabke at the Delta', 'dabke-at-the-delta.ogg'],
-      ['Salsa on George Street', 'salsa-on-george-street.ogg'],
-      ['Karaoke Kings', 'karaoke-kings.ogg'],
-      ['Perogies and Fiddles', 'perogies-and-fiddles.ogg'],
-      ['Decal on the Civic', 'decal-on-the-civic.ogg'],
       ["Stompin' on the Wolastoq", 'stompin-on-the-wolastoq.ogg', "Inspired by Stompin' Tom Connors"],
       ['Playhouse to Parliament', 'playhouse-to-parliament.ogg', 'Inspired by David Myles']
     ]},
@@ -90,7 +84,13 @@
       ['Saturday Morning (Boyce Market)', 'saturday-morning-boyce-market.ogg'],
       ['Velvet Painting (Yard Sale Glamour)', 'velvet-painting.ogg', 'Inspired by Kitsch'],
       ['Funky Bus to Keswick Ridge', 'funky-bus-to-keswick-ridge.ogg', 'Inspired by Grand Theft Bus'],
-      ['Castle Walls', 'castle-walls.ogg', 'Inspired by Wolf Castle']
+      ['Castle Walls', 'castle-walls.ogg', 'Inspired by Wolf Castle'],
+      ['Naija to New Brunswick', 'naija-to-new-brunswick.ogg'],
+      ['Dabke at the Delta', 'dabke-at-the-delta.ogg'],
+      ['Salsa on George Street', 'salsa-on-george-street.ogg'],
+      ['Karaoke Kings', 'karaoke-kings.ogg'],
+      ['Perogies and Fiddles', 'perogies-and-fiddles.ogg'],
+      ['Decal on the Civic', 'decal-on-the-civic.ogg']
     ]},
     { call: 'CFSE', freq: '89.5', name: 'Francophone', tracks: [
       ['Ej Drive à Fredericton', 'ej-drive-a-fredericton.ogg'],
