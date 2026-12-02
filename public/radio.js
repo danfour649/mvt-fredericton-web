@@ -1,6 +1,6 @@
 /* MVT Fredericton radio — one engine for the whole site.
  *
- * The six stations (each a playlist of banked MVT Fredericton songs
+ * The seven stations (each a playlist of banked MVT Fredericton songs
  * streaming from the assets host) play through ONE Audio element that
  * lives as long as the page does, so the radio keeps playing while
  * you drive the 2D game or browse Models / Maps / the 3D tab. Two
@@ -36,7 +36,8 @@
   // renders beside the title (Daniel, 2026-12-01: the bands that
   // inspired the derivative batches are acknowledged on the dial).
   // Presets mirror the MVTF6 game dial where it has a match (CROC,
-  // CHSR, CFHA, CFLO, CFSE) plus CKCH for the church pack.
+  // CHSR, CFHA, CFLO, CFSE) plus CKCH for the church pack and CXMS,
+  // the seasonal Christmas channel (added 2026-12-02, last on the dial).
   var STATIONS = [
     { call: 'CROC', freq: '98.5', name: 'Classic Rock', tracks: [
       ['Callie (506-555-0169)', 'callie-506-cr2.ogg'],
@@ -116,6 +117,14 @@
       ['Bless Me Father', 'bless-me-father.ogg'],
       ['Sunday-sized Pour', 'sunday-sized-pour.ogg'],
       ['Just a Drop', 'just-a-drop.ogg']
+    ]},
+    { call: 'CXMS', freq: '106.9', name: 'MVT Christmas', tracks: [
+      ["Santa's Stuck on the Westmorland Bridge", 'santas-stuck-on-the-westmorland-bridge.ogg'],
+      ['Library Lights', 'library-lights.ogg'],
+      ["Réveillon su' la Main", 'reveillon-su-la-main.ogg'],
+      ["Stompin' on the Wolastoq x The Twelve Days of Christmas (Mashup)", 'stompin-x-twelve-days-mashup.ogg'],
+      ['Just a Drop x Silent Night (Mashup)', 'just-a-drop-x-silent-night-mashup.ogg'],
+      ["Stompin' on the Wolastoq x God Rest Ye Merry Gentlemen (Mashup)", 'stompin-x-god-rest-ye-mashup.ogg']
     ]}
   ];
 
