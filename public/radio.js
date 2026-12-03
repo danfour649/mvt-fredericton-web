@@ -16,7 +16,7 @@
  *
  * First load of the 2D game (Daniel, 2026-11-29): the page opts in
  * with init({ autoplay: true }) and the radio starts ITSELF on
- * Harmony Corruption instead of leaving the game's sounds in front.
+ * the Christmas station instead of leaving the game's sounds in front.
  * Browsers block sound before the first tap, so init tries to play
  * at once and, when that is refused, starts on the visitor's first
  * tap or keypress anywhere. Any deliberate radio control (pause,
@@ -128,11 +128,13 @@
     ]}
   ];
 
-  // What a fresh page opens on (Daniel, 2026-11-23): CHSR, cued to
-  // Harmony Corruption. Looked up by call sign + file, so reordering a
-  // playlist can't silently cue the wrong song. Selected, not played —
-  // browsers block sound before the visitor taps.
-  var START = { call: 'CHSR', file: 'harmony-corruption.ogg' };
+  // What a fresh page opens on (Daniel, 2026-12-03): CXMS, the
+  // Christmas station, cued to Santa's Stuck on the Westmorland
+  // Bridge. (Was CHSR / Harmony Corruption, Daniel 2026-11-23.)
+  // Looked up by call sign + file, so reordering a playlist can't
+  // silently cue the wrong song. Selected, not played — browsers
+  // block sound before the visitor taps.
+  var START = { call: 'CXMS', file: 'santas-stuck-on-the-westmorland-bridge.ogg' };
 
   // Per-viewer convenience only: the volume.
   function recall(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
