@@ -127,7 +127,8 @@
       ["Stompin' on the Wolastoq x God Rest Ye Merry Gentlemen (Mashup)", 'stompin-x-god-rest-ye-mashup.ogg'],
       ['Last Bus Home on Christmas Eve', 'last-bus-home-on-christmas-eve.ogg'],
       ['Zamboni Christmas', 'zamboni-christmas.ogg'],
-      ['Minuit à Fredericton', 'minuit-a-fredericton.ogg']
+      ['Minuit à Fredericton', 'minuit-a-fredericton.ogg'],
+      ["Snowplow Driver's Christmas Morning", 'snowplow-drivers-christmas-morning.ogg']
     ]}
   ];
 
