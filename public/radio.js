@@ -130,7 +130,8 @@
       ['Zamboni Christmas', 'zamboni-christmas.ogg'],
       ['Minuit à Fredericton', 'minuit-a-fredericton.ogg'],
       ["Snowplow Driver's Christmas Morning", 'snowplow-drivers-christmas-morning.ogg'],
-      ['Lights on the Walking Bridge', 'lights-on-the-walking-bridge.ogg']
+      ['Lights on the Walking Bridge', 'lights-on-the-walking-bridge.ogg'],
+      ["Officers' Square Skate", 'officers-square-skate.ogg']
     ]}
   ];
 
