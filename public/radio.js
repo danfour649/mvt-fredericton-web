@@ -128,7 +128,8 @@
       ['Last Bus Home on Christmas Eve', 'last-bus-home-on-christmas-eve.ogg'],
       ['Zamboni Christmas', 'zamboni-christmas.ogg'],
       ['Minuit à Fredericton', 'minuit-a-fredericton.ogg'],
-      ["Snowplow Driver's Christmas Morning", 'snowplow-drivers-christmas-morning.ogg']
+      ["Snowplow Driver's Christmas Morning", 'snowplow-drivers-christmas-morning.ogg'],
+      ['Lights on the Walking Bridge', 'lights-on-the-walking-bridge.ogg']
     ]}
   ];
 
