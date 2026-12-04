@@ -5,7 +5,7 @@
    "New" badge). Each page only sets how the header is positioned
    (fixed over the game, sticky on the scrolling 3D page).
 
-   Mobile first: a two-line header — the brand, then five equal
+   Mobile first: a two-line header — the brand, then seven equal
    stacked tabs that always fit the row. From 760px wide it becomes
    one 60px row: brand left, tabs beside it. */
 
@@ -77,8 +77,11 @@
   #site-tabs button, #site-tabs a.tab-link { font-size: 11px; }
 }
 
-/* One row from 760px: compact first (it must fit brand + five tabs +
-   the radio pill in 760px), roomier from 1060px. */
+/* One row from 760px: compact first (it must fit brand + seven tabs +
+   the radio pill in 760px), roomier from 1200px. Since the Buy tab
+   made it seven (2026-12-03) the compact row only fits from ~880px
+   with icons, so 760–959px shows labels alone — before, the About
+   tab and the radio pill were pushed off the right edge there. */
 @media (min-width: 760px) {
   #site-header {
     flex-direction: row; align-items: center; gap: 12px;
@@ -93,7 +96,10 @@
   #site-tabs .tab-ico { width: 16px; height: 16px; }
   .tab-new { position: static; font-size: 8px; padding: 2px 5px; margin-left: 1px; box-shadow: none; }
 }
-@media (min-width: 1060px) {
+@media (min-width: 760px) and (max-width: 959px) {
+  #site-tabs .tab-ico { display: none; }
+}
+@media (min-width: 1200px) {
   #site-header { gap: 22px; padding: 0 20px; min-height: 60px; }
   .site-brand { font-size: 22px; }
   #site-tabs { gap: 6px; }
@@ -201,8 +207,9 @@
   .mr-pill { padding: 0 14px 0 12px; gap: 9px; font-size: 13px; }
   .mr-label { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
   .mr-call { letter-spacing: 0.04em; }
-  .mr-now { display: none; max-width: 210px; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: #d8e2cf; }
+  .mr-now { display: none; max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: #d8e2cf; }
 }
-@media (min-width: 1240px) {
+/* The song title only joins the pill once seven tabs leave room. */
+@media (min-width: 1400px) {
   .mini-radio.is-playing .mr-now { display: block; }
 }
