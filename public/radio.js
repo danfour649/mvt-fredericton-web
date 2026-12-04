@@ -125,7 +125,8 @@
       ["Stompin' on the Wolastoq x The Twelve Days of Christmas (Mashup)", 'stompin-x-twelve-days-mashup.ogg'],
       ['Just a Drop x Silent Night (Mashup)', 'just-a-drop-x-silent-night-mashup.ogg'],
       ["Stompin' on the Wolastoq x God Rest Ye Merry Gentlemen (Mashup)", 'stompin-x-god-rest-ye-mashup.ogg'],
-      ['Last Bus Home on Christmas Eve', 'last-bus-home-on-christmas-eve.ogg']
+      ['Last Bus Home on Christmas Eve', 'last-bus-home-on-christmas-eve.ogg'],
+      ['Zamboni Christmas', 'zamboni-christmas.ogg']
     ]}
   ];
 
