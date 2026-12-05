@@ -152,7 +152,6 @@
       ['Fred City Drill', 'fred-city-drill.ogg', 'Inspired by Chief Keef'],
       ['Tannery Nights', 'tannery-nights.ogg', 'Inspired by Tyga'],
       ['Purple Rain on Prospect', 'purple-rain-on-prospect.ogg', 'Inspired by Future']
->>>>>>> origin/main
     ]}
   ];
 
