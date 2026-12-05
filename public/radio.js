@@ -144,7 +144,8 @@
       ['Ice, Ice Freddy', 'ice-ice-freddy.ogg', 'Inspired by Vanilla Ice'],
       ["Can't Plow This", 'cant-plow-this.ogg', 'Inspired by MC Hammer'],
       ['Snow Digger', 'snow-digger.ogg', 'Inspired by Kanye West'],
-      ['Wolastoq State of Mind', 'wolastoq-state-of-mind.ogg', 'Inspired by Jay-Z & Ceeb Dread']
+      ['Wolastoq State of Mind', 'wolastoq-state-of-mind.ogg', 'Inspired by Jay-Z & Ceeb Dread'],
+      ['506 Nights', '506-nights.ogg', 'Inspired by Drake']
     ]}
   ];
 
