@@ -152,7 +152,8 @@
     { call: 'CTRP', freq: '107.5', name: 'Hard Rap', tracks: [
       ['Fred City Drill', 'fred-city-drill.ogg', 'Inspired by Chief Keef'],
       ['Tannery Nights', 'tannery-nights.ogg', 'Inspired by Tyga'],
-      ['Purple Rain on Prospect', 'purple-rain-on-prospect.ogg', 'Inspired by Future']
+      ['Purple Rain on Prospect', 'purple-rain-on-prospect.ogg', 'Inspired by Future'],
+      ['Top in the 506', 'top-in-the-506.ogg', 'Inspired by YoungBoy Never Broke Again']
     ]}
   ];
 
