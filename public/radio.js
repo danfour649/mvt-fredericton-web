@@ -36,8 +36,9 @@
   // renders beside the title (Daniel, 2026-12-01: the bands that
   // inspired the derivative batches are acknowledged on the dial).
   // Presets mirror the MVTF6 game dial where it has a match (CROC,
-  // CHSR, CFHA, CFLO, CFSE) plus CKCH for the church pack and CXMS,
-  // the seasonal Christmas channel (added 2026-12-02, last on the dial).
+  // CHSR, CFHA, CFLO, CFSE) plus CKCH for the church pack, CXMS,
+  // the seasonal Christmas channel (added 2026-12-02), and CHOP,
+  // the hip hop channel (added 2026-12-04, last on the dial).
   var STATIONS = [
     { call: 'CROC', freq: '98.5', name: 'Classic Rock', tracks: [
       ['Callie (506-555-0169)', 'callie-506-cr2.ogg'],
@@ -134,6 +135,9 @@
       ["Officers' Square Skate", 'officers-square-skate.ogg'],
       ['Christmas at Killarney Lake', 'christmas-at-killarney-lake.ogg'],
       ['Rudy the Red-Nosed Moose', 'rudy-the-red-nosed-moose.ogg']
+    ]},
+    { call: 'CHOP', freq: '107.9', name: 'Hip Hop', tracks: [
+      ['Westmorland Sabotage', 'westmorland-sabotage.ogg', 'Inspired by the Beastie Boys']
     ]}
   ];
 
