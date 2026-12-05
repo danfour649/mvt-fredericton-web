@@ -138,7 +138,8 @@
     ]},
     { call: 'CHOP', freq: '107.9', name: 'Hip Hop', tracks: [
       ['Westmorland Sabotage', 'westmorland-sabotage.ogg', 'Inspired by the Beastie Boys'],
-      ['Old Woodstock Road', 'old-woodstock-road.ogg', 'Inspired by Lil Nas X']
+      ['Old Woodstock Road', 'old-woodstock-road.ogg', 'Inspired by Lil Nas X'],
+      ['Voice of the Wolastoq', 'voice-of-the-wolastoq.ogg', 'Inspired by Public Enemy']
     ]}
   ];
 
