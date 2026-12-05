@@ -141,7 +141,8 @@
       ['Old Woodstock Road', 'old-woodstock-road.ogg', 'Inspired by Lil Nas X'],
       ['Voice of the Wolastoq', 'voice-of-the-wolastoq.ogg', 'Inspired by Public Enemy'],
       ['North Side Dream', 'north-side-dream.ogg', 'Inspired by The Notorious B.I.G. & Ceeb Dread'],
-      ['Ice, Ice Freddy', 'ice-ice-freddy.ogg', 'Inspired by Vanilla Ice']
+      ['Ice, Ice Freddy', 'ice-ice-freddy.ogg', 'Inspired by Vanilla Ice'],
+      ["Can't Plow This", 'cant-plow-this.ogg', 'Inspired by MC Hammer']
     ]}
   ];
 
