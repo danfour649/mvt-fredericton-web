@@ -50,7 +50,8 @@
       ['Perth-Andover Blues', 'perth-anderover-blues.ogg', 'Inspired by Matt Andersen'],
       ['Steam Off the Radiator', 'steam-off-the-radiator.ogg', 'Inspired by Radiator Nate and the Busy Boys'],
       ["Monoxide Heart (Moncton '97)", 'monoxide-heart.ogg', 'Inspired by The Monoxides'],
-      ['Dorchester Blues', 'dorchester-blues.ogg', 'Inspired by Matt Minglewood']
+      ['Dorchester Blues', 'dorchester-blues.ogg', 'Inspired by Matt Minglewood'],
+      ['Jangle on the Green', 'jangle-on-the-green.ogg', 'Inspired by Sloan']
     ]},
     { call: 'CHSR', freq: '97.9', name: 'Campus / Grunge', tracks: [
       ['Beach Goth Party', 'beach-goth-party.ogg'],
