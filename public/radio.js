@@ -153,7 +153,8 @@
       ['Fred City Drill', 'fred-city-drill.ogg', 'Inspired by Chief Keef'],
       ['Tannery Nights', 'tannery-nights.ogg', 'Inspired by Tyga'],
       ['Purple Rain on Prospect', 'purple-rain-on-prospect.ogg', 'Inspired by Future'],
-      ['Top in the 506', 'top-in-the-506.ogg', 'Inspired by YoungBoy Never Broke Again']
+      ['Top in the 506', 'top-in-the-506.ogg', 'Inspired by YoungBoy Never Broke Again'],
+      ['Savage on the South Side', 'savage-on-the-south-side.ogg', 'Inspired by 21 Savage']
     ]}
   ];
 
