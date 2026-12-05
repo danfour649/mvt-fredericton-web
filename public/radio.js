@@ -137,7 +137,8 @@
       ['Rudy the Red-Nosed Moose', 'rudy-the-red-nosed-moose.ogg']
     ]},
     { call: 'CHOP', freq: '107.9', name: 'Hip Hop', tracks: [
-      ['Westmorland Sabotage', 'westmorland-sabotage.ogg', 'Inspired by the Beastie Boys']
+      ['Westmorland Sabotage', 'westmorland-sabotage.ogg', 'Inspired by the Beastie Boys'],
+      ['Old Woodstock Road', 'old-woodstock-road.ogg', 'Inspired by Lil Nas X']
     ]}
   ];
 
