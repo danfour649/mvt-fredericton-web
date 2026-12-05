@@ -37,8 +37,9 @@
   // inspired the derivative batches are acknowledged on the dial).
   // Presets mirror the MVTF6 game dial where it has a match (CROC,
   // CHSR, CFHA, CFLO, CFSE) plus CKCH for the church pack, CXMS,
-  // the seasonal Christmas channel (added 2026-12-02), and CHOP,
-  // the hip hop channel (added 2026-12-04, last on the dial).
+  // the seasonal Christmas channel (added 2026-12-02), CHOP,
+  // the hip hop channel (added 2026-12-04), and CTRP, the hard
+  // rap channel (added 2026-12-05, last on the dial).
   var STATIONS = [
     { call: 'CROC', freq: '98.5', name: 'Classic Rock', tracks: [
       ['Callie (506-555-0169)', 'callie-506-cr2.ogg'],
@@ -146,6 +147,9 @@
       ['Snow Digger', 'snow-digger.ogg', 'Inspired by Kanye West'],
       ['Wolastoq State of Mind', 'wolastoq-state-of-mind.ogg', 'Inspired by Jay-Z & Ceeb Dread'],
       ['506 Nights', '506-nights.ogg', 'Inspired by Drake']
+    ]},
+    { call: 'CTRP', freq: '107.5', name: 'Hard Rap', tracks: [
+      ['Fred City Drill', 'fred-city-drill.ogg', 'Inspired by Chief Keef']
     ]}
   ];
 
