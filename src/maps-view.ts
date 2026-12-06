@@ -15,10 +15,12 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { Protocol } from 'pmtiles';
 
 // The maps-of-nb viewer's GeoNB imagery tile template, verbatim
-// (its exportTile('GeoNB_Basemap_Imagery', false)).
+// (its exportTile('GeoNB_Basemap_Imagery', false, 'jpg')). JPEG, not
+// png32: GeoNB renders each tile on request, and the opaque orthophoto
+// is ~17 KB a tile as JPEG against ~100 KB as png32.
 const GEONB_IMAGERY =
   'https://geonb.snb.ca/arcgis/rest/services/GeoNB_Basemap_Imagery/MapServer/export' +
-  '?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32' +
+  '?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=jpg' +
   '&transparent=false&dpi=96&f=image';
 
 let mapsMap: maplibregl.Map | null = null;
