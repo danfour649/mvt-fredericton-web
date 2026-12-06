@@ -160,6 +160,7 @@
       ['Savage on the South Side', 'savage-on-the-south-side.ogg', 'Inspired by 21 Savage'],
       ['North Side G-Funk', 'north-side-g-funk.ogg', 'Inspired by Dr. Dre'],
       ['Brookside Dogg', 'brookside-dogg.ogg', 'Inspired by Snoop Dogg'],
+      ['Killarney Lake Haze', 'killarney-lake-haze.ogg', 'Inspired by Cypress Hill'],
       ['Hanwell Road Story', 'hanwell-road-story.ogg', 'Inspired by Slick Rick']
     ]}
   ];
