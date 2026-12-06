@@ -54,7 +54,8 @@
       ['Jangle on the Green', 'jangle-on-the-green.ogg', 'Inspired by Sloan'],
       ['Leather Jacket Weather', 'leather-jacket-weather.ogg', 'Inspired by The Ramones'],
       ['Too Cold to Care', 'too-cold-to-care.ogg', 'Inspired by The Ramones'],
-      ['Three Chords on King Street', 'three-chords-on-king-street.ogg', 'Inspired by The Ramones']
+      ['Three Chords on King Street', 'three-chords-on-king-street.ogg', 'Inspired by The Ramones'],
+      ['Seven Fifty at the Aitken', 'seven-fifty-at-the-aitken.ogg', 'Inspired by Rush']
     ]},
     { call: 'CHSR', freq: '97.9', name: 'Campus / Grunge', tracks: [
       ['Beach Goth Party', 'beach-goth-party.ogg'],
