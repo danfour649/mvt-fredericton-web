@@ -51,7 +51,13 @@
       ['Steam Off the Radiator', 'steam-off-the-radiator.ogg', 'Inspired by Radiator Nate and the Busy Boys'],
       ["Monoxide Heart (Moncton '97)", 'monoxide-heart.ogg', 'Inspired by The Monoxides'],
       ['Dorchester Blues', 'dorchester-blues.ogg', 'Inspired by Matt Minglewood'],
-      ['Jangle on the Green', 'jangle-on-the-green.ogg', 'Inspired by Sloan']
+      ['Jangle on the Green', 'jangle-on-the-green.ogg', 'Inspired by Sloan'],
+      ['Leather Jacket Weather', 'leather-jacket-weather.ogg', 'Inspired by The Ramones'],
+      ['Too Cold to Care', 'too-cold-to-care.ogg', 'Inspired by The Ramones'],
+      ['Three Chords on King Street', 'three-chords-on-king-street.ogg', 'Inspired by The Ramones'],
+      ['Seven Fifty at the Aitken', 'seven-fifty-at-the-aitken.ogg', 'Inspired by Rush'],
+      ['Banned from the Aitken', 'banned-from-the-aitken.ogg', 'Inspired by Green Day'],
+      ['Cornelia Webster', 'cornelia-webster.ogg', 'Inspired by The Tragically Hip']
     ]},
     { call: 'CHSR', freq: '97.9', name: 'Campus / Grunge', tracks: [
       ['Beach Goth Party', 'beach-goth-party.ogg'],
@@ -154,7 +160,12 @@
       ['Tannery Nights', 'tannery-nights.ogg', 'Inspired by Tyga'],
       ['Purple Rain on Prospect', 'purple-rain-on-prospect.ogg', 'Inspired by Future'],
       ['Top in the 506', 'top-in-the-506.ogg', 'Inspired by YoungBoy Never Broke Again'],
-      ['Savage on the South Side', 'savage-on-the-south-side.ogg', 'Inspired by 21 Savage']
+      ['Savage on the South Side', 'savage-on-the-south-side.ogg', 'Inspired by 21 Savage'],
+      ['North Side G-Funk', 'north-side-g-funk.ogg', 'Inspired by Dr. Dre'],
+      ['Brookside Dogg', 'brookside-dogg.ogg', 'Inspired by Snoop Dogg'],
+      ['Killarney Lake Haze', 'killarney-lake-haze.ogg', 'Inspired by Cypress Hill'],
+      ['Bass on Northumberland', 'bass-on-northumberland.ogg', 'Inspired by 2 Live Crew'],
+      ['Hanwell Road Story', 'hanwell-road-story.ogg', 'Inspired by Slick Rick']
     ]}
   ];
 
