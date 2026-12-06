@@ -159,7 +159,8 @@
       ['Top in the 506', 'top-in-the-506.ogg', 'Inspired by YoungBoy Never Broke Again'],
       ['Savage on the South Side', 'savage-on-the-south-side.ogg', 'Inspired by 21 Savage'],
       ['North Side G-Funk', 'north-side-g-funk.ogg', 'Inspired by Dr. Dre'],
-      ['Brookside Dogg', 'brookside-dogg.ogg', 'Inspired by Snoop Dogg']
+      ['Brookside Dogg', 'brookside-dogg.ogg', 'Inspired by Snoop Dogg'],
+      ['Hanwell Road Story', 'hanwell-road-story.ogg', 'Inspired by Slick Rick']
     ]}
   ];
 
