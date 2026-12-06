@@ -55,6 +55,19 @@ test('dist radio.js keeps the fresh autostart out of Maps/Models/3D', () => {
   assert.match(js, /showcase-open/);
 });
 
+test('dist radio.js hands off to a preloaded next song before the end', () => {
+  // Daniel 2026-12-06: in the background on Android Chrome the radio
+  // stopped at every song change until Chrome was reopened. The
+  // engine keeps a second element with the next song preloaded and
+  // starts it before the current one ends, so playback never gaps.
+  // Pin it in the shipped file so it can't silently regress.
+  const js = readFileSync(join(dist, 'radio.js'), 'utf8');
+  assert.match(js, /HANDOFF_LEAD/);
+  assert.match(js, /_prepareSpare/);
+  assert.match(js, /_finishHandoff/);
+  assert.match(js, /preload = 'auto'/);
+});
+
 test('dist ships the full-city PMTiles archive', () => {
   const p = join(dist, 'fredericton.pmtiles');
   assert.ok(existsSync(p), 'missing dist/fredericton.pmtiles');
