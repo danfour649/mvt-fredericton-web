@@ -56,7 +56,8 @@
       ['Too Cold to Care', 'too-cold-to-care.ogg', 'Inspired by The Ramones'],
       ['Three Chords on King Street', 'three-chords-on-king-street.ogg', 'Inspired by The Ramones'],
       ['Seven Fifty at the Aitken', 'seven-fifty-at-the-aitken.ogg', 'Inspired by Rush'],
-      ['Banned from the Aitken', 'banned-from-the-aitken.ogg', 'Inspired by Green Day']
+      ['Banned from the Aitken', 'banned-from-the-aitken.ogg', 'Inspired by Green Day'],
+      ['Cornelia Webster', 'cornelia-webster.ogg', 'Inspired by The Tragically Hip']
     ]},
     { call: 'CHSR', freq: '97.9', name: 'Campus / Grunge', tracks: [
       ['Beach Goth Party', 'beach-goth-party.ogg'],
