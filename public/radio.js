@@ -52,7 +52,8 @@
       ["Monoxide Heart (Moncton '97)", 'monoxide-heart.ogg', 'Inspired by The Monoxides'],
       ['Dorchester Blues', 'dorchester-blues.ogg', 'Inspired by Matt Minglewood'],
       ['Jangle on the Green', 'jangle-on-the-green.ogg', 'Inspired by Sloan'],
-      ['Leather Jacket Weather', 'leather-jacket-weather.ogg', 'Inspired by The Ramones']
+      ['Leather Jacket Weather', 'leather-jacket-weather.ogg', 'Inspired by The Ramones'],
+      ['Too Cold to Care', 'too-cold-to-care.ogg', 'Inspired by The Ramones']
     ]},
     { call: 'CHSR', freq: '97.9', name: 'Campus / Grunge', tracks: [
       ['Beach Goth Party', 'beach-goth-party.ogg'],
