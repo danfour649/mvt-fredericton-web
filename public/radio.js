@@ -191,6 +191,23 @@
   function recallS(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
   function rememberS(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } }
 
+  // Song-to-song handoff (Daniel, 2026-12-06: in the background on
+  // Android Chrome the radio "cuts out like something timed out" and
+  // starts again the moment Chrome is reopened — every time on the
+  // new song's opening seconds). One Audio element swapping src at
+  // 'ended' leaves a gap with nothing playing while the next file
+  // loads; a backgrounded Chrome treats that as the media session
+  // ending and holds the page until it is visible again. The
+  // engine now keeps a second element with the NEXT song preloaded
+  // and starts it in the last HANDOFF_LEAD seconds of the current
+  // one, pausing the outgoing song only once the new one is
+  // actually playing, so something is always playing. The outgoing
+  // song loses at most its final ~0.4 s (most songs end quiet, and
+  // two songs on top of each other would be audible on the few
+  // that don't). If a browser refuses the second element (iOS can
+  // demand a tap per element), the old 'ended' → next path runs.
+  var HANDOFF_LEAD = 0.4;
+
   function fmt(s) {
     if (!isFinite(s)) return '-:--';
     s = Math.max(0, Math.floor(s));
@@ -201,6 +218,14 @@
     stations: STATIONS,
     fmt: fmt,
     audio: null,
+    _spare: null,      // the other element: next song preloaded (see HANDOFF_LEAD)
+    _spareKey: null,   // 'si:ti' the spare holds, null when stale/empty
+    _spareBad: null,   // 'si:ti' that failed to load: not retried on every tick
+    _handoffTo: null,  // spare asked to play, not yet 'playing'
+    _handoffFrom: null,
+    _handoffTi: 0,
+    _handoffOff: false, // the browser refused the spare: old path only
+    _lastSave: 0,
     si: 0,
     ti: 0,
     failed: false,
@@ -213,6 +238,8 @@
       if (R.audio) { if (R._autoplay) R._autoplayStart(); return R; }
       var a = R.audio = new Audio();
       a.preload = 'none';
+      var spare = R._spare = new Audio();
+      spare.preload = 'none';
       R.si = 0; R.ti = 0;
       STATIONS.forEach(function (st, i) {
         if (st.call !== START.call) return;
@@ -244,10 +271,21 @@
       a.volume = 0.5;
       R.volumeControllable = Math.abs(a.volume - 0.5) < 0.01;
       a.volume = vol / 100;
-      a.addEventListener('ended', function () { R.step(1); });
-      a.addEventListener('error', function () { if (a.getAttribute('src')) { R.failed = true; R._emit(); } });
-      ['play', 'pause', 'playing', 'waiting', 'loadedmetadata', 'timeupdate', 'durationchange', 'volumechange'].forEach(function (ev) {
-        a.addEventListener(ev, function () { R._emit(); });
+      spare.muted = a.muted;
+      spare.volume = a.volume;
+      // Both elements are wired the same; only the current one
+      // (R.audio — they swap at every handoff) drives the engine.
+      [a, spare].forEach(function (el) {
+        el.addEventListener('ended', function () { if (el === R.audio) R._onEnded(); });
+        el.addEventListener('error', function () {
+          if (el === R.audio) { if (el.getAttribute('src')) { R.failed = true; R._emit(); } }
+          else if (el.getAttribute('src')) { R._spareBad = R._spareKey; R._spareKey = null; if (el === R._handoffTo) R._abortHandoff(false); }
+        });
+        el.addEventListener('playing', function () { if (el === R._handoffTo) R._finishHandoff(); });
+        el.addEventListener('timeupdate', function () { if (el === R.audio) R._tick(); });
+        ['play', 'pause', 'playing', 'waiting', 'loadedmetadata', 'timeupdate', 'durationchange', 'volumechange'].forEach(function (ev) {
+          el.addEventListener(ev, function () { if (el === R.audio) R._emit(); });
+        });
       });
       if ('mediaSession' in navigator) {
         try {
@@ -266,13 +304,9 @@
         a.addEventListener('loadedmetadata', seek);
       }
       // Keep the saved cue fresh: on pagehide, on play/pause
-      // transitions (_emit) and every few seconds while playing.
+      // transitions (_emit) and every few seconds while playing
+      // (_tick, on whichever element is current).
       window.addEventListener('pagehide', function () { R._saveState(); });
-      var lastSave = 0;
-      a.addEventListener('timeupdate', function () {
-        var now = Date.now();
-        if (now - lastSave > 4000) { lastSave = now; R._saveState(); }
-      });
       // Resuming a song the visitor already had playing outranks
       // the fresh-load autostart; either way the same starter runs
       // (immediate attempt + first-gesture fallback).
@@ -288,6 +322,73 @@
         si: R.si, ti: R.ti, t: R.audio.currentTime || 0,
         playing: R.playing(), muted: !!R.audio.muted, ts: Date.now()
       }));
+    },
+
+    // ---- song-to-song handoff (see HANDOFF_LEAD) ----
+    _nextIndex: function () {
+      var n = STATIONS[R.si].tracks.length;
+      return n ? (R.ti + 1) % n : -1;
+    },
+    /** Every timeupdate of the current element (~4×/s while playing). */
+    _tick: function () {
+      var a = R.audio, now = Date.now();
+      if (now - R._lastSave > 4000) { R._lastSave = now; R._saveState(); }
+      if (R._handoffOff || R._handoffTo || !R.playing()) return;
+      var ni = R._nextIndex();
+      if (ni < 0) return;
+      var key = R.si + ':' + ni;
+      // Preload once this song is properly under way (not on every
+      // skip-through), so the next file is in hand long before the end.
+      if (R._spareKey !== key) { if (a.currentTime > 3 && R._spareBad !== key) R._prepareSpare(key, ni); return; }
+      if (isFinite(a.duration) && a.duration > 0 && a.duration - a.currentTime <= HANDOFF_LEAD
+          && R._spare.readyState >= 3) R._handoff(ni);
+    },
+    _prepareSpare: function (key, ni) {
+      var s = R._spare;
+      R._spareKey = key;
+      s.preload = 'auto';
+      s.src = BASE + STATIONS[R.si].tracks[ni][1];
+    },
+    _handoff: function (ni) {
+      var to = R._spare;
+      R._handoffTo = to;
+      R._handoffFrom = R.audio;
+      R._handoffTi = ni;
+      try { to.currentTime = 0; } catch (e) { /* not seekable yet */ }
+      var p = to.play();
+      if (p && p.catch) p.catch(function (err) { if (to === R._handoffTo) R._abortHandoff(err && err.name === 'NotAllowedError'); });
+    },
+    /** The spare is audibly playing: it becomes the radio. */
+    _finishHandoff: function () {
+      var to = R._handoffTo, from = R._handoffFrom;
+      R._handoffTo = R._handoffFrom = null;
+      R.ti = R._handoffTi;
+      R.audio = to;
+      R._spare = from;
+      R._spareKey = null;
+      R.failed = false;
+      from.pause();
+      R._mediaSession();
+      R._emit();
+    },
+    _abortHandoff: function (refused) {
+      var from = R._handoffFrom, to = R._handoffTo;
+      R._handoffTo = R._handoffFrom = null;
+      R._spareKey = null;
+      if (refused) R._handoffOff = true;
+      if (to) to.pause();
+      // Its 'ended' was held back while the spare was starting.
+      if (from && from === R.audio && from.ended) R.step(1);
+    },
+    _cancelHandoff: function () {
+      R._handoffTo = R._handoffFrom = null;
+      if (R._spare && !R._spare.paused) R._spare.pause();
+    },
+    _onEnded: function () {
+      if (R._handoffTo) return; // the next song is already starting
+      var ni = R._nextIndex();
+      if (!R._handoffOff && ni >= 0 && R._spareKey === R.si + ':' + ni && R._spare.readyState >= 2) { R._handoff(ni); return; }
+      R.step(1);
     },
 
     // First-load autostart (see the header note): try immediately —
@@ -391,6 +492,7 @@
     },
 
     load: function (play) {
+      R._cancelHandoff();
       R.failed = false;
       if (!R.track()) { R.audio.removeAttribute('src'); R.audio.load(); R._emit(); return; }
       R.audio.src = BASE + R.track()[1];
@@ -404,7 +506,7 @@
       var p = R.audio.play();
       if (p && p.catch) p.catch(function () { R._emit(); });
     },
-    pause: function () { R._drove(); if (R.audio) R.audio.pause(); },
+    pause: function () { R._drove(); R._cancelHandoff(); if (R.audio) R.audio.pause(); },
     toggle: function () { if (R.playing()) R.pause(); else R.play(); },
     tune: function (i, play) {
       R._drove();
@@ -436,7 +538,7 @@
       R.audio.currentTime = Math.max(0, Math.min(R.audio.duration, R.audio.currentTime + s));
     },
     setVolume: function (v) {
-      R.audio.volume = Math.max(0, Math.min(100, v)) / 100;
+      R.audio.volume = R._spare.volume = Math.max(0, Math.min(100, v)) / 100;
       remember('mvt-radio-volume', String(Math.round(v)));
     },
     /** The site's one mute (the game's Sound setting / onscreen
@@ -444,7 +546,7 @@
      *  not pausing: the song keeps its place, sound just stops. */
     setMuted: function (m) {
       if (!R.audio) return;
-      R.audio.muted = !!m;
+      R.audio.muted = R._spare.muted = !!m;
       R._emit();
     },
     muted: function () { return !!R.audio && !!R.audio.muted; },
