@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fredericton (Bam Bam) — MVT Fredericton Music Video</title>
+<title>3D Preview — MVT Fredericton</title>
 <meta name="description" content="The official in-game music video for 'Fredericton (Bam Bam)', the MVT Fredericton town anthem. Shot entirely in-game in Fredericton, New Brunswick — in the fall.">
 <link rel="canonical" href="https://www.mvtfredericton.ca/bambam/">
 <meta property="og:type" content="video.other">
@@ -96,6 +96,13 @@
     display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000;
     box-shadow: 0 24px 60px rgba(0,0,0,0.55);
   }
+  /* The video stack (2026-12-17): newest on top, one player per
+     film, a short title above and its Drive link below. */
+  .pv-vid { margin-top: 34px; }
+  .pv-vid:first-child { margin-top: 6px; }
+  .pv-vid h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: 0.02em; text-transform: none; color: #eef0f2; }
+  .pv-drive { margin: 10px 0 0; font-size: 13.5px; }
+  .pv-drive a { color: #ffd23f; }
   .pv-scenes { margin-top: 26px; }
   .pv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   h2 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #9aa3a9; }
@@ -167,29 +174,70 @@
 </header>
 <main class="pv">
   <section class="wrap pv-hero">
-    <p class="pv-eyebrow"><span class="dot" aria-hidden="true"></span>3D game preview · music video</p>
-    <h1>Fredericton <span>(Bam&nbsp;Bam)</span></h1>
-    <p class="pv-sub">The official in-game music video — the MVT Fredericton town anthem, shot entirely in-game in Fredericton, New Brunswick, in the fall.</p>
-    <div class="pv-tags"><span class="pv-tag hot">🎉 Happy GTA 6 day!</span><span class="pv-tag">3:12</span><span class="pv-tag">Shot in-engine</span></div>
+    <p class="pv-eyebrow"><span class="dot" aria-hidden="true"></span>3D game preview</p>
+    <h1>3D <span>Preview</span></h1>
   </section>
-  <figure class="pv-player">
-    <video id="pv-video" controls playsinline preload="metadata" width="1280" height="720" poster="/bambam/poster-720.jpg">
-      <source src="/bambam/fredericton-bambam.mp4" type="video/mp4">
-      Your browser does not support the video tag. <a href="/bambam/fredericton-bambam.mp4">Download the video</a>.
-    </video>
-  </figure>
-  <section class="wrap pv-scenes" aria-labelledby="pv-scenes-title">
-    <div class="pv-head"><h2 id="pv-scenes-title">Scenes</h2><span class="pv-hint">Tap one to jump in</span></div>
-    <ol class="pv-scene-list" id="pv-scenes">
-      <li><button type="button" class="pv-scene" data-t="6"><span class="img"><img src="/bambam/scenes/bridge.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="t">0:06</span></span><span class="l">The walking bridge</span></button></li>
-      <li><button type="button" class="pv-scene" data-t="17"><span class="img"><img src="/bambam/scenes/river.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="t">0:17</span></span><span class="l">The Cannoli across the river</span></button></li>
-      <li><button type="button" class="pv-scene" data-t="46"><span class="img"><img src="/bambam/scenes/downtown.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="t">0:46</span></span><span class="l">Down Queen Street</span></button></li>
-      <li><button type="button" class="pv-scene" data-t="59"><span class="img"><img src="/bambam/scenes/city-hall.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="t">0:59</span></span><span class="l">City Hall clock</span></button></li>
-      <li><button type="button" class="pv-scene" data-t="84"><span class="img"><img src="/bambam/scenes/f22.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="t">1:24</span></span><span class="l">The jet set-piece</span></button></li>
-      <li><button type="button" class="pv-scene" data-t="107"><span class="img"><img src="/bambam/scenes/skate.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="t">1:47</span></span><span class="l">A skate line downtown</span></button></li>
-      <li><button type="button" class="pv-scene" data-t="113"><span class="img"><img src="/bambam/scenes/killarney.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="t">1:53</span></span><span class="l">Killarney treasure dive</span></button></li>
-      <li><button type="button" class="pv-scene" data-t="146"><span class="img"><img src="/bambam/scenes/leopard.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="t">2:26</span></span><span class="l">A Leopard on Queen</span></button></li>
-    </ol>
+  <section class="wrap" aria-label="Videos">
+    <div class="pv-vid">
+      <h2>Snowboard v4</h2>
+      <figure class="pv-player">
+        <video controls playsinline preload="metadata" width="1280" height="720" poster="/videos/snowboard-v4.jpg">
+          <source src="/videos/snowboard-v4.mp4" type="video/mp4">
+          Your browser does not support the video tag. <a href="/videos/snowboard-v4.mp4">Download the video</a>.
+        </video>
+      </figure>
+      <p class="pv-drive"><a href="https://drive.google.com/file/d/179VDsfqa5ypWUQhUBfc0Pxl_G5jguk3k/view">Google Drive</a></p>
+    </div>
+    <div class="pv-vid">
+      <h2>Beach Goth Party</h2>
+      <figure class="pv-player">
+        <video controls playsinline preload="metadata" width="1280" height="720" poster="/videos/beach-goth-party.jpg">
+          <source src="/videos/beach-goth-party.mp4" type="video/mp4">
+          Your browser does not support the video tag. <a href="/videos/beach-goth-party.mp4">Download the video</a>.
+        </video>
+      </figure>
+      <p class="pv-drive"><a href="https://drive.google.com/file/d/1c8LBFTCH1fB-2OSR-sijXBU4wHXgrpMu/view">Google Drive</a></p>
+    </div>
+    <div class="pv-vid">
+      <h2>Roller Skate</h2>
+      <figure class="pv-player">
+        <video controls playsinline preload="metadata" width="1280" height="720" poster="/videos/roller-skate.jpg">
+          <source src="/videos/roller-skate.mp4" type="video/mp4">
+          Your browser does not support the video tag. <a href="/videos/roller-skate.mp4">Download the video</a>.
+        </video>
+      </figure>
+      <p class="pv-drive"><a href="https://drive.google.com/file/d/11YLazz76ZWuFKV-1Z1zbPI1kh57TrKCd/view">Google Drive</a></p>
+    </div>
+    <div class="pv-vid">
+      <h2>Killdozer — David Coon</h2>
+      <figure class="pv-player">
+        <video controls playsinline preload="metadata" width="1280" height="720" poster="/videos/killdozer-coon.jpg">
+          <source src="/videos/killdozer-coon.mp4" type="video/mp4">
+          Your browser does not support the video tag. <a href="/videos/killdozer-coon.mp4">Download the video</a>.
+        </video>
+      </figure>
+      <p class="pv-drive"><a href="https://drive.google.com/file/d/1f_QLGVxe7a5vcgmA5NwmsftMfp6ZAEcj/view">Google Drive</a></p>
+    </div>
+    <div class="pv-vid">
+      <h2>Wedding — Just a Drop</h2>
+      <figure class="pv-player">
+        <video controls playsinline preload="metadata" width="1280" height="720" poster="/videos/wedding.jpg">
+          <source src="/videos/wedding.mp4" type="video/mp4">
+          Your browser does not support the video tag. <a href="/videos/wedding.mp4">Download the video</a>.
+        </video>
+      </figure>
+      <p class="pv-drive"><a href="https://drive.google.com/file/d/1S8S7eYFqeCnkCO55idodPtd6L6qnlCE7/view">Google Drive</a></p>
+    </div>
+    <div class="pv-vid">
+      <h2>Fredericton (Bam Bam)</h2>
+      <figure class="pv-player">
+        <video id="pv-video" controls playsinline preload="metadata" width="1280" height="720" poster="/bambam/poster-720.jpg">
+          <source src="/bambam/fredericton-bambam.mp4" type="video/mp4">
+          Your browser does not support the video tag. <a href="/bambam/fredericton-bambam.mp4">Download the video</a>.
+        </video>
+      </figure>
+      <p class="pv-drive"><a href="https://drive.google.com/file/d/1Xg8vftLPrS74swXfzCy5zwloQ7s7zSrm/view">Google Drive</a></p>
+    </div>
   </section>
   <section class="wrap pv-more" aria-label="More MVT Fredericton">
     <div class="pv-cards">
@@ -197,27 +245,22 @@
       <a class="pv-card" href="/#radio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="13" rx="2.5"/><path d="M6.5 8 17 3.5"/><circle cx="15.5" cy="14.5" r="3"/><path d="M5.8 12.5h3.6M5.8 15.5h3.6M5.8 18.2h3.6"/></svg><div><b>Tune the radio</b><span>Six stations of original songs</span></div><span class="go" aria-hidden="true">›</span></a>
       <a class="pv-card" href="/#models"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 18h14M12 3 3.5 8h17z"/><path d="M6.5 10.5v5M10 10.5v5M14 10.5v5M17.5 10.5v5"/></svg><div><b>See the models</b><span>Landmarks, vehicles and the jet</span></div><span class="go" aria-hidden="true">›</span></a>
     </div>
-    <p class="pv-foot">From <a href="https://www.mvtfredericton.ca/">MVT Fredericton</a> — Queen Street to the walking bridge, the Beaverbrook and the Legislature, a skate line, a Killarney treasure dive, a Leopard on Queen, and a fish rising up through the school. <a href="/about/">About the game and how its Fredericton is built</a>.</p>
   </section>
 </main>
 <script>
-  // Scene chapters: tap a still to jump the video there (and bring
-  // the player into view on phones, where the list sits below it);
-  // the chapter you're in lights up as the video plays.
+  // The video stack: only one video plays at a time, and the radio
+  // ⇄ video handshake from the single-video page applies to all of
+  // them. #pv-video stays on the Bam Bam player: deep links like
+  // /bambam/#t=84 (the Models page's F-22 card) cue it.
   (function () {
     var video = document.getElementById('pv-video');
-    var scenes = Array.prototype.slice.call(document.querySelectorAll('.pv-scene'));
-    var times = scenes.map(function (b) { return parseFloat(b.dataset.t); });
-    scenes.forEach(function (b) {
-      b.addEventListener('click', function () {
-        video.currentTime = parseFloat(b.dataset.t);
-        var p = video.play(); if (p && p.catch) p.catch(function () {});
-        var r = video.getBoundingClientRect();
-        if (r.top < 0 || r.bottom > window.innerHeight) video.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var videos = Array.prototype.slice.call(document.querySelectorAll('video'));
+    videos.forEach(function (v) {
+      v.addEventListener('play', function () {
+        videos.forEach(function (o) { if (o !== v) o.pause(); });
       });
     });
-    // Deep links: /bambam/#t=84 opens the video cued at 1:24 (the
-    // Models page links the F-22 card to its set-piece this way).
+    // Deep links: /bambam/#t=84 opens the Bam Bam video cued at 1:24.
     var m = /(?:^|[#&])t=(\d+(?:\.\d+)?)/.exec(window.location.hash);
     if (m) {
       var cue = parseFloat(m[1]);
@@ -233,10 +276,12 @@
     var EMBED = document.documentElement.classList.contains('embed');
     if (EMBED) {
       var toApp = function (msg) { window.parent.postMessage(msg, window.location.origin); };
-      video.addEventListener('play', function () { toApp({ mvt: 'video-play' }); });
+      videos.forEach(function (v) {
+        v.addEventListener('play', function () { toApp({ mvt: 'video-play' }); });
+      });
       window.addEventListener('message', function (e) {
         if (e.origin !== window.location.origin || e.source !== window.parent || !e.data) return;
-        if (e.data.mvt === 'pause-video') video.pause();
+        if (e.data.mvt === 'pause-video') videos.forEach(function (v) { v.pause(); });
         if (e.data.mvt === 'seek' && isFinite(e.data.t)) {
           video.currentTime = e.data.t;
           video.scrollIntoView({ block: 'center' });
@@ -256,15 +301,14 @@
       window.addEventListener('DOMContentLoaded', function () {
         if (!window.MVTRadio) return;
         window.MVTRadio.mountMini(document.getElementById('mini-radio'), { openFull: '/#radio' });
-        video.addEventListener('play', function () { window.MVTRadio.pause(); });
-        window.addEventListener('mvt-radio-playing', function (e) { if (e.detail) video.pause(); });
+        videos.forEach(function (v) {
+          v.addEventListener('play', function () { window.MVTRadio.pause(); });
+        });
+        window.addEventListener('mvt-radio-playing', function (e) {
+          if (e.detail) videos.forEach(function (v) { v.pause(); });
+        });
       });
     }
-    video.addEventListener('timeupdate', function () {
-      var cur = -1;
-      for (var i = 0; i < times.length; i++) if (video.currentTime >= times[i] - 0.25) cur = i;
-      scenes.forEach(function (b, i) { b.classList.toggle('on', i === cur && video.currentTime > 0); });
-    });
   })();
 </script>
 </body>
