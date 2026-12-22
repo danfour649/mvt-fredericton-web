@@ -332,5 +332,25 @@
     }
   })();
 </script>
+<script>
+  // Meta in-app browsers (Messenger / Facebook / Instagram) stall a ~24 MB
+  // cacheable MP4 about halfway: the CDN answers their range refills with a
+  // 304 and no bytes. Route those browsers through the same-origin no-store
+  // slicing proxy (api/media/[name].js); everyone else keeps the direct
+  // file. Same fix as roastrob.ca's feed.
+  (function () {
+    var ua = navigator.userAgent || '';
+    if (!/FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(ua)) return;
+    document.querySelectorAll('.pv-vid video').forEach(function (v) {
+      var s = v.querySelector('source');
+      if (!s) return;
+      var src = s.getAttribute('src') || '';
+      if (src.indexOf('/videos/') === 0) {
+        s.setAttribute('src', '/api/media/' + src.split('/').pop());
+        v.load();
+      }
+    });
+  })();
+</script>
 </body>
 </html>
