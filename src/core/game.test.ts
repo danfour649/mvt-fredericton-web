@@ -631,3 +631,17 @@ describe('FOLLOW iteration 5 — player zoom (pinch / wheel)', () => {
     expect(Math.abs(g.buildFrame().camera.z - framing!.pos.z)).toBeLessThan(0.05);
   });
 });
+
+describe('game clock', () => {
+  it('a frame that arrives with a timestamp in the past never runs time backwards', () => {
+    // On a slow start the first animation frame can carry a timestamp
+    // older than the clock boot read, i.e. a negative dt. A negative
+    // timeSec gave the player ring a negative radius, which throws in
+    // canvas arc() and stopped the frame loop for good.
+    const g = newGame();
+    g.update(-1.1);
+    expect(g.buildFrame().timeSec).toBe(0);
+    g.update(0.05);
+    expect(g.buildFrame().timeSec).toBeCloseTo(0.05);
+  });
+});

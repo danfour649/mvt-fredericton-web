@@ -1634,7 +1634,9 @@ async function boot(): Promise<void> {
       requestAnimationFrame(frame);
       return;
     }
-    const dt = Math.min(0.05, (now - last) / 1000);
+    // Floor at 0: on a slow start the first frame's timestamp can be
+    // older than the performance.now() `last` was seeded with.
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     gameTimeS += dt;
     (window as unknown as { __mvtTime?: number }).__mvtTime = gameTimeS;
