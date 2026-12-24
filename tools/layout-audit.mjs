@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
  * Layout audit (v0.31) — mechanical proof of the touch-control
- * geometry, replacing eyeballing. Loads the game headlessly at two
- * phone sizes × two player states × the two distinct cluster DOMs
+ * geometry, replacing eyeballing. Loads the game headlessly at three
+ * phone sizes (two upright, one sideways) × two player states × the two distinct cluster DOMs
  * (stick-family and buttons scheme; the tilt scheme shares the
  * stick family's containers exactly), collects every VISIBLE
  * control's bounding box, and asserts the v0.31 layout rules:
  *
  *   - every touch target ≥ 56×56 px
  *   - every pair of controls separated by ≥ 12 px (no overlap, ever)
- *   - no control overlaps the pager or the HUD gear line
+ *   - no control overlaps the pager, the HUD gear line, the score,
+ *     the stars or the ? disc
  *   - every control fully inside the viewport
  *
  * Usage: [CHROME_BIN=/path/to/chrome] node tools/layout-audit.mjs [url]
@@ -182,7 +183,7 @@ const COLLECT = `(() => {
     }
   }
   const extra = {};
-  for (const id of ['pager', 'hud-gear']) {
+  for (const id of ['pager', 'pager-show', 'hud-gear', 'hud-score', 'hud-stars', 'help-toggle']) {
     const e = document.getElementById(id);
     if (e && !e.hidden) {
       const r = e.getBoundingClientRect();
@@ -264,6 +265,7 @@ async function main() {
   const sizes = [
     { w: 390, h: 844 },
     { w: 360, h: 740 },
+    { w: 800, h: 360 },
   ];
   for (const scheme of ['stick', 'buttons']) {
     await send('Page.addScriptToEvaluateOnNewDocument', {
