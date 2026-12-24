@@ -38,9 +38,30 @@
   // Presets mirror the MVTF6 game dial where it has a match (CROC,
   // CHSR, CFHA, CFLO, CFSE) plus CKCH for the church pack, CXMS,
   // the seasonal Christmas channel (added 2026-12-02), CHOP,
-  // the hip hop channel (added 2026-12-04), and CTRP, the hard
-  // rap channel (added 2026-12-05, last on the dial).
+  // the hip hop channel (added 2026-12-04), CTRP, the hard
+  // rap channel (added 2026-12-05), and CFOR, the Wolastoq
+  // Classical channel (added 2026-12-24, FIRST on the dial and
+  // the default station, at Daniel's order).
   var STATIONS = [
+    { call: 'CFOR', freq: '99.5', name: 'Wolastoq Classical', tracks: [
+      ['Wolastoq Star Sanctuary', 'wolastoq-star-sanctuary.ogg', 'Inspired by Orchestrum'],
+      ['Stalingrad Overture - Fredericton 2026', 'stalingrad-overture.ogg', 'Inspired by Orchestrum'],
+      ['Nocturne for Queen Street in Snow', 'nocturne-for-queen-street.ogg', 'Inspired by Orchestrum'],
+      ['The Green at Dawn', 'the-green-at-dawn.ogg', 'Inspired by Orchestrum'],
+      ['Odell Park in Autumn', 'odell-park-in-autumn.ogg', 'Inspired by Orchestrum'],
+      ['Killarney Lake - Ice and Pine', 'killarney-lake-ice-and-pine.ogg', 'Inspired by Orchestrum'],
+      ['Wolastoq in Spring Flood', 'wolastoq-in-spring-flood.ogg', 'Inspired by Orchestrum'],
+      ['Officers Square Winter Waltz', 'officers-square-winter-waltz.ogg', 'Inspired by Orchestrum'],
+      ['Cathedral Spire Over the River', 'cathedral-spire-over-the-river.ogg', 'Inspired by Orchestrum'],
+      ['Wolastoq Counterpoint', 'wolastoq-counterpoint.ogg', 'Inspired by Johann Sebastian Bach'],
+      ['Coronation Anthem for a River City', 'coronation-anthem-for-a-river-city.ogg', 'Inspired by George Frideric Handel'],
+      ['Spring Flood on the Wolastoq', 'spring-flood-on-the-wolastoq.ogg', 'Inspired by Antonio Vivaldi'],
+      ['Divertimento for Officers Square', 'divertimento-for-officers-square.ogg', 'Inspired by Wolfgang Amadeus Mozart'],
+      ['Heroic Symphony for Fredericton', 'heroic-symphony-for-fredericton.ogg', 'Inspired by Ludwig van Beethoven'],
+      ['Piano Concerto for a Winter City', 'piano-concerto-for-a-winter-city.ogg', 'Inspired by Frédéric Chopin'],
+      ['Waltz of the Snowflakes', 'waltz-of-the-snowflakes.ogg', 'Inspired by Pyotr Ilyich Tchaikovsky'],
+      ['Moonlight on the Wolastoq', 'moonlight-on-the-wolastoq.ogg', 'Inspired by Claude Debussy']
+    ]},
     { call: 'CROC', freq: '98.5', name: 'Classic Rock', tracks: [
       ['Callie (506-555-0169)', 'callie-506-cr2.ogg'],
       ['High Water', 'high-water.ogg'],
@@ -169,13 +190,17 @@
     ]}
   ];
 
-  // What a fresh page opens on (Daniel, 2026-12-03): CXMS, the
-  // Christmas station, cued to Santa's Stuck on the Westmorland
-  // Bridge. (Was CHSR / Harmony Corruption, Daniel 2026-11-23.)
-  // Looked up by call sign + file, so reordering a playlist can't
-  // silently cue the wrong song. Selected, not played — browsers
+  // What a fresh page opens on (Daniel, 2026-12-24): CFOR, the
+  // Wolastoq Classical station — and the starting song is RANDOM,
+  // a fresh pick from the CFOR playlist on every new visit (no
+  // fixed START.file). (Was CXMS / Santa's Stuck on the
+  // Westmorland Bridge, Daniel 2026-12-03; before that CHSR /
+  // Harmony Corruption, 2026-11-23.) Looked up by call sign, so
+  // reordering the dial can't silently cue the wrong station. A
+  // saved mid-song session still resumes where it left off (see
+  // the session restore in init). Selected, not played — browsers
   // block sound before the visitor taps.
-  var START = { call: 'CXMS', file: 'santas-stuck-on-the-westmorland-bridge.ogg' };
+  var START = { call: 'CFOR' };
 
   // Per-viewer convenience only: the volume.
   function recall(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -244,7 +269,12 @@
       STATIONS.forEach(function (st, i) {
         if (st.call !== START.call) return;
         R.si = i;
-        st.tracks.forEach(function (t, j) { if (t[1] === START.file) R.ti = j; });
+        if (START.file) {
+          st.tracks.forEach(function (t, j) { if (t[1] === START.file) R.ti = j; });
+        } else if (st.tracks.length) {
+          // No fixed start song: randomize within the start station.
+          R.ti = Math.floor(Math.random() * st.tracks.length);
+        }
       });
       var vol = parseInt(recall('mvt-radio-volume') || '80', 10);
       if (!(vol >= 0 && vol <= 100)) vol = 80;
