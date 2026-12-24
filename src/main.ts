@@ -22,6 +22,7 @@ import { CanvasRenderer } from './render/canvas/CanvasRenderer';
 import { Haptics } from './platform/haptics';
 import { GameAudio, stationForClass, STATIONS, type AudioStateSnapshot } from './platform/audio';
 import { shapeSteer, stickDeflection } from './platform/stickMath';
+import { createHudLayout } from './platform/hudLayout';
 import {
   TiltSensor,
   tiltConfigFor,
@@ -1460,6 +1461,7 @@ async function boot(): Promise<void> {
   const hudGear = el('hud-gear');
   const carBanner = el('car-banner');
   const objArrow = el('obj-arrow');
+  const hudLayout = createHudLayout();
   // The pager is the mission button (Daniel: "the mission icon
   // no longer works — clicking it does nothing"; it had been
   // pointer-events:none since v0.25). A tap sends the follow
@@ -1610,11 +1612,12 @@ async function boot(): Promise<void> {
       objArrow.hidden = true; // on-screen: the in-world marker speaks
       return;
     }
-    const inset = 30;
+    // Rides the edge, but slides clear of the HUD and the buttons.
+    const spot = hudLayout.arrowSpot(sx, sy);
     objArrow.hidden = false;
     objArrow.dataset.kind = target.kind;
-    objArrow.style.left = `${Math.max(inset, Math.min(vw - inset, sx))}px`;
-    objArrow.style.top = `${Math.max(inset, Math.min(vh - inset, sy))}px`;
+    objArrow.style.left = `${spot.x}px`;
+    objArrow.style.top = `${spot.y}px`;
     objArrow.style.transform = `translate(-50%, -50%) rotate(${Math.atan2(dy, dx)}rad)`;
   }
 
@@ -1917,6 +1920,7 @@ async function boot(): Promise<void> {
     // over the core's toast until it expires. Written every frame —
     // the old in-block write raced the station announcement.
     hudToast.textContent = performance.now() < chromeToastUntil ? chromeToastText : hud.toast;
+    hudLayout.frame();
     if (readoutOn) {
       const car = game.drivenCar;
       const tiltBit =

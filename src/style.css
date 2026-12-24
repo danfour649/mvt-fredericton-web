@@ -7,6 +7,18 @@ body { font-family: system-ui, sans-serif; }
 #map { position: fixed; inset: 0; touch-action: none; }
 #map canvas { touch-action: none; }
 
+/* --- HUD text and stacking (src/platform/hudLayout.ts) -----------------
+   Some in-app browsers (Messenger, Facebook) enlarge all text by the
+   phone's font-size setting. --hud-k lets HUD text grow only as far as
+   the screen has room for; --hud-pin holds art at its drawn size. Both
+   are 1 in a normal browser. The --hud-*-y offsets are the real end of
+   the row above each piece, used on touch screens. */
+.text-probe, #loading .load-probe {
+  position: absolute; visibility: hidden; font-size: 100px; line-height: 1;
+}
+.hud-aside { visibility: hidden !important; }
+#hud-brief.hud-no-room { display: none; }
+
 /* --- goal hairline ---------------------------------------------------- */
 #goalbar {
   position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 30;
@@ -24,23 +36,23 @@ body { font-family: system-ui, sans-serif; }
   display: flex; justify-content: space-between; align-items: flex-start;
   padding: 6px 10px; pointer-events: none;
 }
-#topbar .left, #topbar .right { display: flex; align-items: center; gap: 8px; }
+#topbar .left, #topbar .right { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 #hud-score {
-  font-size: 26px; font-weight: 800; color: #fff; letter-spacing: 0.02em;
+  font-size: calc(26px * var(--hud-k, 1)); font-weight: 800; color: #fff; letter-spacing: 0.02em;
   text-shadow: 0 2px 0 rgba(0,0,0,0.55), 0 0 6px rgba(0,0,0,0.35);
 }
 .chip {
-  font-size: 14px; font-weight: 800; color: #20180a; background: #ffd23f;
+  font-size: calc(14px * var(--hud-k, 1)); font-weight: 800; color: #20180a; background: #ffd23f;
   border: 2px solid rgba(0,0,0,0.55); border-radius: 999px; padding: 1px 9px;
   box-shadow: 0 2px 0 rgba(0,0,0,0.4);
 }
 #hud-stars {
-  font-size: 20px; color: #ffd23f; letter-spacing: 0.08em;
+  font-size: calc(20px * var(--hud-k, 1)); color: #ffd23f; letter-spacing: 0.08em;
   text-shadow: 0 2px 0 rgba(0,0,0,0.55);
 }
-#hud-lives { font-size: 15px; color: #ff5a4e; text-shadow: 0 1px 0 rgba(0,0,0,0.6); letter-spacing: 0.15em; }
+#hud-lives { font-size: calc(15px * var(--hud-k, 1)); color: #ff5a4e; text-shadow: 0 1px 0 rgba(0,0,0,0.6); letter-spacing: 0.15em; }
 #hud-speed {
-  font-size: 14px; font-weight: 700; color: #fff;
+  font-size: calc(14px * var(--hud-k, 1)); font-weight: 700; color: #fff;
   text-shadow: 0 2px 0 rgba(0,0,0,0.55); min-width: 4.5em; text-align: right;
 }
 
@@ -50,14 +62,14 @@ body { font-family: system-ui, sans-serif; }
   z-index: 26; min-width: 170px; text-align: center;
   background: linear-gradient(#2e74d8, #1c56ad);
   border: 2px solid #cfe6ff; border-radius: 4px;
-  color: #fff; font-size: 19px; font-weight: 800; letter-spacing: 0.05em;
-  padding: 5px 22px 6px; box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+  color: #fff; font-size: calc(19px * var(--hud-k, 1)); font-weight: 800; letter-spacing: 0.05em;
+  white-space: nowrap; padding: 5px 22px 6px; box-shadow: 0 3px 10px rgba(0,0,0,0.4);
   pointer-events: none;
 }
 #car-banner[hidden] { display: none; }
 #obj-arrow {
   position: fixed; z-index: 24; width: 30px; height: 30px;
-  font-size: 25px; line-height: 30px; text-align: center;
+  font-size: calc(25px * var(--hud-pin, 1)); line-height: 30px; text-align: center;
   color: #f5b301; text-shadow: 0 2px 0 rgba(0,0,0,0.65), 0 0 6px rgba(0,0,0,0.4);
   pointer-events: none;
 }
@@ -85,16 +97,16 @@ body { font-family: system-ui, sans-serif; }
 #pager .pager-chip {
   flex: 0 0 auto; width: 25px; height: 25px; margin-top: 1px;
   background: #1f6fd6; border: 2px solid #bcd9ff; border-radius: 5px;
-  color: #fff; font: italic 800 16px Georgia, 'Times New Roman', serif;
+  color: #fff; font: italic 800 calc(16px * var(--hud-k, 1)) Georgia, 'Times New Roman', serif;
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 2px 5px rgba(0,0,0,0.4);
 }
 #pager .pager-main { min-width: 0; }
-#pager .pager-head { font-size: 10px; letter-spacing: 0.22em; color: #7fb069; margin-bottom: 2px; }
-#hud-brief { margin: 0; font-size: 12.5px; line-height: 1.4; color: #d9f7c4; }
-#hud-objective { margin: 3px 0 0; font-size: 12.5px; line-height: 1.4; color: #fff; font-weight: 700; }
+#pager .pager-head { font-size: calc(10px * var(--hud-k, 1)); letter-spacing: 0.22em; color: #7fb069; margin-bottom: 2px; }
+#hud-brief { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; margin: 0; font-size: calc(12.5px * var(--hud-k, 1)); line-height: 1.4; color: #d9f7c4; }
+#hud-objective { margin: 3px 0 0; font-size: calc(12.5px * var(--hud-k, 1)); line-height: 1.4; color: #fff; font-weight: 700; }
 #hud-brief:empty, #hud-objective:empty { display: none; }
-#hud-timer { margin: 4px 0 0; font-size: 15px; font-weight: 800; color: #ffd23f; }
+#hud-timer { margin: 4px 0 0; font-size: calc(15px * var(--hud-k, 1)); font-weight: 800; color: #ffd23f; }
 #hud-timer.low { color: #ff5a4e; }
 /* Pager dismiss (Daniel, 2026-11-23): the ✕ parks the pager off the
    map; the 📟 PAGER button stays at the pager's own anchor (same
@@ -104,7 +116,7 @@ body { font-family: system-ui, sans-serif; }
   flex: 0 0 auto; align-self: flex-start;
   width: 26px; height: 26px; margin: -3px -5px 0 0; padding: 0;
   background: none; border: none; cursor: pointer;
-  color: #7fb069; font: 700 13px system-ui, sans-serif; line-height: 1;
+  color: #7fb069; font: 700 calc(13px * var(--hud-k, 1)) system-ui, sans-serif; line-height: 1;
 }
 #pager-hide:hover { color: #d9f7c4; }
 #pager-show {
@@ -112,7 +124,7 @@ body { font-family: system-ui, sans-serif; }
   background: rgba(16, 22, 14, 0.88); color: #b6f09a;
   border: 2px solid #3f6212; border-radius: 8px; padding: 7px 10px;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 10px; letter-spacing: 0.22em; cursor: pointer;
+  font-size: calc(10px * var(--hud-k, 1)); letter-spacing: 0.22em; cursor: pointer;
   box-shadow: 0 4px 14px rgba(0,0,0,0.35);
 }
 #pager-show[hidden] { display: none; }
@@ -122,7 +134,7 @@ body { font-family: system-ui, sans-serif; }
   /* top clears the iteration-4 car banner (40px + ~36px tall). */
   position: fixed; top: 96px; left: 50%; transform: translateX(-50%);
   z-index: 25; max-width: calc(100vw - 24px); text-align: center;
-  font-size: 16px; font-weight: 800; color: #fff;
+  font-size: calc(16px * var(--hud-k, 1)); font-weight: 800; color: #fff;
   text-shadow: 0 2px 0 rgba(0,0,0,0.6), 0 0 8px rgba(0,0,0,0.4);
   pointer-events: none;
 }
@@ -132,7 +144,7 @@ body { font-family: system-ui, sans-serif; }
 #stamp {
   position: fixed; inset: 0; z-index: 40; display: flex;
   align-items: center; justify-content: center; pointer-events: none;
-  font-size: clamp(56px, 14vw, 130px); font-weight: 900; letter-spacing: 0.06em;
+  font-size: calc(clamp(56px, 14vw, 130px) * var(--hud-pin, 1)); font-weight: 900; letter-spacing: 0.06em;
   color: #fff; -webkit-text-stroke: 3px rgba(0,0,0,0.75);
   text-shadow: 0 6px 0 rgba(0,0,0,0.55);
   transform: rotate(-7deg);
@@ -150,14 +162,15 @@ body { font-family: system-ui, sans-serif; }
 #overlay .card {
   background: #10160e; color: #eef7e6; border: 3px solid #ffd23f;
   border-radius: 12px; padding: 22px 26px; text-align: center;
-  max-width: min(420px, calc(100vw - 32px));
+  max-width: min(420px, calc(100vw - 32px)); box-sizing: border-box;
+  max-height: calc(100dvh - 24px); overflow-y: auto;
   box-shadow: 0 12px 40px rgba(0,0,0,0.5);
 }
-#overlay h2 { margin: 0 0 8px; font-size: 30px; letter-spacing: 0.04em; color: #ffd23f; }
-#overlay p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; white-space: pre-line; }
+#overlay h2 { margin: 0 0 8px; font-size: calc(30px * var(--hud-k, 1)); letter-spacing: 0.04em; color: #ffd23f; }
+#overlay p { margin: 0 0 16px; font-size: calc(15px * var(--hud-k, 1)); line-height: 1.5; white-space: pre-line; }
 #overlay .buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 #overlay button {
-  font: 700 14px system-ui, sans-serif; cursor: pointer;
+  font: 700 calc(14px * var(--hud-k, 1)) system-ui, sans-serif; cursor: pointer;
   padding: 9px 16px; border-radius: 8px; border: 2px solid #ffd23f;
   background: #ffd23f; color: #20180a;
 }
@@ -166,7 +179,7 @@ body { font-family: system-ui, sans-serif; }
 /* --- input readout (v0.27 diagnostics) -------------------------------------- */
 #input-readout {
   position: fixed; left: 8px; top: 38px; z-index: 25;
-  font: 700 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 700 calc(12px * var(--hud-k, 1)) ui-monospace, SFMono-Regular, Menlo, monospace;
   color: #ffd23f; background: rgba(8, 10, 6, 0.62);
   padding: 5px 9px; border-radius: 7px;
   pointer-events: none; white-space: nowrap;
@@ -208,7 +221,7 @@ body { font-family: system-ui, sans-serif; }
   background: #ffd23f; color: #20180a;
   border: 3px solid rgba(16, 14, 4, 0.85);
   box-shadow: 0 4px 14px rgba(0,0,0,0.5), inset 0 -3px 0 rgba(0,0,0,0.22);
-  font-size: 21px; font-weight: 900; line-height: 1;
+  font-size: calc(21px * var(--hud-pin, 1)); font-weight: 900; line-height: 1;
   cursor: pointer; pointer-events: auto; user-select: none;
   -webkit-user-select: none; touch-action: manipulation;
   text-shadow: none; text-decoration: none; vertical-align: bottom;
@@ -301,7 +314,7 @@ body { font-family: system-ui, sans-serif; }
 }
 #drag-hint {
   position: absolute; left: 50%; bottom: 108px; transform: translateX(-50%);
-  font: 700 12px system-ui, sans-serif; color: rgba(255,255,255,0.85);
+  font: 700 calc(12px * var(--hud-k, 1)) system-ui, sans-serif; color: rgba(255,255,255,0.85);
   text-shadow: 0 1px 3px rgba(0,0,0,0.8); white-space: nowrap;
 }
 /* Right-hand controls — v0.31 contextual clusters.
@@ -330,14 +343,14 @@ body { font-family: system-ui, sans-serif; }
 #ctl-right .ctl-row > button { pointer-events: auto; }
 #ctl-right button {
   border: 2px solid rgba(255,255,255,0.75); background: rgba(10, 14, 8, 0.5);
-  color: #fff; font: 800 13px system-ui, sans-serif;
+  color: #fff; font: 800 calc(13px * var(--hud-k, 1)) system-ui, sans-serif;
   touch-action: none; user-select: none; -webkit-user-select: none;
   opacity: 0.85; /* dim at rest; .pressed goes fully opaque */
 }
 #ctl-right button.round { width: 64px; height: 64px; border-radius: 50%; }
 #ctl-right button.e-btn { background: rgba(31, 170, 85, 0.55); }
 #ctl-right button.pedal {
-  width: 76px; height: 100px; border-radius: 14px; font-size: 15px;
+  width: 76px; height: 100px; border-radius: 14px; font-size: calc(15px * var(--hud-k, 1));
 }
 #ctl-right button.pedal.gas { height: 116px; background: rgba(31, 140, 60, 0.5); }
 #ctl-right button.pedal.brk { background: rgba(170, 45, 35, 0.5); }
@@ -346,9 +359,9 @@ body { font-family: system-ui, sans-serif; }
   opacity: 1;
 }
 #ctl-right button.fire-btn {
-  width: 80px; height: 80px; font-size: 15px; background: rgba(190, 40, 30, 0.55);
+  width: 80px; height: 80px; font-size: calc(15px * var(--hud-k, 1)); background: rgba(190, 40, 30, 0.55);
 }
-#ctl-right button.wpn-btn { width: 60px; height: 60px; font-size: 11px; }
+#ctl-right button.wpn-btn { width: 60px; height: 60px; font-size: calc(11px * var(--hud-k, 1)); }
 /* Game-sound mute row (Daniel, 2026-11-23): below the E button,
    outside the state groups, right-aligned under the cluster. 56px
    to satisfy the layout audit's touch-target floor. The follow
@@ -389,21 +402,29 @@ body { font-family: system-ui, sans-serif; }
 #ctl-right button.radio-btn.playing .radio-dot { display: block; background: #ffd23f; }
 #ctl-right button.radio-btn.open { border-color: #ffd23f; opacity: 1; }
 #gradio {
-  position: absolute; right: 0; bottom: calc(100% + 12px); width: 276px;
-  pointer-events: auto; z-index: 40;
-  background: rgba(8, 11, 6, 0.92); border: 2px solid rgba(255, 210, 63, 0.65);
+  position: absolute; right: 0; bottom: calc(100% + 12px); width: 304px;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box; pointer-events: auto; z-index: 40;
+  /* Never taller than the gap between the score strip and the buttons
+     (100% is the button cluster's height); past that it scrolls. */
+  max-height: calc(100dvh - var(--hud-gear-y, 138px) - 100% - 12px - max(26px, calc(env(safe-area-inset-bottom) + 16px)));
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  background: rgba(8, 11, 6, 0.97); border: 2px solid rgba(255, 210, 63, 0.65);
   border-radius: 16px; padding: 12px; color: #fff;
-  font: 600 13px system-ui, sans-serif;
+  font: 600 calc(13px * var(--hud-k, 1)) system-ui, sans-serif;
   box-shadow: 0 10px 30px rgba(0,0,0,0.55);
 }
 #gradio[hidden] { display: none; }
+#gradio button { touch-action: pan-y; }
+/* Above the ? disc while the player is open. */
+#touch:has(#gradio:not([hidden])) { z-index: 35; }
 #gradio .gr-top {
   display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
 }
-#gradio .gr-station { font: 800 14px system-ui, sans-serif; color: #ffd23f; }
-#gradio .gr-state { font-size: 10px; letter-spacing: 0.12em; opacity: 0.75; }
+#gradio .gr-station { font: 800 calc(14px * var(--hud-k, 1)) system-ui, sans-serif; color: #ffd23f; }
+#gradio .gr-state { flex: 0 0 auto; font-size: calc(10px * var(--hud-k, 1)); letter-spacing: 0.12em; opacity: 0.75; }
 #gradio .gr-track {
-  margin-top: 3px; font-size: 13px; white-space: nowrap;
+  margin-top: 3px; font-size: calc(13px * var(--hud-k, 1)); white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
 }
 #gradio .gr-ctl { display: flex; gap: 8px; margin-top: 10px; }
@@ -420,11 +441,11 @@ body { font-family: system-ui, sans-serif; }
 #gradio .gr-ctl #gr-play.playing .i-pause { display: block; }
 #gradio .gr-ctl #gr-play.playing .i-play { display: none; }
 #gradio .gr-presets {
-  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px;
 }
 #gradio .gr-presets button {
-  flex: 1 1 22%; height: 40px; padding: 2px 0; border-radius: 9px;
-  font: 800 11px system-ui, sans-serif; line-height: 1.15;
+  min-width: 0; min-height: 44px; padding: 3px 0; border-radius: 9px;
+  font: 800 calc(11px * var(--hud-k, 1)) system-ui, sans-serif; line-height: 1.15;
 }
 #gradio .gr-presets button small { display: block; font-weight: 600; opacity: 0.7; }
 #gradio .gr-presets button.on { background: rgba(255, 210, 63, 0.8); color: #20180a; border-color: #ffd23f; }
@@ -448,7 +469,7 @@ body.tilt-driving #stick-zone { pointer-events: none; }
    (applyScheme in main.ts). */
 #follow-hint {
   position: absolute; left: 50%; bottom: 108px; transform: translateX(-50%);
-  font: 700 12px system-ui, sans-serif; color: rgba(255,255,255,0.85);
+  font: 700 calc(12px * var(--hud-k, 1)) system-ui, sans-serif; color: rgba(255,255,255,0.85);
   text-shadow: 0 1px 3px rgba(0,0,0,0.8); pointer-events: none;
   /* v0.34: nowrap ran the line off both edges of a phone screen —
      wrap it, capped and centred. The width must be EXPLICIT: with
@@ -499,7 +520,7 @@ body.car-burning #ctl-buttons [data-action="interact"] {
 /* Gear line: weapon/ammo/armour/card, under the top bar. */
 #hud-gear {
   position: fixed; top: 34px; right: 10px; z-index: 20;
-  font: 800 13px system-ui, sans-serif; color: #ffd23f;
+  font: 800 calc(13px * var(--hud-k, 1)) system-ui, sans-serif; color: #ffd23f;
   text-shadow: 0 1px 3px rgba(0,0,0,0.85); letter-spacing: 0.02em;
 }
 #hud-gear[hidden] { display: none; }
@@ -527,7 +548,6 @@ body.car-burning #ctl-buttons [data-action="interact"] {
   position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(8,10,8,0.62) 0%, rgba(8,10,8,0) 30%, rgba(8,10,8,0) 52%, rgba(8,10,8,0.78) 82%, rgba(8,10,8,0.78) 100%);
 }
-#loading .load-probe { position: absolute; visibility: hidden; font-size: 100px; line-height: 1; }
 #loading .load-titleblock { position: absolute; top: 5%; left: 0; width: 100%; text-align: center; }
 #loading .load-presents {
   font-size: calc(11px / var(--ts, 1)); font-weight: 700;
@@ -621,7 +641,7 @@ body.car-burning #ctl-buttons [data-action="interact"] {
 #ctl-buttons button {
   width: 58px; height: 58px; border-radius: 50%;
   border: 2px solid rgba(255,255,255,0.75); background: rgba(10, 14, 8, 0.5);
-  color: #fff; font: 800 12px system-ui, sans-serif;
+  color: #fff; font: 800 calc(12px * var(--hud-k, 1)) system-ui, sans-serif;
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
 #ctl-buttons button:active { background: rgba(255, 210, 63, 0.65); color: #20180a; }
@@ -649,6 +669,9 @@ body.car-burning #ctl-buttons [data-action="interact"] {
      for the whole ? column. */
   #pager { bottom: auto; top: calc(var(--header-h) + 6px); max-width: min(330px, calc(100vw - 120px)); }
   #credit { display: none; }
+  /* The hints keep to the left of the buttons on narrow screens; centred,
+     they ran across the E button. */
+  #follow-hint, #drag-hint { width: min(430px, calc(100vw - 376px)); white-space: normal; text-align: center; line-height: 1.4; }
   /* The ? stays top-right on touch too (base rule) — well clear of
      the bottom-right control cluster and the green E button it used
      to sit on (Daniel, 2026-11-21; moved top-right 2026-11-23). */
@@ -656,26 +679,61 @@ body.car-burning #ctl-buttons [data-action="interact"] {
 /* Short landscape phones: shrink the disc a touch so it never
    crowds the stars on a 390px-tall screen. */
 @media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
-  #help #help-toggle { width: 40px; height: 40px; font-size: 19px; }
-  #help #help-full:not([hidden]) {
-    max-height: calc(100dvh - var(--header-h) - 104px);
+  #help #help-toggle { width: 40px; height: 40px; font-size: calc(19px * var(--hud-pin, 1)); }
+  /* Sideways there is no height for two rows of buttons under the
+     stars: one row, with radio and mute stacked at its left. */
+  #ctl-right { display: flex; align-items: flex-end; gap: 12px; bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px)); }
+  #ctl-right .state-group { flex-direction: row; align-items: flex-end; }
+  #ctl-right .mute-row { order: -1; margin-top: 0; flex-direction: column; }
+  #stick-zone { width: calc(100% - 420px); }
+  #stick-base { bottom: 16px; }
+  #follow-hint, #drag-hint { bottom: 26px; }
+  #pager .pager-head { display: none; }
+  #gradio {
+    right: min(calc(100% + 12px), calc(100vw - 254px)); bottom: 0; width: clamp(230px, calc(100vw - 100% - 32px), 304px);
+    max-height: calc(100dvh - var(--hud-gear-y, 138px) - max(12px, calc(env(safe-area-inset-bottom) + 8px)));
   }
+}
+@media (pointer: coarse) and (max-width: 860px) {
+  #follow-hint { left: 12px; right: 88px; width: auto; transform: none; }
+  #drag-hint { left: 12px; right: 188px; width: auto; transform: none; }
+}
+@media (pointer: coarse) and (max-width: 860px) and (max-height: 500px) and (orientation: landscape) {
+  #follow-hint { right: 156px; }
+  #drag-hint { right: 408px; }
+}
+/* Short upright phones: lower pedals (still over 56px) and the wheel in
+   the corner, so the score strip and the pager keep their room. */
+@media (pointer: coarse) and (max-height: 600px) and (orientation: portrait) {
+  #ctl-right { bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px)); }
+  #ctl-right button.pedal { height: 76px; }
+  #ctl-right button.pedal.gas { height: 88px; }
+}
+@media (pointer: coarse) and (max-width: 340px) {
+  #stick-base { left: 12px; }
+  #car-banner { min-width: 0; padding-left: 12px; padding-right: 12px; }
 }
 @media (max-width: 560px) {
   #help .ctl-settings, #help .ctl-settings button { font-size: 11px; }
-  #hud-score { font-size: 1.35rem; }
+  #hud-score { font-size: calc(1.35rem * var(--hud-k, 1)); }
+  /* The speed + car-health line gets its own row on phones: beside the
+     lives and stars it wrapped into three. Kept clear of the ? disc. */
+  #topbar { flex-wrap: wrap; gap: 0 8px; align-items: center; }
+  #topbar .right { display: contents; }
+  #hud-lives { margin-left: auto; }
+  #hud-speed { order: 1; flex: 0 0 100%; box-sizing: border-box; padding-right: 54px; }
+  #hud-speed:empty { display: none; }
 }
 /* Narrow phones (360px and under): speed + lives + five stars ran
    ~5px past the right edge. Tighten the right group so it keeps the
    same 10px gutter as the score on the left. */
 @media (max-width: 380px) {
-  #topbar .right { gap: 6px; }
-  #hud-speed { min-width: 3.2em; }
+  #topbar { gap: 0 6px; }
   #hud-lives { letter-spacing: 0.04em; }
-  #hud-stars { font-size: 17px; letter-spacing: 0.02em; }
+  #hud-stars { font-size: calc(17px * var(--hud-k, 1)); letter-spacing: 0.02em; }
 }
 @media (max-width: 340px) {
-  #hud-stars { font-size: 15px; }
+  #hud-stars { font-size: calc(15px * var(--hud-k, 1)); }
 }
 
 /* --- site header + showcase tabs (Models / Songs / Maps) ---------------
@@ -700,21 +758,34 @@ body.car-burning #ctl-buttons [data-action="interact"] {
 /* Game HUD offset by the header height. */
 #goalbar { top: var(--header-h); }
 #topbar { top: calc(var(--header-h) + 5px); }
-#hud-gear { top: calc(var(--header-h) + 46px); right: 64px; }
+#hud-gear { top: calc(var(--header-h) + 46px); right: 64px; max-width: calc(100vw - 74px); text-align: right; }
 #input-readout { top: calc(var(--header-h) + 38px); }
 #car-banner { top: calc(var(--header-h) + 40px); }
 #hud-toast { top: calc(var(--header-h) + 96px); }
+/* Touch screens: each row starts where the one above really ends
+   (hudLayout.ts sets these; the fallbacks are the drawn offsets). The
+   banner and toast go under the pager, never across it: at a fixed
+   header + 96px, "Reckless driving — wanted level up" printed over the
+   mission card and neither could be read (Daniel, 2026-11-21). */
 @media (pointer: coarse) {
-  #pager { top: calc(var(--header-h) + 58px); }
-  #pager-show { bottom: auto; top: calc(var(--header-h) + 58px); }
-  /* The toast's slot (header + 96px) sits INSIDE the pager's box on
-     touch screens — the pager moved up to header + 58px and runs
-     ~90–130px tall, so "Reckless driving — wanted level up" printed
-     across the mission card and neither could be read (measured at
-     390×844: pager 164–253, toast 202–245; Daniel, 2026-11-21).
-     On coarse pointers the toast drops below the pager's tallest
-     case (brief + objective + timer ≈ header + 188px). */
-  #hud-toast { top: calc(var(--header-h) + 196px); }
+  #help { top: var(--hud-help-y, calc(var(--header-h) + 46px)); }
+  #help #help-full:not([hidden]) { max-height: calc(100dvh - var(--hud-help-y, 138px) - 92px); }
+  #hud-gear { top: var(--hud-gear-y, calc(var(--header-h) + 46px)); }
+  #input-readout { top: var(--hud-readout-y, calc(var(--header-h) + 66px)); }
+  #pager, #pager-show { bottom: auto; top: var(--hud-pager-y, calc(var(--header-h) + 58px)); }
+  #car-banner { top: var(--hud-banner-y, calc(var(--header-h) + 150px)); }
+  #hud-toast {
+    top: var(--hud-toast-y, calc(var(--header-h) + 196px));
+    left: 12px; right: var(--hud-toast-r, 12px); max-width: none; transform: none;
+    text-wrap: balance;
+  }
+}
+/* Sideways: pager on the left, banner and toast to its right. */
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  #pager { max-width: min(330px, 45vw); box-sizing: border-box; }
+  #car-banner { left: calc((min(330px, 45vw) + 22px + 100vw - 66px) / 2); }
+  #hud-toast { left: calc(min(330px, 45vw) + 22px); right: max(66px, var(--hud-toast-r, 66px)); }
+  #input-readout { max-width: calc(45vw - 20px); }
 }
 
 .showcase {
