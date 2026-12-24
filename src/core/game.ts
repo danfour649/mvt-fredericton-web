@@ -1110,7 +1110,7 @@ export class Game {
   // --- main update --------------------------------------------------------------
 
   update(dt: number): void {
-    dt = Math.min(dt, 0.05);
+    dt = Math.max(0, Math.min(dt, 0.05)); // time never runs backwards
     this.time += dt;
     this.toastTtl = Math.max(0, this.toastTtl - dt);
     if (this.toastTtl === 0) this.toast = '';
