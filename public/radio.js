@@ -6,9 +6,9 @@
  * you drive the 2D game or browse Models / Maps / the 3D tab. Two
  * UIs drive it: the full head unit in the FM tab (index.html) and the
  * mini player in the site header (mountMini below, also used by the
- * standalone /bambam/ page).
+ * standalone /3d/ page).
  *
- * Plain script, no bundling: index.html and /bambam/ both load it
+ * Plain script, no bundling: index.html and /3d/ both load it
  * with <script src="/radio.js">, then call MVTRadio.init().
  *
  * While a track is playing, <body> carries .fm-on — the 2D game
@@ -21,7 +21,7 @@
  * at once and, when that is refused, starts on the visitor's first
  * tap or keypress anywhere. Any deliberate radio control (pause,
  * tune, skip) cancels the autostart for good — the radio never
- * fights the listener. Other pages (e.g. /bambam/) don't opt in.
+ * fights the listener. Other pages (e.g. /3d/) don't opt in.
  * Exception (2026-11-30): the fresh autostart never fires for the
  * Maps / Models / 3D views — see _autoplayBlocked. A song already
  * playing still resumes there; a silent visit stays silent.
@@ -559,7 +559,7 @@
         navigator.mediaSession.metadata = new MediaMetadata({
           title: R.track()[0], artist: 'MVT Fredericton',
           album: st.call + ' ' + st.freq + ' FM · ' + st.name,
-          artwork: [{ src: '/bambam/poster-720.jpg', sizes: '1280x720', type: 'image/jpeg' }]
+          artwork: [{ src: '/3d/poster-720.jpg', sizes: '1280x720', type: 'image/jpeg' }]
         });
       } catch (e) { /* older engines */ }
     }

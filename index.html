@@ -11,11 +11,11 @@
     <meta property="og:title" content="MVT Fredericton — the GTA Fredericton game, playable in your browser" />
     <meta property="og:description" content="The web-playable, top-down Fredericton built from real GeoNB buildings, roads and LiDAR — plus seven radio stations of original Fredericton songs, the 3D music video, models and maps." />
     <meta property="og:url" content="https://www.mvtfredericton.ca/" />
-    <meta property="og:image" content="https://www.mvtfredericton.ca/bambam/poster.jpg" />
+    <meta property="og:image" content="https://www.mvtfredericton.ca/3d/poster.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="MVT Fredericton — the GTA Fredericton game, playable in your browser" />
     <meta name="twitter:description" content="The playable top-down Fredericton, seven radio stations of original songs, the 3D music video, models and maps." />
-    <meta name="twitter:image" content="https://www.mvtfredericton.ca/bambam/poster.jpg" />
+    <meta name="twitter:image" content="https://www.mvtfredericton.ca/3d/poster.jpg" />
     <meta name="theme-color" content="#0b1009" />
     <script type="application/ld+json">
     {
@@ -37,7 +37,7 @@
           "alternateName": ["MVTF", "GTA Fredericton"],
           "url": "https://www.mvtfredericton.ca/",
           "description": "Also known as GTA Fredericton: a top-down, GTA 1-style game set in a real-data Fredericton, New Brunswick — buildings, roads and terrain built from GeoNB LiDAR, aerial imagery and river soundings. Play the 2D city free in your browser, watch the 3D game's Fredericton (Bam Bam) music video, explore the 3D models and maps, and listen to seven radio stations of original Fredericton songs.",
-          "image": "https://www.mvtfredericton.ca/bambam/poster.jpg",
+          "image": "https://www.mvtfredericton.ca/3d/poster.jpg",
           "applicationCategory": "Game",
           "operatingSystem": "Web browser",
           "gamePlatform": "Web browser",
@@ -75,7 +75,7 @@
          stream from the mvtf-assets host (generated from the
          mvtf-model-pipeline / mvtf-audio-pipeline repos by
          sync-assets.sh). The 3D tab (badged "New") frames the
-         /bambam/ preview page in-app, so the radio plays on through it.
+         /3d/ preview page in-app, so the radio plays on through it.
          The mini radio at the header's end is built by /radio.js. -->
     <header id="site-header">
       <h1 class="site-brand">MVT <span>FREDERICTON</span></h1>
@@ -138,7 +138,7 @@
           </header>
           <ol class="hu-playlist" id="hu-playlist"></ol>
         </section>
-        <p class="sc-foot">Every track is an original MVT Fredericton song — written in-house, generated on Suno, banked in the audio pipeline. The stations mirror the dial in MVTF6's cars. Sketch music videos for the head unit are coming; the <a href="/bambam/">Bam Bam</a> video is already up.</p>
+        <p class="sc-foot">Every track is an original MVT Fredericton song — written in-house, generated on Suno, banked in the audio pipeline. The stations mirror the dial in MVTF6's cars. Sketch music videos for the head unit are coming; the <a href="/3d/">Bam Bam</a> video is already up.</p>
       </div>
     </section>
 
@@ -190,7 +190,7 @@
               <button type="button" class="sc-still" data-full="/models/f22/hero.jpg"><img src="/models/f22/hero.jpg" alt="F-22 Raptor from MVTF6, front three-quarter" width="1280" height="720" loading="lazy" decoding="async"></button>
               <span class="sc-badge">Renders</span>
             </div>
-            <p class="sc-facts">13.6 m span × 18.9 m long · 17,788 tris, 28 separated parts — nozzles, stabilators and flaps move in flight. The fighter you fly in MVTF6, and the jet in <a href="/bambam/#t=84">the Bam Bam video at 1:24</a>. A licensed model (CGTrader, royalty-free), so it's shown here as renders from the game's own GLB rather than as a downloadable 3D file.</p>
+            <p class="sc-facts">13.6 m span × 18.9 m long · 17,788 tris, 28 separated parts — nozzles, stabilators and flaps move in flight. The fighter you fly in MVTF6, and the jet in <a href="/3d/#t=84">the Bam Bam video at 1:24</a>. A licensed model (CGTrader, royalty-free), so it's shown here as renders from the game's own GLB rather than as a downloadable 3D file.</p>
             <div class="sc-renders">
               <button type="button" class="sc-thumb" data-full="/models/f22/hero.jpg"><img loading="lazy" decoding="async" src="/models/f22/hero.jpg" alt="F-22, front three-quarter"></button>
               <button type="button" class="sc-thumb" data-full="/models/f22/rear3q.jpg"><img loading="lazy" decoding="async" src="/models/f22/rear3q.jpg" alt="F-22, rear three-quarter from above"></button>
@@ -369,7 +369,7 @@
     </dialog>
 
 
-    <!-- 3D tab: the /bambam/ preview page, framed (src set on first
+    <!-- 3D tab: the /3d/ preview page, framed (src set on first
          open by the tab script) so the radio plays on through it. -->
     <section id="view-3d" class="showcase showcase--frame" hidden>
       <iframe id="frame-3d" title="3D game preview — the Fredericton (Bam Bam) music video" allow="fullscreen; picture-in-picture; autoplay" allowfullscreen></iframe>
@@ -818,9 +818,9 @@
           }
         }
 
-        // The 3D tab is the /bambam/ preview page in a frame, loaded the
+        // The 3D tab is the /3d/ preview page in a frame, loaded the
         // first time the tab opens. Being in-app is what lets the radio
-        // keep playing through it (navigating to /bambam/ would end the
+        // keep playing through it (navigating to /3d/ would end the
         // page and the music). The two talk by postMessage: the video
         // starting pauses the radio, the radio starting pauses the
         // video, and leaving the tab pauses the video.
@@ -830,7 +830,7 @@
         }
         function open3d(t) {
           if (!frame3d.getAttribute('src')) {
-            frame3d.setAttribute('src', '/bambam/?embed=1' + (t != null ? '#t=' + t : ''));
+            frame3d.setAttribute('src', '/3d/?embed=1' + (t != null ? '#t=' + t : ''));
           } else if (t != null) {
             to3d({ mvt: 'seek', t: t });
           }
@@ -861,7 +861,7 @@
         // In-app links to the 3D page (the F-22 card's "1:24", the FM
         // footnote) open the 3D tab instead of leaving the app.
         document.addEventListener('click', function (e) {
-          var a = e.target.closest && e.target.closest('a[href^="/bambam/"]');
+          var a = e.target.closest && e.target.closest('a[href^="/3d/"]');
           if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
           e.preventDefault();
           var m = /#t=(\d+(?:\.\d+)?)/.exec(a.getAttribute('href'));

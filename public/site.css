@@ -1,5 +1,5 @@
 /* Shared site chrome — the header + section tabs used by EVERY page
-   (the game at /, the 3D preview at /bambam/). One file so the pages
+   (the game at /, the 3D preview at /3d/). One file so the pages
    can't drift again: the 3D page used to carry its own copy, which
    had diverged (zero padding on phones clipped the brand and the
    "New" badge). Each page only sets how the header is positioned

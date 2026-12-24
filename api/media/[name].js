@@ -1,4 +1,4 @@
-// In-app-browser media proxy for the 3D preview stack (/bambam/).
+// In-app-browser media proxy for the 3D preview stack (/3d/).
 //
 // Messenger / Facebook / Instagram in-app browsers stall a ~24 MB MP4 about
 // halfway through the first play: the CDN serves the static file with a long

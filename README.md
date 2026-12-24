@@ -1,6 +1,6 @@
 # MVT Fredericton Web
 
-**▶ Play it live: [mvtfredericton.ca](https://www.mvtfredericton.ca/)** — free in your browser, no download. [About the game](https://www.mvtfredericton.ca/about/) · [Bam Bam music video](https://www.mvtfredericton.ca/bambam/)
+**▶ Play it live: [mvtfredericton.ca](https://www.mvtfredericton.ca/)** — free in your browser, no download. [About the game](https://www.mvtfredericton.ca/about/) · [Bam Bam music video](https://www.mvtfredericton.ca/3d/)
 
 A minimalist, web-playable, top-down (GTA 1 style) take on **MVT Fredericton** —
 drive and walk the real streets of downtown Fredericton, New Brunswick, in your
@@ -50,7 +50,7 @@ A quality pass after a run of fast content drops:
   with up to 25 % more ground on big screens (`Game.setViewportSize`,
   tested in `game.test.ts`).
 - **One header everywhere.** `public/site.css` is shared by `/` and
-  `/bambam/` (their copies had drifted); one 60 px row from 760 px
+  `/3d/` (their copies had drifted); one 60 px row from 760 px
   wide, SVG tab icons instead of emoji.
 - **The game pauses under the Models / FM / Maps panels** (no
   simulation, map redraws or engine hum while you read).
@@ -61,13 +61,13 @@ A quality pass after a run of fast content drops:
 - **The radio plays on everywhere.** One engine (`public/radio.js`)
   drives both the FM tab and a mini player in the header (radio pill
   → popover with play/skip/stations), on every view and on the
-  standalone `/bambam/` page. While it plays, `body.fm-on` silences
+  standalone `/3d/` page. While it plays, `body.fm-on` silences
   the game's synthesized car radio.
-- **3D** is an in-app tab now: it frames `/bambam/?embed=1`, so the
+- **3D** is an in-app tab now: it frames `/3d/?embed=1`, so the
   radio survives it. Video and radio pause each other (postMessage),
-  and leaving the tab pauses the video. `/bambam/` itself stays a
+  and leaving the tab pauses the video. `/3d/` itself stays a
   standalone page for share links: tappable scene chapters (stills
-  in `public/bambam/scenes/`), `#t=84` deep links.
+  in `public/3d/scenes/`), `#t=84` deep links.
 - **Models**: grouped cards, a render lightbox, and the **F-22** from
   MVTF6 as renders (`public/models/f22/`, 204 KB). It is a CGTrader
   royalty-free model, so its GLB is deliberately NOT published.
