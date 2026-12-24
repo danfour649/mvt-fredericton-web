@@ -541,7 +541,10 @@
     tune: function (i, play) {
       R._drove();
       R.si = (i + STATIONS.length) % STATIONS.length;
-      R.ti = 0;
+      // Changing station lands on a RANDOM song, not track 1
+      // (Daniel, 2026-12-24 — matches the randomized CFOR start).
+      var n = STATIONS[R.si].tracks.length;
+      R.ti = n ? Math.floor(Math.random() * n) : 0;
       R.load(play);
     },
     select: function (ti, play) { R._drove(); R.ti = ti; R.load(play); },
