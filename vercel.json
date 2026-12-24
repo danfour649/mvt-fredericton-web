@@ -1,1 +1,1 @@
-{"redirects":[{"destination":"/3d/","permanent":true,"source":"/bambam"},{"destination":"/3d/:path*","permanent":true,"source":"/bambam/:path*"}]}
+{"redirects":[{"destination":"/3d/","permanent":true,"source":"/bambam"},{"destination":"/3d/","permanent":true,"source":"/bambam/"},{"destination":"/3d/:path*","permanent":true,"source":"/bambam/:path*"}]}
