@@ -475,6 +475,7 @@
           </g>
         </svg>
         <div class="load-scrim"></div>
+        <div class="load-probe" aria-hidden="true">M</div>
         <div class="load-titleblock">
           <div class="load-presents"><b>FUKD ENTERTAINMENT</b> PRESENTS</div>
           <div class="load-title"><span class="l1">MVT</span><span class="l2">FREDERICTON</span></div>
@@ -512,12 +513,41 @@
           'Wanted heat barely cools while a cop can <b>see you</b>. Break line of sight, then wait it out.',
           'Steal a car, run a payphone mission, sell wrecks at the <b>CHOP SHOP</b> — crime pays, walking doesn\'t.'
         ];
+        // Enlarged text (see "Loading screen" in style.css): pin the
+        // title art to its drawn size, and let the status + tip text
+        // grow only while it stays clear of the title and the stamp.
+        var inner = document.querySelector('#loading .load-inner');
+        var probe = inner.querySelector('.load-probe');
+        var low = inner.querySelector('.load-bottom');
+        var art = [inner.querySelector('.load-titleblock'), inner.querySelector('.load-stamp')];
+        var tk = 1;
+        function crowded() {
+          var b = low.getBoundingClientRect();
+          return b.top < 8 || art.some(function (el) {
+            var a = el.getBoundingClientRect();
+            return a.left < b.right && b.left < a.right && b.top < a.bottom + 10;
+          });
+        }
+        function fitText() {
+          if (!probe.offsetHeight) return; // hidden or already gone
+          var ts = probe.offsetHeight / 100;
+          inner.style.setProperty('--ts', ts);
+          inner.style.setProperty('--tk', tk);
+          while (tk > 1 / ts && crowded()) {
+            tk = Math.max(1 / ts, tk - 0.04);
+            inner.style.setProperty('--tk', tk);
+          }
+        }
+        fitText();
+        window.addEventListener('resize', function () { tk = 1; fitText(); });
+
         var ti = 0;
         var tipEl = document.getElementById('load-tip');
         var iv = setInterval(function () {
           if (!document.getElementById('loading')) { clearInterval(iv); return; }
           ti = (ti + 1) % tips.length;
           if (tipEl) tipEl.innerHTML = tips[ti];
+          fitText();
         }, 3000);
         setTimeout(function () {
           var l = document.getElementById('loading');
