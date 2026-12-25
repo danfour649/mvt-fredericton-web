@@ -200,7 +200,10 @@
       ['Back It Up on Brunswick', 'back-it-up-on-brunswick.ogg', 'Inspired by Juvenile'],
       ['All Night on York', 'all-night-on-york.ogg', 'Inspired by Khia'],
       ['Down to the Floor, Freddy', 'down-to-the-floor-freddy.ogg', 'Inspired by Flo Rida'],
-      ['Pon de Wolastoq', 'pon-de-wolastoq.ogg', 'Inspired by Elephant Man']
+      ['Pon de Wolastoq', 'pon-de-wolastoq.ogg', 'Inspired by Elephant Man'],
+      ['No Broke Boys in Freddy', 'no-broke-boys-in-freddy.ogg', 'Inspired by Disco Lines & Tinashe'],
+      ['No Broke Boys in Freddy (Take 2)', 'no-broke-boys-in-freddy-take-2.ogg', 'Inspired by Disco Lines & Tinashe'],
+      ['Rent Paid, Freddy', 'rent-paid-freddy.ogg', 'Inspired by Disco Lines & Tinashe']
     ]}
   ];
 
