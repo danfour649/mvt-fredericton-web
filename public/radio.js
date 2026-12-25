@@ -188,7 +188,8 @@
       ['Killarney Lake Haze', 'killarney-lake-haze.ogg', 'Inspired by Cypress Hill'],
       ['Bass on Northumberland', 'bass-on-northumberland.ogg', 'Inspired by 2 Live Crew'],
       ['Hanwell Road Story', 'hanwell-road-story.ogg', 'Inspired by Slick Rick'],
-      ['Bump It Freddy', 'bump-it-freddy.ogg', 'Inspired by Lil Jon & The East Side Boyz']
+      ['Bump It Freddy', 'bump-it-freddy.ogg', 'Inspired by Lil Jon & The East Side Boyz'],
+      ['Who Said Stop?', 'who-said-stop.ogg', 'Inspired by DJ Snake & Lil Jon']
     ]}
   ];
 
