@@ -187,7 +187,8 @@
       ['Brookside Dogg', 'brookside-dogg.ogg', 'Inspired by Snoop Dogg'],
       ['Killarney Lake Haze', 'killarney-lake-haze.ogg', 'Inspired by Cypress Hill'],
       ['Bass on Northumberland', 'bass-on-northumberland.ogg', 'Inspired by 2 Live Crew'],
-      ['Hanwell Road Story', 'hanwell-road-story.ogg', 'Inspired by Slick Rick']
+      ['Hanwell Road Story', 'hanwell-road-story.ogg', 'Inspired by Slick Rick'],
+      ['Bump It Freddy', 'bump-it-freddy.ogg', 'Inspired by Lil Jon & The East Side Boyz']
     ]}
   ];
 
