@@ -147,7 +147,8 @@
       ['Cod Be With You', 'cod-be-with-you.ogg'],
       ['Bless Me Father', 'bless-me-father.ogg'],
       ['Sunday-sized Pour', 'sunday-sized-pour.ogg'],
-      ['Just a Drop', 'just-a-drop.ogg']
+      ['Just a Drop', 'just-a-drop.ogg'],
+      ['Come and Adore Him, Fredericton', 'come-and-adore-him-fredericton.ogg']
     ]},
     { call: 'CXMS', freq: '106.9', name: 'MVT Christmas', tracks: [
       ["Santa's Stuck on the Westmorland Bridge", 'santas-stuck-on-the-westmorland-bridge.ogg'],
