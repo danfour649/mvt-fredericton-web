@@ -203,7 +203,8 @@
       ['Pon de Wolastoq', 'pon-de-wolastoq.ogg', 'Inspired by Elephant Man'],
       ['No Broke Boys in Freddy', 'no-broke-boys-in-freddy.ogg', 'Inspired by Disco Lines & Tinashe'],
       ['No Broke Boys in Freddy (Take 2)', 'no-broke-boys-in-freddy-take-2.ogg', 'Inspired by Disco Lines & Tinashe'],
-      ['Rent Paid, Freddy', 'rent-paid-freddy.ogg', 'Inspired by Disco Lines & Tinashe']
+      ['Rent Paid, Freddy', 'rent-paid-freddy.ogg', 'Inspired by Disco Lines & Tinashe'],
+      ['Wolastoq Percolator', 'wolastoq-percolator.ogg', 'Inspired by Cajmere']
     ]}
   ];
 
