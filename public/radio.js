@@ -39,9 +39,12 @@
   // CHSR, CFHA, CFLO, CFSE) plus CKCH for the church pack, CXMS,
   // the seasonal Christmas channel (added 2026-12-02), CHOP,
   // the hip hop channel (added 2026-12-04), CTRP, the hard
-  // rap channel (added 2026-12-05), and CFOR, the Wolastoq
+  // rap channel (added 2026-12-05), CFOR, the Wolastoq
   // Classical channel (added 2026-12-24, FIRST on the dial and
-  // the default station, at Daniel's order).
+  // the default station, at Daniel's order), and CBAS, the
+  // bass & club bangers dance channel (added 2026-12-25,
+  // after CTRP; Bump It Freddy and Who Said Stop? moved there
+  // from CTRP at Daniel's order — CTRP stays hard rap).
   var STATIONS = [
     { call: 'CFOR', freq: '99.5', name: 'Wolastoq Classical', tracks: [
       ['Wolastoq Star Sanctuary', 'wolastoq-star-sanctuary.ogg'],
@@ -187,9 +190,17 @@
       ['Brookside Dogg', 'brookside-dogg.ogg', 'Inspired by Snoop Dogg'],
       ['Killarney Lake Haze', 'killarney-lake-haze.ogg', 'Inspired by Cypress Hill'],
       ['Bass on Northumberland', 'bass-on-northumberland.ogg', 'Inspired by 2 Live Crew'],
-      ['Hanwell Road Story', 'hanwell-road-story.ogg', 'Inspired by Slick Rick'],
+      ['Hanwell Road Story', 'hanwell-road-story.ogg', 'Inspired by Slick Rick']
+    ]},
+    { call: 'CBAS', freq: '98.3', name: 'Bass', tracks: [
       ['Bump It Freddy', 'bump-it-freddy.ogg', 'Inspired by Lil Jon & The East Side Boyz'],
-      ['Who Said Stop?', 'who-said-stop.ogg', 'Inspired by DJ Snake & Lil Jon']
+      ['Who Said Stop?', 'who-said-stop.ogg', 'Inspired by DJ Snake & Lil Jon'],
+      ["Snap 'Em, Freddy", 'snap-em-freddy.ogg', 'Inspired by Lil Jon'],
+      ['Rock Them Hips', 'rock-them-hips.ogg', 'Inspired by Crime Mob'],
+      ['Back It Up on Brunswick', 'back-it-up-on-brunswick.ogg', 'Inspired by Juvenile'],
+      ['All Night on York', 'all-night-on-york.ogg', 'Inspired by Khia'],
+      ['Down to the Floor, Freddy', 'down-to-the-floor-freddy.ogg', 'Inspired by Flo Rida'],
+      ['Pon de Wolastoq', 'pon-de-wolastoq.ogg', 'Inspired by Elephant Man']
     ]}
   ];
 
