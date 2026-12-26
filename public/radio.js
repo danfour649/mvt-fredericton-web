@@ -204,7 +204,12 @@
       ['No Broke Boys in Freddy', 'no-broke-boys-in-freddy.ogg', 'Inspired by Disco Lines & Tinashe'],
       ['No Broke Boys in Freddy (Take 2)', 'no-broke-boys-in-freddy-take-2.ogg', 'Inspired by Disco Lines & Tinashe'],
       ['Rent Paid, Freddy', 'rent-paid-freddy.ogg', 'Inspired by Disco Lines & Tinashe'],
-      ['Wolastoq Percolator', 'wolastoq-percolator.ogg', 'Inspired by Cajmere']
+      ['Wolastoq Percolator', 'wolastoq-percolator.ogg', 'Inspired by Cajmere'],
+      ['Grind Slow, Freddy', 'grind-slow-freddy.ogg', 'Inspired by Juvenile'],
+      ['After Dark on Smythe', 'after-dark-on-smythe.ogg', 'Inspired by Trillville'],
+      ['Grind With Me, Freddy', 'grind-with-me-freddy.ogg', 'Inspired by Pretty Ricky'],
+      ['Fell in Love at the Club', 'fell-in-love-at-the-club.ogg', 'Inspired by T-Pain'],
+      ['Bounce It Big on the South Side', 'bounce-it-big-on-the-south-side.ogg', 'Inspired by Magnolia Shorty']
     ]}
   ];
 
