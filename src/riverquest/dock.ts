@@ -2,7 +2,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { randomStream } from './river';
 
-export function dock(scene: T.Scene) {
+export function dock(scene: T.Object3D) {
   const rand = randomStream();
   const canvas = document.createElement('canvas');
   canvas.width = 1024;

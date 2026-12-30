@@ -4,19 +4,23 @@ Open `/riverquest` or `/riverquest/` after `npm run dev`. The Vite build emits a
 
 ## Playing
 
-Hold the gold button to set distance, release to cast and wait for the float to dip. Tap when “Strike!” appears. Hold to reel and let go on runs. Keep the tension marker between the red ends. Space or T controls the same sequence. Pause opens the instructions. Sound effects are opt-in.
+Tap the rising fish to line up your cast, or aim with the arrow keys. Hold the gold button and release in the green band. The distance cycles while you hold. Tap when “Strike!” appears. Hold to reel and let go on runs. Keep the tension marker between the red ends. Space or T controls the same sequence. Pause opens the instructions. Sound effects are opt-in.
 
-| Level | Water | Fish | Strike window |
-| --- | --- | --- | --- |
-| 1 | Killarney Lake | Yellow perch | 1.85 s |
-| 2 | Grand Lake | Smallmouth bass | 1.55 s |
-| 3 | Nashwaak River | Atlantic salmon | 1.3 s |
-| 4 | Saint John River | Atlantic sturgeon | 1.1 s |
-| 5 | Bay of Fundy | Blue shark | 0.95 s |
+| Level | Water | Fish | Position | Tackle | Range | Strike window |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Killarney Lake | Yellow perch | Dock | Worm and float | 4–14 m | 1.75 s |
+| 2 | Grand Lake | Smallmouth bass | Dock | Crankbait | 6–19 m | 1.35 s |
+| 3 | Nashwaak River | Atlantic salmon | Wading | Black Dose fly | 7–20 m | 0.97 s |
+| 4 | Saint John River | Atlantic sturgeon | Canoe | Bottom rig with roe | 9–24 m | 0.86 s |
+| 5 | Bay of Fundy | Blue shark | Offshore boat | Wire leader and mackerel | 12–30 m | 0.76 s |
 
-Landing a fish scores points for level, relative weight and cast power. Releasing it advances to the next spot. After the shark, keep fishing or choose a spot from Pause between casts. Every visit starts at the lake. Unlocked spots and best weight persist when storage is available. Score and catch count last for the current session.
+Perch accept any cast. The other species have progressively smaller landing zones and stronger runs. When a bear or eagle approaches, lift your finger and tap Save Fish before the countdown expires. A stolen fish earns no points.
 
-Tap Photo before releasing for a 1080 × 1350 PNG of Rob with the catch. The image includes level, species, location, weight, catch number, points, score and the device's local date. It is generated on the device. Use Download photo or try pressing and holding the image in browsers with limited support for downloads.
+Landing a fish scores points for level, relative weight, power, accuracy and wildlife defence. Releasing it advances to the next spot. After the shark, keep fishing or choose an unlocked spot from Pause between casts. Every visit starts at the lake. Unlocked spots, heaviest fish and the personal high score persist in this browser when local storage is available. Score and catch count last for the current session.
+
+Tap Photo before release for a 1080 × 1350 PNG. The photo includes Rob, his gear, the catch, wildlife, location, cast distance, fight time, score, personal record and the local date. It is generated on the device. Use Download photo or try pressing and holding the image in browsers with limited support for downloads.
+
+Optional 19+ breaks alternate between Alpine and Player’s after releasing a fish. They are off by default and require an explicit choice each session. Tap in the green band to add a stamp to later photos, or skip. Breaks never affect scoring, difficulty or access to fishing spots. Disable them in Pause to clear the stamps. The brand appearances are fictional and imply no endorsement.
 
 ## Art sources
 
@@ -25,7 +29,7 @@ The two web derivatives come from GTAfredericton at `9f9a9cb3` and live under `p
 - `assets/characters/fishing_rob/fishing_rob.glb` retains the 65-joint skeleton. The web copy uses 42,447 triangles and JPEG textures up to 1024 pixels. The web pose solver controls casting, grip, reeling and the catch without shipping the game animation library.
 - `assets/wildlife/atlantic_salmon_tripo.glb` retains its 4,906 triangles with textures limited to 512 pixels.
 - Offline preparation used glTF Transform 4.5.1 for welding, deduplication and pruning, meshoptimizer 1.3.0 for character simplification and sharp 0.35.6 for JPEG conversion at quality 84. The web build consumes the prepared files directly.
-- Perch, bass, sturgeon, shark, water, skyline, fishing gear, lighting and pier are procedural. The rod and head poses use the existing skeleton. The entrance respects reduced motion and casting interrupts it. Font and Three.js licences accompany the page in `public/riverquest/notices.txt`.
+- Perch, bass, sturgeon, shark, black bear, bald eagle, water, skyline, fishing gear, boats, lighting and pier are procedural. The rod and head poses use the existing skeleton. The entrance respects reduced motion and casting interrupts it. Font and Three.js licences accompany the page in `public/riverquest/notices.txt`.
 
 ## Verification
 
@@ -37,8 +41,14 @@ River Quest uses 2D Play’s `hudTextScale` and a 100 px text probe. The title a
 
 With Playwright available to Node, run `node tools/riverquest-layout.cjs` against `npm run preview`, or supply the full page URL as the first argument. Set `CHROME_BIN` if using an installed Chromium. The audit sets a Facebook Android browser identifier, exercises ten viewport sizes at 100%, 170% and 200% text sizes, and checks the 56 px control and 12 px spacing rules. This simulates WebView constraints. Device acceptance still needs the actual Facebook app.
 
-## Round 2 playtest
+## Round 3 Facebook playtest
 
-[Round 1](https://github.com/danfour649/mvt-fredericton-web/pull/115) is the baseline for [the live game](https://www.mvtfredericton.ca/riverquest). Round 2 adds the entrance shot, five fishing spots, updated cast and fish animation, film links and catch photos. Check that the photo can be saved before release, the score matches the game and the next spot opens after release.
+[Round 2](https://github.com/danfour649/mvt-fredericton-web/pull/116) is the baseline. Open [River Quest](https://www.mvtfredericton.ca/riverquest) inside the Facebook app.
+
+- Check Rob’s entrance and the cast controls with the Facebook toolbar visible and hidden.
+- Switch away during a fight, then return and resume. Check that the reel responds to a fresh touch.
+- Save a catch photo before releasing the fish. Compare the score and weight with the game and check that the file appears on the phone.
+- Decline the optional breaks and confirm release advances immediately. If eligible, test opt-in, skip and disabling them in Pause.
+- Try returning to an unlocked spot from Pause. Reload and verify that the high score persists while the current score resets.
 
 For a reproducible report, include the phone and browser, screen orientation, what you did, and what happened. For layout issues, note whether the browser toolbar was visible and whether text size was enlarged.

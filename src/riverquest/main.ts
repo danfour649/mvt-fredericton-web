@@ -11,10 +11,38 @@ const game = new Fishing();
 const picker = el('levels') as HTMLSelectElement;
 const album = el('album') as HTMLDialogElement;
 const progressKey = 'mvtf:riverquest:unlocked';
+const highKey = 'mvtf:riverquest:highScore';
+const choice = el('choice') as HTMLDialogElement;
+const adult = el('adult') as HTMLInputElement;
+let chosen = false;
+adult.onchange = () => {
+  chosen = true;
+  game.breaksEnabled = adult.checked;
+  if (!adult.checked) game.souvenirs.clear();
+};
+function choose(enabled: boolean) {
+  chosen = true;
+  game.breaksEnabled = adult.checked = enabled;
+  choice.close();
+  game.press();
+  game.lift();
+}
+choice.oncancel = (e) => {
+  e.preventDefault();
+  choose(false);
+};
+el('decline').onclick = () => choose(false);
+el('accept').onclick = () => choose(true);
+el('skip').onclick = () => {
+  cancelInput();
+  game.skipBreak();
+};
 const recordKey = 'mvtf:riverquest:best';
 try {
   const unlocked = Number(localStorage.getItem(progressKey));
   if (Number.isInteger(unlocked) && unlocked > 0 && unlocked <= lastLevel) game.unlocked = unlocked;
+  const high = Number(localStorage.getItem(highKey));
+  if (Number.isSafeInteger(high) && high > 0) game.highScore = high;
   const best = Number(localStorage.getItem(recordKey));
   if (Number.isFinite(best) && best > 0) game.best = best;
 } catch {
@@ -68,7 +96,7 @@ function cancelInput() {
   game.lift(true);
 }
 function pause() {
-  if (menu.open || album.open) return;
+  if (menu.open || album.open || choice.open) return;
   cancelInput();
   el('picker').hidden = !['lost', 'ready'].includes(game.phase);
   picker.replaceChildren(
@@ -105,13 +133,32 @@ document.addEventListener('visibilitychange', () => {
 });
 const canvas = el('game') as HTMLCanvasElement;
 canvas.onpointerdown = (e) => {
-  if (game.phase === 'strike' || game.phase === 'fight') start(e);
+  if (['ready', 'lost', 'aim'].includes(game.phase)) {
+    game.aimAt(e.clientX / canvas.clientWidth);
+    return;
+  }
+  if (['strike', 'fight', 'raid', 'break'].includes(game.phase)) start(e);
 };
 play.oncontextmenu = (e) => e.preventDefault();
 play.onpointerdown = start;
+function showChoice() {
+  if (game.phase !== 'caught' || chosen || game.level === lastLevel) return false;
+  choice.showModal();
+  return true;
+}
 function start(e: PointerEvent) {
-  if (menu.open || album.open || key || pointer !== null || e.button !== 0 || play.disabled) return;
+  if (
+    menu.open ||
+    album.open ||
+    choice.open ||
+    key ||
+    pointer !== null ||
+    e.button !== 0 ||
+    play.disabled
+  )
+    return;
   e.preventDefault();
+  if (showChoice()) return;
   pointer = e.pointerId;
   // A WebView can withdraw capture during a toolbar change. Window
   // listeners still receive the release when capture was unavailable.
@@ -133,7 +180,11 @@ function interrupted(e: PointerEvent) {
 window.addEventListener('pointercancel', interrupted);
 play.addEventListener('lostpointercapture', interrupted);
 window.addEventListener('keydown', (e) => {
-  if (menu.open || album.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (menu.open || album.open || choice.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    game.aimAt(game.aimX + (e.key === 'ArrowLeft' ? -0.025 : 0.025));
+    return;
+  }
   if (e.key === 'Escape') {
     pause();
     return;
@@ -148,6 +199,7 @@ window.addEventListener('keydown', (e) => {
     return;
   e.preventDefault();
   if (key || pointer !== null || play.disabled) return;
+  if (showChoice()) return;
   key = e.code;
   game.press();
 });
@@ -171,17 +223,47 @@ function updateHud() {
     land: 'Landed!',
     caught: 'Release',
     release: 'Released!',
+    raid: 'Save fish!',
+    stolen: 'Stolen!',
+    break: game.beer ? 'Sip' : 'Puff',
+    toast: game.timed ? 'Perfect!' : 'Missed!',
     lost: 'Cast again',
   }[phase];
   let msg = '',
     progress = 0;
   switch (phase) {
+    case 'ready':
+      msg = game.stage.gear + ' · Tap the rise to aim';
+      break;
+    case 'raid':
+      msg = game.predator + '! Lift & tap';
+      progress = 1 - age / game.raidWindow;
+      break;
+    case 'stolen':
+      msg = game.predator + ' got away!';
+      break;
+    case 'break':
+      msg = game.brand + ' · Tap in green';
+      progress = game.marker;
+      break;
+    case 'toast':
+      msg = game.timed ? 'Photo stamp earned' : 'Next spot ahead';
+      break;
     case 'aim':
-      msg = 'Cast distance · ' + game.range.toFixed(1) + ' m';
+      msg =
+        game.range.toFixed(1) +
+        ' / ' +
+        game.targetDistance.toFixed(1) +
+        ' m · ' +
+        (Math.abs(game.aimX - game.riseX) > 0.06 ? 'Tap the rise' : 'Release in green');
       progress = power;
       break;
     case 'wait':
-      msg = 'Tap when the float dips';
+      msg = game.onTarget
+        ? game.accuracy < 0.08
+          ? 'Perfect cast · Watch the line'
+          : 'Watch for the strike'
+        : 'Outside the rise';
       break;
     case 'strike':
       msg = 'Fish on! Tap now';
@@ -195,8 +277,8 @@ function updateHud() {
           ? 'Reel now!'
           : running
             ? 'Fish running'
-            : tension > 0.73
-              ? 'High tension'
+            : game.easeOff
+              ? 'Ease the line'
               : 'Line tension');
       progress = tension;
       if (held && Math.abs(game.turn - lastTick) > 0.85) {
@@ -208,9 +290,15 @@ function updateHud() {
       msg = game.lost;
       break;
   }
+  if (phase === 'ready' || phase === 'aim' || phase === 'lost') {
+    el('sight').style.left = game.aimX * 100 + '%';
+    el('rise').style.left = game.riseX * 100 + '%';
+    el('sight').classList.toggle('lined', Math.abs(game.riseX - game.aimX) < 0.06);
+  }
   if (previous !== phase) {
     if (phase === 'land') {
       try {
+        localStorage.setItem(highKey, String(game.highScore));
         localStorage.setItem(recordKey, String(best));
         localStorage.setItem(progressKey, String(game.unlocked));
       } catch {
@@ -218,7 +306,7 @@ function updateHud() {
       }
       splash(0.54, 770);
     }
-    if (phase === 'strike') {
+    if (phase === 'strike' || phase === 'raid') {
       splash(0.37, 1600);
       try {
         navigator.vibrate?.([60, 30, 60]);
@@ -230,7 +318,13 @@ function updateHud() {
     if (phase === 'wait' || phase === 'release') splash(0.55, 720);
     if (phase === 'lost') splash(0.15, 340);
     el('location').textContent = game.stage.place + ', NB';
-    el('target').textContent = 'Lv ' + (game.level + 1) + ' · ' + game.stage.species;
+    const rest = phase === 'break' || phase === 'toast';
+    el('skip').hidden = !rest;
+    el('sight').hidden = el('rise').hidden = !['ready', 'aim', 'lost'].includes(phase);
+    el('rise').textContent = game.targetDistance.toFixed(1) + ' m';
+    el('target').textContent = rest
+      ? game.brand + ' · 19+ break'
+      : 'Lv ' + (game.level + 1) + ' · ' + game.stage.species;
     el('target').hidden = ['land', 'caught', 'release'].includes(phase);
     el('film').hidden = !['ready', 'lost', 'caught'].includes(phase);
     el('award').textContent =
@@ -242,19 +336,35 @@ function updateHud() {
     el('photo').hidden = phase !== 'caught';
     document.querySelector<HTMLElement>('.stats')!.hidden = phase === 'caught';
     el('count').textContent = String(catches);
-    el('best').textContent = best ? best.toFixed(2) + ' kg' : '—';
+    el('best').textContent = String(game.highScore);
+    el('records').textContent =
+      'High score ' + game.highScore + ' · Best fish ' + (best ? best.toFixed(2) + ' kg' : '—');
+    if (phase === 'caught' && game.record)
+      el('award').textContent =
+        game.level === lastLevel
+          ? 'Quest complete · Record!'
+          : 'Record ' +
+            game.highScore +
+            ' · Next ' +
+            levels[game.level + 1].species.replace(/^Atlantic |^Smallmouth /, '');
     el('weight').textContent = weight.toFixed(2) + ' kg  ·  +' + game.points + ' pts';
     el('landing').hidden = phase !== 'caught';
-    el('track').hidden = !['fight', 'strike', 'aim'].includes(phase);
+    el('track').hidden = !['fight', 'strike', 'aim', 'raid', 'break'].includes(phase);
+    el('track').classList.toggle('timed', phase === 'aim' || phase === 'break');
+    const center = rest ? 0.5 : game.risePower;
+    const width = rest ? 0.15 : Math.min(0.21, game.stage.tolerance * 0.84);
+    el('zone').style.left = 100 * (center - width) + '%';
+    el('zone').style.width = 200 * width + '%';
     el('track').classList.toggle('tension', phase === 'fight');
-    el('guide').classList.toggle('emphasis', phase === 'strike');
+    el('guide').classList.toggle('emphasis', phase === 'strike' || phase === 'raid');
     el('guide').hidden = !msg;
     previous = phase;
   }
   if (el('message').textContent !== msg) el('message').textContent = msg;
   if (el('label').textContent !== label) el('label').textContent = label;
-  if (phase === 'fight') el('track').querySelector('i')!.style.left = clamp(progress) * 100 + '%';
-  else if (phase === 'aim' || phase === 'strike')
+  if (['fight', 'aim', 'break'].includes(phase))
+    el('track').querySelector('i')!.style.left = clamp(progress) * 100 + '%';
+  else if (phase === 'raid' || phase === 'strike')
     el('fill').style.transform = 'scaleX(' + clamp(progress) + ')';
 }
 canvas.addEventListener('webglcontextlost', () => {
@@ -279,7 +389,7 @@ createScene(canvas)
       last = performance.now();
     play.disabled = false;
     el('photo').onclick = () => {
-      if (game.phase !== 'caught' || menu.open || album.open) return;
+      if (game.phase !== 'caught' || menu.open || album.open || choice.open) return;
       cancelInput();
       const link = el('download') as HTMLAnchorElement;
       const image = el('postcard') as HTMLImageElement;
@@ -312,7 +422,7 @@ createScene(canvas)
     function frame(now: number) {
       const dt = clamp((now - last) / 1000, 0, 0.12);
       last = now;
-      if (!menu.open && !album.open && !document.hidden) {
+      if (!menu.open && !album.open && !choice.open && !document.hidden) {
         time += dt;
         game.step(dt);
         updateHud();
