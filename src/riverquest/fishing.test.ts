@@ -6,7 +6,7 @@ function cast(seconds = 1.3) {
   f.press();
   f.step(seconds);
   f.lift();
-  f.step(1);
+  f.step(f.releaseTime + f.flightTime);
   expect(f.phase).toBe('wait');
   return f;
 }
@@ -26,7 +26,7 @@ describe('River Quest', () => {
     f.lift(true);
     expect(f.phase).toBe('ready');
     expect(cast(0).distance).toBe(4);
-    expect(cast(10).distance).toBe(14);
+    expect(cast(1.3).distance).toBe(14);
   });
   it('requires a new strike inside the bite window', () => {
     const f = cast();
@@ -36,7 +36,7 @@ describe('River Quest', () => {
     f.press();
     f.lift();
     f.press();
-    f.step(1);
+    f.step(2);
     f.step(f.wait);
     expect(f.phase).toBe('strike');
     f.step(f.stage.bite);
@@ -97,16 +97,22 @@ describe('River Quest', () => {
     let total = 0;
     for (const [i, stage] of levels.entries()) {
       expect(f.stage).toBe(stage);
+      // Include both ends of the rise distribution and a long offshore fight.
+      f.risePower = dt === 0.05 ? 0.28 : 0.78;
+      f.aimAt(f.riseX);
       f.press();
-      f.step(1.3);
+      f.step((1.3 * Math.acos(1 - 2 * f.risePower)) / Math.PI);
       f.lift();
-      f.step(1);
+      f.step(2.5);
       f.step(f.wait);
       f.step(stage.bite - 0.05);
       f.press();
       f.runOffset = i % 2 ? 0.55 : 0;
-      for (let j = 0; j < 35 / dt && f.phase === 'fight'; j++) {
-        if (f.easeOff) f.lift();
+      for (let j = 0; j < 85 / dt && ['fight', 'raid'].includes(f.phase); j++) {
+        if (f.phase === 'raid') {
+          f.lift();
+          f.press();
+        } else if (f.easeOff) f.lift();
         else f.press();
         f.step(dt);
       }
@@ -116,6 +122,8 @@ describe('River Quest', () => {
       f.step(1);
       f.step(5);
       expect(f.score).toBe(total);
+      expect(f.highScore).toBe(total);
+      expect(f.defended).toBe(i > 0);
       expect(f.level).toBe(i);
       expect(f.completed).toBe(i === lastLevel);
       f.lift();
@@ -125,5 +133,66 @@ describe('River Quest', () => {
       expect(f.unlocked).toBe(Math.min(lastLevel, i + 1));
     }
     expect(f.catches).toBe(levels.length);
+  });
+  it('misses an off-line or short salmon cast without awarding points', () => {
+    for (const x of [0.49, 0.85]) {
+      const f = new Fishing();
+      f.unlocked = 2;
+      f.select(2);
+      f.riseX = 0.85;
+      f.risePower = 0.6;
+      f.aimAt(x);
+      f.press();
+      f.lift();
+      f.step(2);
+      f.step(1);
+      expect(f.phase).toBe('lost');
+      expect(f.score).toBe(0);
+      expect(f.lost).toContain(x === 0.85 ? 'short' : 'line');
+    }
+  });
+  it('requires a fresh tap to save a fish, with no score for a theft', () => {
+    for (const level of [1, 2, 3, 4]) {
+      const f = new Fishing();
+      f.level = level;
+      f.phase = 'raid';
+      f.held = true;
+      f.press();
+      f.step(f.raidWindow);
+      expect(f.phase).toBe('stolen');
+      f.step(2);
+      expect(f.lost).toContain(f.predator);
+      expect(f.highScore).toBe(0);
+    }
+  });
+  it('breaks are opt-in, skippable and never affect fishing scores', () => {
+    for (const skip of [true, false]) {
+      const f = new Fishing();
+      f.phase = 'release';
+      f.unlocked = 1;
+      f.breaksEnabled = true;
+      f.step(2);
+      expect(f.phase).toBe('break');
+      if (skip) f.skipBreak();
+      else {
+        f.step(0.44);
+        f.press();
+        f.lift();
+        f.step(3);
+      }
+      expect(f.level).toBe(1);
+      expect(f.score).toBe(0);
+      expect(f.souvenirs.size).toBe(skip ? 0 : 1);
+    }
+  });
+  it('retains an existing higher record when a catch scores less', () => {
+    const f = hooked();
+    f.highScore = 9800;
+    f.distance = 0.84;
+    f.step(0.08);
+    expect(f.phase).toBe('land');
+    expect(f.highScore).toBe(9800);
+    expect(f.record).toBe(false);
+    expect(f.score).toBe(f.points);
   });
 });

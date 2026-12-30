@@ -35,12 +35,12 @@ async function audit() {
     await page.waitForSelector('#play:enabled');
     await page.evaluate(async () => {
       await document.fonts.ready;
-      // Stress the HUD with three digits and a visible catch panel.
-      document.querySelector('#best').textContent = '25.50 kg';
+      // Stress the HUD with large scores and a visible catch panel.
+      document.querySelector('#best').textContent = '123456';
       document.querySelector('#score').textContent = '12345';
       document.querySelector('#landing').hidden = false;
       document.querySelector('#species').textContent = 'Atlantic sturgeon';
-      document.querySelector('#award').textContent = 'Next · Atlantic sturgeon';
+      document.querySelector('#award').textContent = 'Record 12345 · Next sturgeon';
       document.querySelector('#target').textContent = 'Lv 4 · Atlantic sturgeon';
       document.querySelector('#location').textContent = 'Saint John River, NB';
       document.querySelector('#weight').textContent = '24.24 kg · +1111 pts';

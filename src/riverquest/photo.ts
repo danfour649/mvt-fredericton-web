@@ -5,7 +5,7 @@ export function postcard(image: HTMLCanvasElement, game: Fishing) {
   const shade = ctx.createLinearGradient(0, 0, 0, image.height);
   shade.addColorStop(0, '#051928cc');
   shade.addColorStop(0.25, '#05192800');
-  shade.addColorStop(0.54, '#05192800');
+  shade.addColorStop(0.56, '#05192800');
   shade.addColorStop(0.77, '#051928dd');
   shade.addColorStop(1, '#051928');
   ctx.fillStyle = shade;
@@ -30,9 +30,30 @@ export function postcard(image: HTMLCanvasElement, game: Fishing) {
   label('RIVER', 48, 91, title);
   label('QUEST', 62 + ctx.measureText('RIVER').width, 91, title, gold);
   label('LEVEL 0' + (game.level + 1), 1028, 86, small, gold, 'right');
+  label('HIGH SCORE  ' + game.highScore, 1028, 132, small, white, 'right');
+  label(game.stage.style.toUpperCase() + '   /   ' + game.stage.gear.toUpperCase(), 52, 142, small);
+  const stamps = [...game.souvenirs];
+  if (stamps.length) label(stamps.join('   ·   ') + '   /   19+', 52, 186, small, gold);
   ctx.shadowColor = '#071729aa';
   ctx.shadowBlur = 15;
-  label(game.stage.place.toUpperCase() + '  ·  NB', 540, 957, small, gold, 'center');
+  const action = game.defended
+    ? game.predator + ' evaded'
+    : game.accuracy < 0.08
+      ? 'Perfect cast'
+      : 'Dock fishing';
+  label(
+    game.castLength.toFixed(1) +
+      ' m cast    /    ' +
+      game.fightTime.toFixed(1) +
+      ' s fight    /    ' +
+      action,
+    540,
+    922,
+    small,
+    white,
+    'center',
+  );
+  label(game.stage.place.toUpperCase() + '  ·  NB', 540, 965, small, gold, 'center');
   label(
     game.stage.species.toUpperCase(),
     540,

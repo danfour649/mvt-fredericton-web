@@ -1,7 +1,111 @@
 import * as T from 'three';
 import { clamp } from './fishing';
+import { forms } from './outdoors';
 import { randomStream } from './river';
 
+function lures(parent: T.Group) {
+  const { tube, oval, finish, add } = forms();
+  const gold = 0xf3b640,
+    red = 0xfe4116,
+    silver = 0xbcd5d8,
+    black = 0x151928;
+  function hook(x: number, y: number, r: number) {
+    tube(silver, 0.004, [
+      [x, y, 0],
+      [x, y - 1.7 * r, 0],
+      [x + r, y - 2 * r, 0],
+      [x + 1.4 * r, y - r, 0],
+    ]);
+  }
+  // Chartreuse diving plug with a clear bill and two trebles.
+  oval(0xbabe29, 0.045, 0.011, 0, 0.133, 0.059, 0.04, -0.12);
+  oval(0xffdb4a, 0.039, -0.008, 0, 0.121, 0.041, 0.041, -0.12);
+  oval(red, -0.043, 0.007, 0, 0.05, 0.048, 0.04);
+  oval(silver, -0.098, -0.044, 0, 0.058, 0.009, 0.038, 0.29);
+  for (const s of [-1, 1]) oval(black, -0.048, 0.021, s * 0.038, 0.015, 0.015, 0.005);
+  hook(0.01, -0.04, 0.032);
+  hook(0.137, -0.02, 0.029);
+  const bass = finish(parent);
+  // Black Dose salmon fly, tinsel rib, scarlet tag and swept wing.
+  tube(silver, 0.006, [
+    [-0.08, 0, 0],
+    [0.068, 0, 0],
+    [0.092, -0.04, 0],
+    [0.06, -0.066, 0],
+    [0.019, -0.046, 0],
+  ]);
+  oval(black, -0.006, 0, 0, 0.076, 0.018, 0.019);
+  for (let i = 0; i < 6; i++)
+    add(new T.TorusGeometry(0.019, 0.003, 5, 14).rotateY(Math.PI / 2), gold, -0.05 + i * 0.018, 0, 0);
+  oval(red, -0.079, 0, 0, 0.021, 0.021, 0.021);
+  for (let i = 0; i < 14; i++) {
+    oval(
+      i % 3 === 0 ? 0xf4d988 : i % 2 ? black : 0x14816c,
+      0.042,
+      0.044,
+      0.004 * (i - 7),
+      0.12,
+      0.007,
+      0.006,
+      0.136 + i * 0.034,
+    );
+    oval(i % 2 ? red : gold, 0.105, 0.014, 0, 0.048, 0.004, 0.004, 0.04 * i);
+  }
+  const salmon = finish(parent);
+  // Pyramid sinker, bead and a cluster of salmon roe.
+  add(new T.CylinderGeometry(0.01, 0.049, 0.098, 6), 0x737986, 0, -0.018, 0);
+  tube(silver, 0.003, [
+    [0, 0.082, 0],
+    [0.063, 0.02, 0],
+    [0.102, -0.072, 0],
+  ]);
+  hook(0.102, -0.055, 0.042);
+  for (let i = 0; i < 13; i++)
+    oval(
+      i % 2 ? red : 0xff7919,
+      0.111 + 0.032 * Math.sin(i * 2),
+      -0.096 + 0.032 * Math.cos(i * 2),
+      0.024 * Math.cos(i * 5),
+      0.018,
+      0.018,
+      0.018,
+    );
+  const bottom = finish(parent);
+  // Stainless leader, red skirt, oily baitfish and circle hook.
+  tube(silver, 0.005, [
+    [0, 0.09, 0],
+    [0, -0.02, 0],
+    [0.161, -0.04, 0],
+  ]);
+  oval(0x236486, 0.059, -0.027, 0, 0.152, 0.064, 0.045, -0.12);
+  oval(silver, 0.055, -0.048, 0.002, 0.144, 0.045, 0.045, -0.1);
+  for (const s of [-1, 1]) {
+    oval(black, -0.058, -0.017, s * 0.032, 0.012, 0.012, 0.009);
+    oval(0x19465c, 0.223, -0.05 + s * 0.028, 0, 0.064, 0.022, 0.012, s * 0.66);
+  }
+  for (let i = 0; i < 8; i++)
+    tube(red, 0.005, [
+      [0, 0.046, 0],
+      [0.063, 0.014, (i - 4) * 0.012],
+      [0.136, 0.028 * Math.sin(i), 0.05 * Math.cos(i)],
+    ]);
+  hook(0.013, -0.053, 0.05);
+  const shark = finish(parent);
+  tube(silver, 0.002, [
+    [0, -0.116, 0],
+    [0, -0.16, 0],
+    [0, -0.204, 0],
+  ]);
+  hook(0, -0.186, 0.025);
+  tube(0xc25746, 0.009, [
+    [-0.027, -0.195, 0],
+    [0.01, -0.192, 0.008],
+    [0.023, -0.226, 0],
+    [0.053, -0.224, 0],
+    [0.075, -0.262, 0.009],
+  ]);
+  return [finish(parent), bass, salmon, bottom, shark];
+}
 export function tackle(scene: T.Scene) {
   const float = new T.Group();
   const red = 0xff3516,
@@ -44,8 +148,21 @@ export function tackle(scene: T.Scene) {
   eye.position.y = 0.208;
   float.add(eye);
   scene.add(float);
+  const bobber = new T.Group();
+  bobber.add(...float.children.filter((c) => c !== eye));
+  float.add(bobber);
+  const rigs = lures(float);
+  let level = 0;
+  function setRig(i: number) {
+    level = i;
+    bobber.visible = i === 0;
+    rigs.forEach((m, k) => (m.visible = k === i));
+    eye.position.set([0, -0.088, -0.096, 0, 0][i], [0.208, 0.018, 0, 0.083, 0.089][i], 0);
+    eye.scale.setScalar(i === 2 ? 0.47 : 1);
+    line.material.color.set(i === 2 ? 0xffdf76 : 0xfffbe2);
+  }
   // A small tube keeps the line visible on high-density screens where a GL line is just one pixel.
-  const segments = 42;
+  const segments = 68;
   const geo = new T.BufferGeometry();
   const positions = new T.Float32BufferAttribute(new Float32Array((segments + 1) * 4 * 3), 3);
   const indices = [];
@@ -70,7 +187,7 @@ export function tackle(scene: T.Scene) {
     line.material,
   );
   scene.add(leader);
-  function thread(tip: T.Vector3, sag: number, loop: number, mouth?: T.Vector3) {
+  function thread(tip: T.Vector3, sag: number, flight: number, mouth?: T.Vector3) {
     leader.visible = !!mouth && float.visible;
     if (mouth) {
       float.localToWorld(point.set(0, -0.11, 0));
@@ -85,9 +202,14 @@ export function tackle(scene: T.Scene) {
       const u = i / segments,
         arc = Math.sin(Math.PI * u);
       point.lerpVectors(tip, end, u);
-      point.y += arc * (loop * (1.05 + 0.65 * Math.cos(Math.PI * u)) - sag);
-      point.x += loop * 0.24 * Math.sin(2 * Math.PI * u);
-      const r = 0.0032 * (1 + u * (float.scale.x - 1));
+      // The nose of the loop rolls down the line as the leader straightens.
+      const bell = Math.sin(flight * Math.PI);
+      const roll = (u - flight) * 6;
+      const wave = bell * arc * (level === 2 ? 1.44 : 0.68);
+      point.y += wave * Math.cos(roll) - sag * arc;
+      point.z -= wave * 0.88 * Math.sin(roll);
+      point.x += wave * 0.25 * Math.cos(roll);
+      const r = (level === 2 ? 0.005 : level === 4 ? 0.0048 : 0.0032) * (1 + u * (float.scale.x - 1));
       positions.setXYZ(4 * i, point.x + r, point.y, point.z);
       positions.setXYZ(4 * i + 1, point.x, point.y + r, point.z + r);
       positions.setXYZ(4 * i + 2, point.x - r, point.y, point.z);
@@ -95,7 +217,7 @@ export function tackle(scene: T.Scene) {
     }
     positions.needsUpdate = true;
   }
-  return { float, thread };
+  return { float, thread, setRig };
 }
 
 export function wake(scene: T.Scene) {
