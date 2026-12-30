@@ -17,6 +17,11 @@ function aim(bone: T.Object3D, child: T.Object3D, target: T.Vector3) {
   );
 }
 
+// The model's local Y points along an open hand. The palm normal is
+// mirrored across the rig, so define each grip using a contact normal and
+// finger direction, then solve the arm back from the wrist.
+type Hold = 'fish' | 'can' | 'pack' | 'pinch' | 'loose';
+type Grip = { hold: Hold; normal: T.Vector3; blend: number };
 // Two-link IK. Keep the elbow below and outside the line of the wrist.
 function arm(rob: T.Object3D, side: 'r' | 'l') {
   const joint = (name: string) => rob.getObjectByName(name + '_' + side)!;
@@ -27,10 +32,54 @@ function arm(rob: T.Object3D, side: 'r' | 'l') {
     b = world(fore).distanceTo(world(hand));
   const rest = [upper, fore, hand].map((bone) => bone.quaternion.clone());
   const sign = side === 'r' ? -1 : 1;
-  for (const name of ['index', 'middle', 'ring', 'pinky']) {
-    for (const segment of [1, 2, 3]) joint(name + '_0' + segment).rotateX(segment === 1 ? 0.68 : 0.78);
+  const fingers = ['index', 'middle', 'ring', 'pinky'].map((name) =>
+    [1, 2, 3].map((i) => {
+      const bone = joint(name + '_0' + i);
+      return { bone, base: bone.quaternion.clone() };
+    }),
+  );
+  const thumb = joint('thumb_01'),
+    neutral = thumb.quaternion.clone();
+  const thumbAxis = joint('thumb_02').position.clone().normalize().applyQuaternion(neutral);
+  const curls = {
+    fish: [0.57, 0.42, 0.31],
+    can: [0.89, 0.61, 0.55],
+    pack: [1.27, 0.27, 0.18],
+    pinch: [0.2, 0.25, 0.15],
+    loose: [0.31, 0.35, 0.18],
+  };
+  let lastHold: Hold | undefined,
+    lastBlend = -1;
+  function curl({ hold, blend }: Grip) {
+    if (lastHold === hold && lastBlend === blend) return;
+    lastHold = hold;
+    lastBlend = blend;
+    fingers.forEach((chain, f) =>
+      chain.forEach(({ bone, base }, i) => {
+        const rod = i === 0 ? 0.68 : 0.78;
+        const bend =
+          hold === 'pinch' && f >= 2 ? 0.92 : curls[hold][i] + (hold === 'pinch' ? 0 : f * 0.029);
+        bone.quaternion
+          .copy(base)
+          .multiply(new T.Quaternion().setFromAxisAngle(v(1), rod + (bend - rod) * blend));
+      }),
+    );
+    // Keep thumbs behind the fish and containers, opposite the fingers.
+    const thumbDirection =
+      hold === 'pinch'
+        ? v(sign * 0.76, 0.52, -0.2)
+        : v(sign * 0.85, hold === 'fish' ? 0.12 : 0.04, 0.39);
+    thumb.quaternion
+      .copy(neutral)
+      .slerp(
+        new T.Quaternion().setFromUnitVectors(thumbAxis, thumbDirection.normalize()).multiply(neutral),
+        blend,
+      );
   }
-  return (palm: T.Vector3, direction: T.Vector3, show: number) => {
+  return (palm: T.Vector3, direction: T.Vector3, grip: Grip) => {
+    const { blend, normal } = grip;
+    curl(grip);
+    direction.normalize();
     upper.quaternion.copy(rest[0]);
     fore.quaternion.copy(rest[1]);
     hand.quaternion.copy(rest[2]);
@@ -49,11 +98,9 @@ function arm(rob: T.Object3D, side: 'r' | 'l') {
     aim(upper, fore, elbow);
     aim(fore, hand, wrist);
     aim(hand, joint('middle_01'), palm);
-    // The UE rig's hand Y follows the fingers. Roll the palm under
-    // the belly so the fingers close upwards, regardless of elbow roll.
     const inward = v(-1, 0, 0)
-      .lerp(v(0, sign, 0), show)
-      .transformDirection(rob.matrixWorld);
+      .transformDirection(rob.matrixWorld)
+      .lerp(normal.clone().multiplyScalar(sign), blend);
     const across = inward.clone().cross(direction).normalize();
     const up = direction.clone().cross(across).normalize();
     const basis = new T.Matrix4().makeBasis(up, direction, across);
@@ -61,7 +108,7 @@ function arm(rob: T.Object3D, side: 'r' | 'l') {
       .getWorldQuaternion(new T.Quaternion())
       .invert()
       .multiply(new T.Quaternion().setFromRotationMatrix(basis));
-    hand.quaternion.slerp(q, 0.72 + 0.28 * show);
+    hand.quaternion.slerp(q, 0.72 + 0.28 * blend);
   };
 }
 
@@ -129,7 +176,7 @@ export function angler(scene: T.Scene, rob: T.Group) {
   const tip = v();
   return (game: Fishing, t: number, aspect: number, show: number, size: number, intro: number) => {
     const { phase, age, level } = game;
-    const pause = takeBreak(game, t);
+    const resting = phase === 'break' || phase === 'toast';
     const heavy = level === 4,
       fly = level === 2;
     const swing = (age * 0.35) / game.releaseTime;
@@ -166,8 +213,8 @@ export function angler(scene: T.Scene, rob: T.Group) {
         (1 - show) *
         (1 - intro) -
       intro * 0.17;
-    if (pause.rest) rob.rotation.y = 0;
-    handle.visible = !pause.rest && (show < 0.09 || phase === 'caught');
+    if (resting) rob.rotation.y = 0;
+    handle.visible = !resting && (show < 0.09 || phase === 'caught');
     spine.quaternion
       .copy(rest)
       .multiply(
@@ -179,8 +226,9 @@ export function angler(scene: T.Scene, rob: T.Group) {
     head.rotateY(
       0.14 * (1 - show) + 0.06 * Math.sin(t * 0.68) + intro * (0.078 - 0.18 * Math.cos(t * 3.1)),
     );
-    head.rotateX((pause.rest ? -0.095 : 0.09) + breath + intro * (0.13 * Math.sin(t * 5.7) - 0.09));
+    head.rotateX((resting ? -0.095 : 0.09) + breath + intro * (0.13 * Math.sin(t * 5.7) - 0.09));
     rob.updateMatrixWorld(true);
+    const pause = takeBreak(game, t, head);
     const pitch =
       (heavy ? 0.34 : fly ? 0.41 : 0.49) +
       0.1 * portrait +
@@ -214,18 +262,66 @@ export function angler(scene: T.Scene, rob: T.Group) {
         : game.turn;
     handle.updateMatrixWorld(true);
     const catchCenter = rob.localToWorld(v(0, 1.12 + breath, 0.37));
-    const support = (x: number, y: number) =>
-      rob.localToWorld(v(x * size, 1.12 + breath + y, x < 0 ? 0.447 : 0.422));
-    right(
-      pause.rest ? pause.right : palm.clone().lerp(support(-0.164, -0.018), show),
-      v(0.15, 0.18 + 0.04 * show, 1).transformDirection(rob.matrixWorld),
-      show,
-    );
-    left(
-      pause.rest ? pause.left : spool.localToWorld(v(0.089, 0.037, 0)).lerp(support(0.215, 0.028), show),
-      v(-0.24, 0.12 + 0.1 * show, 1).transformDirection(rob.matrixWorld),
-      show,
-    );
+    // Belly height and radius at the forward and trailing hand, in the
+    // same local frame as the animated fish. Rob’s hand size stays constant.
+    const support = (front: boolean) => {
+      const height = (
+        front ? [-0.003, 0.002, 0.004, 0.016, 0.014] : [0.083, 0.084, 0.073, 0.064, 0.064]
+      )[level];
+      const radius = (front ? [0.068, 0.068, 0.085, 0.053, 0.066] : [0.022, 0.022, 0.053, 0.02, 0.022])[
+        level
+      ];
+      return rob.localToWorld(
+        v(
+          (front ? -0.211 : 0.235) * size,
+          1.12 + breath + height * size - 0.028,
+          0.37 + radius * size - 0.035,
+        ),
+      );
+    };
+    const fishGrip: Grip = { hold: 'fish', normal: v(0, 1, 0), blend: show };
+    if (resting) {
+      const { can, stick, pack } = pause;
+      if (game.beer) {
+        right(can.localToWorld(v(-0.067, -0.043, 0.012)), v(0, 0, 1).applyQuaternion(can.quaternion), {
+          hold: 'can',
+          normal: v(1, 0, 0).applyQuaternion(can.quaternion),
+          blend: 1,
+        });
+        left(v(0.25, 0.94, 0.16), v(0.13, -1, 0.12), { hold: 'loose', normal: v(-1, 0, 0), blend: 1 });
+      } else {
+        // The cigarette runs between index and middle finger, close to the filter.
+        const normal = v(0, 0, -1).applyQuaternion(stick.quaternion);
+        const along = v(0.84, 0.54, 0).normalize().applyQuaternion(stick.quaternion);
+        const index = along.clone().cross(normal);
+        const contact = stick
+          .localToWorld(v(0, 0, 0.045))
+          .addScaledVector(along, -0.081)
+          .addScaledVector(index, -0.028)
+          .addScaledVector(normal, -0.024);
+        right(contact, along, { hold: 'pinch', normal, blend: 1 });
+        left(pack.localToWorld(v(0.066, -0.05, 0.005)), v(0, 0, 1).applyQuaternion(pack.quaternion), {
+          hold: 'pack',
+          normal: v(-1, 0, 0).applyQuaternion(pack.quaternion),
+          blend: 1,
+        });
+      }
+    } else {
+      right(
+        palm.clone().lerp(support(true), show),
+        v(0.15, 0.18, 1)
+          .lerp(v(0.1, 0.045, 1), show)
+          .transformDirection(rob.matrixWorld),
+        fishGrip,
+      );
+      left(
+        spool.localToWorld(v(0.089, 0.037, 0)).lerp(support(false), show),
+        v(-0.24, 0.12, 1)
+          .lerp(v(-0.1, 0.045, 1), show)
+          .transformDirection(rob.matrixWorld),
+        fishGrip,
+      );
+    }
     tip.set(0, 0.115, 0);
     for (let i = 0; i < sticks.length; i++) {
       const whip =

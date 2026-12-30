@@ -41,6 +41,12 @@ River Quest uses 2D Play’s `hudTextScale` and a 100 px text probe. The title a
 
 With Playwright available to Node, run `node tools/riverquest-layout.cjs` against `npm run preview`, or supply the full page URL as the first argument. Set `CHROME_BIN` if using an installed Chromium. The audit sets a Facebook Android browser identifier, exercises ten viewport sizes at 100%, 170% and 200% text sizes, and checks the 56 px control and 12 px spacing rules. This simulates WebView constraints. Device acceptance still needs the actual Facebook app.
 
+## Share image and prop variations
+
+The link preview uses a static 1200 × 630 JPEG, framed from the Grand Lake 1.40 kg bass catch with the corrected hand poses. It omits the personal score, date and optional break stamps. Both social cards use the canonical production URL, so a protected preview deployment can only be checked for the HTML tags and local asset.
+
+The three can wraps and three pack designs are original period-inspired drawings. The mountain lettering draws on [Moosehead’s Alpine artwork](https://moosehead.ca/brands/alpine-lager/), and the sailor badge and stripes draw on a [Canadian Player’s billboard](https://commons.wikimedia.org/wiki/File:Players_pack_on_billboard.jpg). Individual releases and dates are unverified. Each prop picks a different design the next time it appears. Only the previous design index for each prop is saved locally. If storage is blocked, variation works within the current page.
+
 ## Round 4 Facebook playtest
 
 [Round 3](https://github.com/danfour649/mvt-fredericton-web/pull/117) is the baseline. Open [River Quest](https://www.mvtfredericton.ca/riverquest) inside the Facebook app.
@@ -51,6 +57,7 @@ With Playwright available to Node, run `node tools/riverquest-layout.cjs` agains
 - Switch away during a fight, then return and resume. Check that the reel responds to a fresh touch.
 - Save a catch photo before releasing the fish. Compare the score and weight with the game and check that the file appears on the phone.
 - Decline the optional breaks and confirm release advances immediately. If eligible, test opt-in, skip and disabling them in Pause.
+- Inspect the belly and tail grips on the catch screen and saved PNG. During optional breaks, check finger contact at rest, halfway up and at the mouth. Check that the same design stays in place through the motion and changes the next time that prop appears.
 - Try returning to an unlocked spot from Pause. Reload and verify that the high score persists while the current score resets.
 
 For a reproducible report, include the phone and browser, screen orientation, what you did, and what happened. For layout issues, note whether the browser toolbar was visible and whether text size was enlarged.
