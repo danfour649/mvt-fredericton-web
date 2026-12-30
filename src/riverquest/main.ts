@@ -2,7 +2,9 @@ import { setupAudio } from './audio';
 import './game.css';
 import { watchViewport } from './viewport';
 import { Fishing, levels, lastLevel, clamp } from './fishing';
-import { postcard } from './photo';
+import { setupAlbum } from './album';
+import { readSnapshot } from './snapshot';
+import { dishes } from './kitchen';
 import { createScene } from './scene';
 
 const el = (id: string) => document.getElementById(id)!;
@@ -11,6 +13,9 @@ const play = el('play') as HTMLButtonElement,
 const game = new Fishing();
 const picker = el('levels') as HTMLSelectElement;
 const album = el('album') as HTMLDialogElement;
+const victory = el('victory') as HTMLDialogElement;
+el('claim').onclick = () => victory.close();
+const championKey = 'mvtf:riverquest:champion';
 const progressKey = 'mvtf:riverquest:unlocked';
 const highKey = 'mvtf:riverquest:highScore';
 const choice = el('choice') as HTMLDialogElement;
@@ -40,6 +45,7 @@ el('skip').onclick = () => {
 };
 const recordKey = 'mvtf:riverquest:best';
 try {
+  game.completed = localStorage.getItem(championKey) === 'yes';
   const unlocked = Number(localStorage.getItem(progressKey));
   if (Number.isInteger(unlocked) && unlocked > 0 && unlocked <= lastLevel) game.unlocked = unlocked;
   const high = Number(localStorage.getItem(highKey));
@@ -53,7 +59,7 @@ try {
 const fm = el('fm') as HTMLDialogElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const audio = setupAudio();
-const blocked = () => menu.open || album.open || choice.open || fm.open;
+const blocked = () => menu.open || victory.open || album.open || choice.open || fm.open;
 el('sound').onclick = () => {
   if (blocked()) return;
   cancelInput();
@@ -72,6 +78,8 @@ function cancelInput() {
 function pause() {
   if (blocked()) return;
   cancelInput();
+  audio.pause();
+  el('badge').hidden = !game.completed;
   el('picker').hidden = !['lost', 'ready'].includes(game.phase);
   picker.replaceChildren(
     ...levels.map(({ species }, i) => {
@@ -91,13 +99,19 @@ picker.onchange = () => {
   game.select(Number(picker.value));
   previous = '';
 };
-el('close').onclick = () => album.close();
-album.onclose = () => {
-  el('postcard').removeAttribute('src');
-  el('download').removeAttribute('href');
-};
-el('resume').onclick = () => {
+function resume() {
   menu.close();
+  audio.resume();
+}
+el('resume').onclick = resume;
+menu.oncancel = (e) => {
+  e.preventDefault();
+  resume();
+};
+el('keep').onclick = () => {
+  if (blocked()) return;
+  cancelInput();
+  game.keep();
 };
 window.addEventListener('pagehide', pause);
 window.addEventListener('blur', cancelInput);
@@ -118,7 +132,7 @@ canvas.onpointerdown = (e) => {
 play.oncontextmenu = (e) => e.preventDefault();
 play.onpointerdown = start;
 function showChoice() {
-  if (game.phase !== 'caught' || chosen || game.level === lastLevel) return false;
+  if (!['caught', 'meal'].includes(game.phase) || chosen || game.level === lastLevel) return false;
   choice.showModal();
   return true;
 }
@@ -188,6 +202,8 @@ function updateHud() {
     fight: game.easeOff ? 'Ease off' : held ? 'Reeling' : 'Hold to reel',
     land: 'Landed!',
     caught: 'Release',
+    cook: 'Cooking…',
+    meal: 'Continue',
     release: game.slipped ? 'Slipped free!' : 'Released!',
     raid: 'Save fish!',
     stolen: 'Stolen!',
@@ -208,10 +224,10 @@ function updateHud() {
     case 'caught': {
       const seconds = Math.ceil(game.remaining);
       const note = game.photographed
-        ? 'Photo taken · Tap Release'
+        ? 'Keep or release'
         : seconds <= 5
-          ? 'Slipping! Photo or release · ' + seconds + 's'
-          : 'Photo or release · ' + seconds + 's';
+          ? 'Slipping! Photo, keep or release · ' + seconds + 's'
+          : 'Photo, keep or release · ' + seconds + 's';
       const summary = 'Catch #' + catches + ' · ' + note;
       if (el('award').textContent !== summary) el('award').textContent = summary;
       el('landing').classList.toggle('urgent', !game.photographed && seconds <= 5);
@@ -221,8 +237,8 @@ function updateHud() {
       if (game.slipped) msg = 'Fish got free · Points kept';
       break;
     case 'raid':
-      msg = game.predator + '! Lift & tap';
-      progress = 1 - age / game.raidWindow;
+      msg = game.predator + (game.canDefend ? ' · Tap now!' : ' · Tap in green');
+      progress = age / game.raidWindow;
       break;
     case 'stolen':
       msg = game.predator + ' got away!';
@@ -288,6 +304,7 @@ function updateHud() {
   if (previous !== phase) {
     if (phase === 'land') {
       try {
+        if (game.completed) localStorage.setItem(championKey, 'yes');
         localStorage.setItem(highKey, String(game.highScore));
         localStorage.setItem(recordKey, String(best));
         localStorage.setItem(progressKey, String(game.unlocked));
@@ -315,8 +332,27 @@ function updateHud() {
     el('film').hidden = !['ready', 'lost', 'caught'].includes(phase);
     el('species').textContent = game.stage.species;
     el('score').textContent = el('total').textContent = String(game.score);
-    el('photo').hidden = phase !== 'caught';
-    document.querySelector<HTMLElement>('.stats')!.hidden = phase === 'caught';
+    if (phase === 'caught' && game.level === lastLevel) {
+      cancelInput();
+      el('result').textContent =
+        weight.toFixed(2) +
+        ' kg blue shark · ' +
+        game.score +
+        ' points. Your badge is on the catch photo and in Pause.';
+      victory.showModal();
+    }
+    play.disabled = phase === 'cook';
+    el('controls').classList.toggle('decide', phase === 'caught' || game.dining);
+    el('photo').hidden = el('keep').hidden = phase !== 'caught';
+    const recipe = el('recipe') as HTMLAnchorElement;
+    recipe.hidden = !game.dining;
+    if (game.dining) {
+      const [slug, title] = dishes[game.level];
+      el('target').textContent = title;
+      recipe.href = '/riverquest/recipes/' + slug + '.pdf';
+      recipe.setAttribute('aria-label', title + ' · Open printable recipe PDF');
+    }
+    document.querySelector<HTMLElement>('.stats')!.hidden = phase === 'caught' || game.dining;
     el('count').textContent = String(catches);
     el('best').textContent = String(game.highScore);
     el('records').textContent =
@@ -330,9 +366,10 @@ function updateHud() {
       (game.level === lastLevel ? ' · Quest complete!' : game.record ? ' · Record!' : '');
     el('landing').hidden = phase !== 'caught';
     el('track').hidden = !['fight', 'strike', 'aim', 'raid', 'break'].includes(phase);
-    el('track').classList.toggle('timed', phase === 'aim' || phase === 'break');
-    const center = rest ? 0.5 : game.risePower;
-    const width = rest ? 0.15 : Math.min(0.21, game.stage.tolerance * 0.84);
+    el('track').classList.toggle('timed', phase === 'aim' || phase === 'break' || phase === 'raid');
+    const center = phase === 'raid' ? game.raidCenter : rest ? 0.5 : game.risePower;
+    const width =
+      phase === 'raid' ? game.raidRadius : rest ? 0.15 : Math.min(0.21, game.stage.tolerance * 0.84);
     el('zone').style.left = 100 * (center - width) + '%';
     el('zone').style.width = 200 * width + '%';
     el('track').classList.toggle('tension', phase === 'fight');
@@ -342,10 +379,9 @@ function updateHud() {
   }
   if (el('message').textContent !== msg) el('message').textContent = msg;
   if (el('label').textContent !== label) el('label').textContent = label;
-  if (['fight', 'aim', 'break'].includes(phase))
+  if (['fight', 'aim', 'break', 'raid'].includes(phase))
     el('track').querySelector('i')!.style.left = clamp(progress) * 100 + '%';
-  else if (phase === 'raid' || phase === 'strike')
-    el('fill').style.transform = 'scaleX(' + clamp(progress) + ')';
+  else if (phase === 'strike') el('fill').style.transform = 'scaleX(' + clamp(progress) + ')';
 }
 canvas.addEventListener('webglcontextlost', () => {
   cancelInput();
@@ -368,38 +404,22 @@ createScene(canvas)
     let time = 0,
       last = performance.now();
     play.disabled = false;
+    const showCard = setupAlbum(album, portrait);
     el('photo').onclick = () => {
       if (game.phase !== 'caught' || blocked()) return;
       cancelInput();
-      const link = el('download') as HTMLAnchorElement;
-      const image = el('postcard') as HTMLImageElement;
-      try {
-        const data = postcard(portrait(game, time), game);
-        game.takePhoto();
-        image.src = data;
-        image.alt =
-          'Rob with a ' +
-          game.weight.toFixed(2) +
-          ' kg ' +
-          game.stage.species +
-          ' · Score ' +
-          game.score;
-        link.download =
-          'river-quest-' +
-          game.stage.species.toLowerCase().replaceAll(' ', '-') +
-          '-' +
-          game.score +
-          '.png';
-        link.href = data;
-        image.hidden = link.hidden = false;
-        el('saveHint').textContent = 'You can also press and hold the photo to save it.';
-      } catch {
-        image.hidden = link.hidden = true;
-        el('saveHint').textContent =
-          'This browser couldn’t save the photo. Go back to your catch and take a screenshot.';
-      }
-      album.showModal();
+      showCard(game, time);
     };
+    const shared = readSnapshot(location.hash);
+    if (shared && !blocked()) {
+      // Skip the entrance for a restored photo. Draw only once the web
+      // fonts have loaded so the score and species fit the card.
+      time = 4;
+      const openShared = () => {
+        if (!blocked() && game.guiding) showCard(shared.game, time, shared.date);
+      };
+      void document.fonts.ready.then(openShared);
+    }
     function frame(now: number) {
       const dt = clamp((now - last) / 1000, 0, 0.12);
       last = now;

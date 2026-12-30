@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { snapshot, readSnapshot } from './snapshot';
 import { motion } from './motion';
 import { Fishing, levels, lastLevel } from './fishing';
 
@@ -112,7 +113,7 @@ describe('River Quest', () => {
       for (let j = 0; j < 85 / dt && ['fight', 'raid'].includes(f.phase); j++) {
         if (f.phase === 'raid') {
           f.lift();
-          f.press();
+          if (f.canDefend) f.press();
         } else if (f.easeOff) f.lift();
         else f.press();
         f.step(dt);
@@ -165,6 +166,68 @@ describe('River Quest', () => {
       expect(f.lost).toContain(f.predator);
       expect(f.highScore).toBe(0);
     }
+  });
+  it.each([1, 2, 3, 4])('requires one accurate wildlife tap on level index %i', (level) => {
+    for (const location of [0.1, 0.63, 0.97]) {
+      const f = new Fishing();
+      f.phase = 'raid';
+      f.level = level;
+      f.step(f.raidWindow * location);
+      f.press();
+      expect(f.phase).toBe(location === 0.63 ? 'fight' : 'stolen');
+      expect(f.defended).toBe(location === 0.63);
+    }
+  });
+  it('lets Rob cook each catch once, inspect the meal and continue', () => {
+    for (const [level] of levels.entries()) {
+      const f = new Fishing();
+      f.phase = 'caught';
+      f.level = level;
+      f.unlocked = Math.min(level + 1, lastLevel);
+      f.catches = 1;
+      f.score = 321;
+      f.breaksEnabled = true;
+      f.keep();
+      f.step(3);
+      expect(f.phase).toBe('cook');
+      f.keep();
+      f.step(2);
+      expect(f.phase).toBe('meal');
+      f.step(180);
+      f.press();
+      if (level < lastLevel) expect(f.phase).toBe('break');
+      f.skipBreak();
+      expect(f.phase).toBe('ready');
+      expect(f.level).toBe(f.unlocked);
+      expect(f.catches).toBe(1);
+      expect(f.score).toBe(321);
+    }
+  });
+  it('rebuilds a shark card independently of game progress and rejects invalid links', () => {
+    const g = new Fishing();
+    Object.assign(g, {
+      level: 4,
+      weight: 29.35,
+      catches: 7,
+      score: 5012,
+      points: 1081,
+      highScore: 6000,
+      defended: true,
+    });
+    g.souvenirs.add('Alpine');
+    const hash = snapshot(g, '2026-12-30');
+    const copy = readSnapshot(hash)!;
+    expect(copy.game.stage.species).toBe('Blue shark');
+    expect(copy.game.unlocked).toBe(0);
+    expect(snapshot(copy.game, copy.date)).toBe(hash);
+    for (const bad of [
+      hash + ',1',
+      hash.replace(',4,', ',5,'),
+      hash.replace('12-30', '02-31'),
+      hash.replace('29.35', 'Infinity'),
+      '#catch=',
+    ])
+      expect(readSnapshot(bad)).toBeUndefined();
   });
   it('breaks are opt-in, skippable and never affect fishing scores', () => {
     for (const skip of [true, false]) {

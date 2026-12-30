@@ -96,6 +96,8 @@
             <circle cx="12" cy="13" r="4" /></svg
           ><span>Photo</span>
         </button>
+        <button id="keep" hidden>Keep</button>
+        <a id="recipe" hidden target="_blank" rel="noopener">Recipe PDF</a>
         <div class="stats">
           <div>
             <svg><use href="#fish" /></svg><span>Caught</span><b id="caughtCount">0</b>
@@ -149,6 +151,7 @@
         <h2 id="menu-title">Paused</h2>
         <p><span id="count">0</span> caught · <span id="total"></span> points</p>
         <p id="records"></p>
+        <strong id="badge" hidden>★ Master Angler ★</strong>
         <label id="picker">Fishing spot<select id="levels"></select></label>
         <ol>
           <li>
@@ -158,11 +161,12 @@
           <li><b>Hook</b> Tap on “Strike!” A bite gets quicker each level.</li>
           <li><b>Reel</b> Hold to pull. Let go when the fish runs. Keep tension away from both ends.</li>
           <li>
-            <b>Wildlife</b> Lift your finger, then tap “Save fish” before the bear or eagle gets away.
+            <b>Wildlife</b> Lift your finger. Tap once when the marker reaches green. Too early or late
+            and the animal wins.
           </li>
           <li>
-            <b>Release</b> Tap Photo to keep the fish still. If it slips free, you keep your points and
-            move on.
+            <b>Catch</b> Tap Photo to stop the timer. Release the fish or tap Keep to cook with Rob and
+            get a recipe.
           </li>
         </ol>
         <p>Use the gold button or the space bar.</p>
@@ -183,10 +187,40 @@
         <button id="decline">Continue without breaks</button>
         <button id="accept">I’m 19+ · Enable breaks</button>
       </dialog>
+      <dialog id="victory" aria-labelledby="victory-title">
+        <strong>RIVER QUEST · LEVEL 05</strong>
+        <svg viewBox="0 0 240 190" aria-hidden="true">
+          <circle cx="120" cy="99" r="84" fill="#194559" stroke="#ffcf52" stroke-width="3" />
+          <path
+            d="M80 60H48Q48 105 97 105M160 60H192Q192 105 143 105"
+            fill="none"
+            stroke="#e89d30"
+            stroke-width="9"
+          />
+          <path
+            fill="#ffcf42"
+            d="M77 48H163Q163 110 128 117V135L151 144V151H89V144L112 135V117Q77 110 77 48"
+          />
+          <path fill="#ffe998" d="M85 55H98Q98 90 110 104Q87 94 85 55" />
+          <path fill="#14364a" d="m120 62 6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" />
+          <path stroke="#f9e69d" stroke-width="6" stroke-linecap="round" d="M76 48H164M90 149H150" />
+          <path fill="#e68728" d="M12 144H60V180H12L24 162ZM228 144H180V180H228L216 162Z" />
+          <path fill="#ffcf42" d="M42 139H198V172H42Z" />
+          <text x="120" y="164" text-anchor="middle" fill="#102330" font-size="22">★★★★★</text>
+        </svg>
+        <h2 id="victory-title">Master Angler</h2>
+        <p id="result"></p>
+        <button id="claim">See my catch</button>
+      </dialog>
       <dialog id="album" aria-label="Your catch photo">
         <img id="postcard" alt="Rob holding your catch" />
         <p id="saveHint">You can also press and hold the photo to save it.</p>
-        <a id="download" download>Download photo</a>
+        <div class="saveActions">
+          <button id="share" hidden>Save / Share</button>
+          <a id="download" download>Download photo</a>
+        </div>
+        <button id="copy">Copy catch link</button>
+        <input hidden id="catchLink" aria-label="Catch link" readonly />
         <button id="close">Back to catch</button>
       </dialog>
       <div id="error" hidden>

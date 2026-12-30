@@ -7,6 +7,8 @@ export type Phase =
   | 'fight'
   | 'land'
   | 'caught'
+  | 'cook'
+  | 'meal'
   | 'release'
   | 'lost'
   | 'raid'
@@ -158,6 +160,26 @@ export class Fishing {
   get predator() {
     return this.level === 2 ? 'Black bear' : 'Bald eagle';
   }
+  // One chance to pull away as the animal reaches the line.
+  raidCenter = 0.63;
+  get raidRadius() {
+    return 0.2 - 0.022 * this.level;
+  }
+  get canDefend() {
+    return Math.abs(this.age / this.raidWindow - this.raidCenter) <= this.raidRadius;
+  }
+  get dining() {
+    return this.phase === 'cook' || this.phase === 'meal';
+  }
+  keep() {
+    if (this.phase !== 'caught') return;
+    this.held = false;
+    this.enter('cook');
+  }
+  private finishCatch() {
+    if (this.level < lastLevel && this.breaksEnabled) this.enter('break');
+    else this.advance();
+  }
   get raidWindow() {
     return 2.1 - 0.23 * this.level;
   }
@@ -255,7 +277,14 @@ export class Fishing {
         this.attackAt = this.castLength * (0.35 + 0.25 * Math.random());
         this.enter('fight');
         break;
+      case 'meal':
+        this.finishCatch();
+        break;
       case 'raid':
+        if (!this.canDefend) {
+          this.enter('stolen');
+          break;
+        }
         this.defended = true;
         this.tension = 0.43;
         this.enter('fight');
@@ -352,6 +381,7 @@ export class Fishing {
         this.turn += dt * gain * 4.2;
         if (this.level > 0 && !this.attacked && this.distance <= this.attackAt) {
           this.attacked = true;
+          this.raidCenter = 0.53 + 0.22 * Math.random();
           this.enter('raid');
           break;
         }
@@ -376,6 +406,9 @@ export class Fishing {
         }
         break;
       }
+      case 'cook':
+        if (this.age >= 4.8) this.enter('meal');
+        break;
       case 'land':
         if (this.age >= 0.85) this.enter('caught');
         break;
@@ -386,10 +419,7 @@ export class Fishing {
         }
         break;
       case 'release':
-        if (this.age >= 1.25) {
-          if (this.level < lastLevel && this.breaksEnabled) this.enter('break');
-          else this.advance();
-        }
+        if (this.age >= 1.25) this.finishCatch();
         break;
     }
   }

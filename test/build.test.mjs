@@ -123,3 +123,11 @@ test('River Quest boots FM before the game and ships the local song and sound ba
     assert.ok(size > 1000 && size < 60000, cue);
   }
 });
+
+test('River Quest ships five printable recipes with meal photos', () => {
+  for (const dish of ['perch', 'bass', 'salmon', 'sturgeon', 'shark']) {
+    const bytes = readFileSync(join(dist, 'riverquest/recipes', dish + '.pdf'));
+    assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+    assert.ok(bytes.includes('/Subtype /Image'));
+  }
+});

@@ -910,3 +910,112 @@ a {
     top: 105px;
   }
 }
+
+#controls.decide {
+  gap: 12px;
+}
+.decide #action {
+  flex: 1;
+  min-width: 0;
+  max-width: 250px;
+}
+.decide #play {
+  width: 100%;
+}
+#keep,
+#recipe,
+#claim,
+#share,
+#copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 32px;
+  background: #142f41;
+  border: 1px solid #ffffff66;
+  text-transform: uppercase;
+  font: 700 calc(20px * var(--hud-pin))/1 var(--headline);
+  color: white;
+  text-decoration: none;
+}
+#recipe,
+#keep {
+  margin: 0;
+  color: var(--gold);
+  border-color: var(--gold);
+}
+#keep {
+  flex: 1;
+  max-width: 180px;
+}
+.decide #photo {
+  flex-shrink: 0;
+}
+@media (max-width: 479px) {
+  .decide #play svg,
+  .decide kbd,
+  .decide #photo span {
+    display: none;
+  }
+  .decide #photo {
+    width: 56px;
+    padding: 0;
+  }
+  #recipe,
+  #keep {
+    padding: 0 8px;
+  }
+}
+#victory svg {
+  width: min(100%, 220px);
+  height: auto;
+  display: block;
+  margin: 8px auto;
+  stroke: none;
+}
+#victory strong,
+#badge {
+  color: var(--gold);
+  letter-spacing: 0.1em;
+}
+#claim,
+#share {
+  background: var(--gold);
+  color: var(--ink);
+}
+#claim,
+#copy,
+#catchLink {
+  width: 100%;
+  margin-top: 12px;
+}
+#catchLink {
+  font-size: 16px;
+  padding: 8px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.saveActions {
+  display: flex;
+  gap: 12px;
+}
+.saveActions > * {
+  flex: 1;
+}
+.saveActions #download {
+  margin: 0;
+}
+#album:has(#share:not([hidden])) #download {
+  background: #142f41;
+  color: white;
+}
+#album button {
+  touch-action: manipulation;
+}
+#postcard {
+  max-height: max(180px, calc(var(--view-h) - 315px));
+  touch-action: pan-y;
+}

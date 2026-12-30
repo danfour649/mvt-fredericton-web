@@ -1,6 +1,6 @@
-import type { Fishing } from './fishing';
+import { lastLevel, type Fishing } from './fishing';
 
-export function postcard(image: HTMLCanvasElement, game: Fishing) {
+export function postcard(image: HTMLCanvasElement, game: Fishing, date: string) {
   const ctx = image.getContext('2d')!;
   const shade = ctx.createLinearGradient(0, 0, 0, image.height);
   shade.addColorStop(0, '#051928cc');
@@ -77,6 +77,11 @@ export function postcard(image: HTMLCanvasElement, game: Fishing) {
   ctx.fillStyle = '#fff5';
   ctx.fillRect(52, 1260, 976, 2);
   label('mvtfredericton.ca/riverquest', 52, 1315, small);
-  label(new Date().toLocaleDateString('en-CA'), 1028, 1315, small, white, 'right');
-  return image.toDataURL('image/png');
+  label(date, 1028, 1315, small, white, 'right');
+  if (game.completed && game.level === lastLevel) {
+    ctx.fillStyle = gold;
+    ctx.fillRect(342, 797, 396, 61);
+    label('★  MASTER ANGLER  ★', 540, 839, small, '#102330', 'center');
+  }
+  return image;
 }

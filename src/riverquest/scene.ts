@@ -95,7 +95,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
     renderer.clippingPlanes[0].constant = 0.01 - water;
     setting(level, t);
     setRig(level);
-    const rest = phase === 'break' || phase === 'toast';
+    const rest = game.dining || phase === 'break' || phase === 'toast';
     const looking = phase === 'ready' || phase === 'lost' || phase === 'aim';
     const night = level === 3;
     sun.color.set([0xffe8b4, 0xffc176, 0xffb460, 0x94baff, 0xe4f9ff][level]);
@@ -154,6 +154,11 @@ export async function createScene(canvas: HTMLCanvasElement) {
     if (rest) {
       camera.position.set(0, 1.52, Math.max(1.62, 1.02 / a));
       camera.rotation.x = -0.04;
+    }
+    if (game.dining) {
+      camera.position.set(0, 1.61, Math.max(1.94, 1.29 / a));
+      camera.rotation.x = -0.13;
+      fill.intensity = 2.65;
     }
     if (photo) {
       camera.position.set(0, level >= 3 ? 1.94 : 1.21, level >= 3 ? 4.48 : level === 2 ? 2.96 : 2.61);

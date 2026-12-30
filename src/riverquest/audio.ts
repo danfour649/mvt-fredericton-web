@@ -81,6 +81,7 @@ function tuneIn() {
     el('sound').classList.toggle('onAir', audible && !radio.failed);
     volume.value = String(radio.volume());
   });
+  return radio;
 }
 
 const levels = {
@@ -103,8 +104,9 @@ type Cue = keyof typeof levels;
 // FM owns its media elements. Effects use one independent Web Audio bus,
 // so a blocked context or a missing clip cannot interrupt the station.
 export function setupAudio() {
+  let fm: Radio | undefined;
   try {
-    tuneIn();
+    fm = tuneIn();
   } catch {
     el('tuner').hidden = true;
     el('noRadio').hidden = false;
@@ -214,5 +216,15 @@ export function setupAudio() {
     phase = game.phase;
     age = game.age;
   }
-  return { update, stop };
+  let resumeMusic = false;
+  function pause() {
+    stop();
+    resumeMusic = !!fm?.playing();
+    if (resumeMusic) fm!.pause();
+  }
+  function resume() {
+    if (resumeMusic) fm?.play();
+    resumeMusic = false;
+  }
+  return { update, stop, pause, resume };
 }
