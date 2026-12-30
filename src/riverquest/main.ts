@@ -1,4 +1,5 @@
 import './game.css';
+import { watchViewport } from './viewport';
 import { Fishing, biteWindow, clamp } from './fishing';
 import { createScene } from './scene';
 
@@ -16,12 +17,26 @@ try {
 
 let audio: AudioContext | undefined;
 let sound = false;
+function quiet() {
+  sound = false;
+  el('sound').setAttribute('aria-pressed', 'false');
+}
 el('sound').onclick = () => {
-  audio ??= new AudioContext();
-  sound = !sound;
-  if (sound) void audio.resume();
-  el('sound').setAttribute('aria-pressed', String(sound));
-  splash(0.12, 900);
+  if (sound) return quiet();
+  try {
+    const Context =
+      window.AudioContext ??
+      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Context) throw new Error('Audio unavailable');
+    audio ??= new Context();
+    sound = true;
+    el('sound').setAttribute('aria-pressed', 'true');
+    void audio.resume().catch(quiet);
+    splash(0.12, 900);
+  } catch {
+    quiet();
+    el('sound').hidden = true;
+  }
 };
 // Short filtered noise bursts for the line, reel and splash.
 function splash(duration: number, freq: number) {
@@ -52,7 +67,11 @@ function pause() {
   menu.showModal();
 }
 el('pause').onclick = pause;
-el('resume').onclick = () => menu.close();
+el('resume').onclick = () => {
+  if (sound && audio) void audio.resume().catch(quiet);
+  menu.close();
+};
+window.addEventListener('pagehide', pause);
 window.addEventListener('blur', cancelInput);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
@@ -67,17 +86,25 @@ function start(e: PointerEvent) {
   if (menu.open || key || pointer !== null || e.button !== 0 || play.disabled) return;
   e.preventDefault();
   pointer = e.pointerId;
-  play.setPointerCapture(pointer);
+  // A WebView can withdraw capture during a toolbar change. Window
+  // listeners still receive the release when capture was unavailable.
+  try {
+    play.setPointerCapture(pointer);
+  } catch {
+    /* use the window listener */
+  }
   game.press();
 }
-play.onpointerup = (e) => {
+window.addEventListener('pointerup', (e) => {
   if (pointer !== e.pointerId) return;
   pointer = null;
   game.lift();
-};
-play.onlostpointercapture = play.onpointercancel = (e) => {
+});
+function interrupted(e: PointerEvent) {
   if (pointer === e.pointerId) cancelInput();
-};
+}
+window.addEventListener('pointercancel', interrupted);
+play.addEventListener('lostpointercapture', interrupted);
 window.addEventListener('keydown', (e) => {
   if (menu.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'Escape') {
@@ -165,7 +192,11 @@ function updateHud() {
     }
     if (phase === 'strike') {
       splash(0.37, 1600);
-      navigator.vibrate?.([60, 30, 60]);
+      try {
+        navigator.vibrate?.([60, 30, 60]);
+      } catch {
+        /* optional in embedded browsers */
+      }
     }
     if (phase === 'cast') splash(0.6, 2600);
     if (phase === 'wait' || phase === 'release') splash(0.55, 720);
@@ -192,10 +223,18 @@ canvas.addEventListener('webglcontextlost', () => {
 });
 canvas.addEventListener('webglcontextrestored', () => location.reload());
 // A file viewer may show the HTML while blocking the game script.
+watchViewport();
 el('startup').hidden = true;
 document.querySelector('main')!.hidden = false;
+// Offer a way out if the WebView stalls on a model download. A slow
+// connection may still recover, so keep the original request alive.
+const stalled = setTimeout(() => {
+  el('error').hidden = false;
+}, 20_000);
 createScene(canvas)
   .then((draw) => {
+    clearTimeout(stalled);
+    el('error').hidden = true;
     let time = 0,
       last = performance.now();
     play.disabled = false;
@@ -213,6 +252,7 @@ createScene(canvas)
     frame(last);
   })
   .catch((error) => {
+    clearTimeout(stalled);
     console.error(error);
     el('error').hidden = false;
   });

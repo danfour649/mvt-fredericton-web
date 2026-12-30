@@ -18,3 +18,9 @@ The two web derivatives come from GTAfredericton at `9f9a9cb3` and live under `p
 ## Verification
 
 Run `npm test` for the production build, route isolation checks and simulation tests. For a physical phone pass, check portrait, landscape, rotation during a catch, interrupted holds, pause, return from background, both loss conditions and a full cast through release. Measure sustained frame times and cold load on the target device.
+
+### Embedded mobile browsers
+
+River Quest uses 2D Play’s `hudTextScale` and a 100 px text probe. The title and controls compensate for font inflation. Readouts can grow until space runs out. The visible viewport and measured control height set the available space for the catch panel. A missing script leaves browser guidance, and a 20-second stall offers a retry while allowing the download to finish. The GLBs load from the same origin in full. The 3D film page’s workaround for video byte ranges does not apply.
+
+With Playwright available to Node, run `node tools/riverquest-layout.cjs` against `npm run preview`, or supply the full page URL as the first argument. Set `CHROME_BIN` if using an installed Chromium. The audit sets a Facebook Android browser identifier, exercises ten viewport sizes at 100%, 170% and 200% text sizes, and checks the 56 px control and 12 px spacing rules. This simulates WebView constraints. Device acceptance still needs the actual Facebook app.
