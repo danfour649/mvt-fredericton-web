@@ -99,12 +99,22 @@ async function audit() {
             photo = document.querySelector('#photo');
           stats.hidden = true;
           photo.hidden = false;
+          const controls = document.querySelector('#controls'),
+            keep = document.querySelector('#keep');
+          controls.classList.add('decide');
+          keep.hidden = false;
           if (
             rect('#photo').width < 56 ||
             rect('#photo').height < 56 ||
-            rect('#play').left - rect('#photo').right < 12
+            rect('#keep').left - rect('#photo').right < 12 ||
+            rect('#keep').width < 56 ||
+            rect('#keep').height < 56 ||
+            rect('#play').left - rect('#keep').right < 12 ||
+            rect('#play').right > innerWidth
           )
             problems.push('photo button too small or close');
+          controls.classList.remove('decide');
+          keep.hidden = true;
           stats.hidden = false;
           photo.hidden = true;
           return problems;

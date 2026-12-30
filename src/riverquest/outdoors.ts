@@ -342,7 +342,10 @@ export function wildlife(scene: T.Scene) {
     const animal = isBear ? bruin.group : bird.group;
     bruin.group.visible = isBear;
     bird.group.visible = !isBear && phase !== 'break' && phase !== 'toast';
-    if (phase === 'break' || phase === 'toast') bruin.group.visible = false;
+    if (phase === 'break' || phase === 'toast' || game.dining) {
+      bird.group.visible = bruin.group.visible = false;
+      return;
+    }
     animal.scale.setScalar(active ? scale : isBear ? 0.72 : 0.54);
     const a = camera.aspect;
     if (isBear) {

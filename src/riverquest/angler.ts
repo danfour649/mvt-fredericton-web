@@ -1,5 +1,6 @@
 import * as T from 'three';
 import type { Motion } from './motion';
+import { kitchen } from './kitchen';
 import { intermission } from './break';
 import { clamp, type Fishing } from './fishing';
 
@@ -130,6 +131,9 @@ export function angler(scene: T.Scene, rob: T.Group) {
   });
   scene.add(rob);
   const takeBreak = intermission(scene);
+  const stove = new T.Group();
+  scene.add(stove);
+  let cook: ReturnType<typeof kitchen> | undefined;
   const handle = new T.Group(),
     spool = new T.Group();
   scene.add(handle);
@@ -206,7 +210,8 @@ export function angler(scene: T.Scene, rob: T.Group) {
     const { coaching, look, point, tap, sway, bounce, heave, tilt } = move;
     watch.visible = coaching > 0.05;
     const { phase, age, level } = game;
-    const resting = phase === 'break' || phase === 'toast';
+    stove.visible = game.dining;
+    const resting = game.dining || phase === 'break' || phase === 'toast';
     const heavy = level === 4,
       fly = level === 2;
     const swing = (age * 0.35) / game.releaseTime;
@@ -279,6 +284,7 @@ export function angler(scene: T.Scene, rob: T.Group) {
     head.rotateX((resting ? -0.095 : 0.09) + breath + intro * (0.13 * Math.sin(t * 5.7) - 0.09));
     head.rotateX(0.48 * look + 0.32 * point - 0.22 * bounce);
     head.rotateY(-0.48 * twist + 0.24 * point - 0.14 * sway);
+    if (game.dining) head.rotateX(phase === 'cook' ? 0.45 : 0.09 + 0.08 * Math.cos(age * 4));
     rob.updateMatrixWorld(true);
     const pause = takeBreak(game, t, head);
     const pitch =
@@ -345,7 +351,20 @@ export function angler(scene: T.Scene, rob: T.Group) {
       );
     };
     const fishGrip: Grip = { hold: 'fish', normal: v(0, 1, 0), blend: show };
-    if (resting) {
+    if (game.dining) {
+      cook ??= kitchen(stove);
+      const { fork, pan } = cook(game, t, head);
+      right(fork.localToWorld(v(-0.187, -0.038, -0.026)), v(0, 0, 1).applyQuaternion(fork.quaternion), {
+        hold: 'rod',
+        normal: v(0, 1, 0).applyQuaternion(fork.quaternion),
+        blend: 1,
+      });
+      left(pan.localToWorld(v(0.31, 0.062, -0.02)), v(0, 0, 1).applyQuaternion(pan.quaternion), {
+        hold: 'rod',
+        normal: v(0, -1, 0).applyQuaternion(pan.quaternion),
+        blend: 1,
+      });
+    } else if (resting) {
       const { can, stick, pack } = pause;
       if (game.beer) {
         right(can.localToWorld(v(-0.067, -0.043, 0.012)), v(0, 0, 1).applyQuaternion(can.quaternion), {
