@@ -1,0 +1,60 @@
+import type { Fishing } from './fishing';
+
+export function postcard(image: HTMLCanvasElement, game: Fishing) {
+  const ctx = image.getContext('2d')!;
+  const shade = ctx.createLinearGradient(0, 0, 0, image.height);
+  shade.addColorStop(0, '#051928cc');
+  shade.addColorStop(0.25, '#05192800');
+  shade.addColorStop(0.54, '#05192800');
+  shade.addColorStop(0.77, '#051928dd');
+  shade.addColorStop(1, '#051928');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, image.width, image.height);
+  const gold = '#ffd23f',
+    white = '#fffaf0';
+  function label(
+    text: string,
+    x: number,
+    y: number,
+    font: string,
+    color = white,
+    align: CanvasTextAlign = 'left',
+  ) {
+    ctx.textAlign = align;
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y, 960);
+  }
+  const title = 'italic 800 70px "Barlow Condensed",sans-serif';
+  const small = '600 30px Barlow,sans-serif';
+  label('RIVER', 48, 91, title);
+  label('QUEST', 62 + ctx.measureText('RIVER').width, 91, title, gold);
+  label('LEVEL 0' + (game.level + 1), 1028, 86, small, gold, 'right');
+  ctx.shadowColor = '#071729aa';
+  ctx.shadowBlur = 15;
+  label(game.stage.place.toUpperCase() + '  ·  NB', 540, 957, small, gold, 'center');
+  label(
+    game.stage.species.toUpperCase(),
+    540,
+    1066,
+    'italic 800 116px "Barlow Condensed",sans-serif',
+    white,
+    'center',
+  );
+  ctx.shadowBlur = 0;
+  const metrics = [
+    ['WEIGHT', game.weight.toFixed(2) + ' kg'],
+    ['CATCH #' + game.catches, '+' + game.points + ' pts'],
+    ['SCORE', String(game.score)],
+  ];
+  metrics.forEach(([caption, value], i) => {
+    const x = 200 + i * 340;
+    label(caption, x, 1145, small, gold, 'center');
+    label(value, x, 1217, '700 66px "Barlow Condensed",sans-serif', white, 'center');
+  });
+  ctx.fillStyle = '#fff5';
+  ctx.fillRect(52, 1260, 976, 2);
+  label('mvtfredericton.ca/riverquest', 52, 1315, small);
+  label(new Date().toLocaleDateString('en-CA'), 1028, 1315, small, white, 'right');
+  return image.toDataURL('image/png');
+}

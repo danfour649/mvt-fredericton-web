@@ -79,6 +79,9 @@ test('River Quest loads independently and stays off the public navigation and si
   assert.match(html, /name="robots" content="noindex/);
   const bundle = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
   assert.ok(bundle && existsSync(join(dist, bundle)));
+  const preview = readFileSync(join(dist, '3d/index.html'), 'utf8');
+  assert.match(html, /href="\/3d\/#fishing-mode-v2"/);
+  assert.match(preview, /id="fishing-mode-v2"[\s\S]*?fishing-mode-v2\.mp4[\s\S]*?href="\/riverquest" target="_top"/);
   const main = readFileSync(join(dist, 'index.html'), 'utf8');
   assert.ok(!main.includes(bundle));
   assert.doesNotMatch(main + readFileSync(join(dist, 'sitemap.xml'), 'utf8'), /riverquest/i);
