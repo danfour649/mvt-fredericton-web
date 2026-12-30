@@ -41,11 +41,13 @@ River Quest uses 2D Play’s `hudTextScale` and a 100 px text probe. The title a
 
 With Playwright available to Node, run `node tools/riverquest-layout.cjs` against `npm run preview`, or supply the full page URL as the first argument. Set `CHROME_BIN` if using an installed Chromium. The audit sets a Facebook Android browser identifier, exercises ten viewport sizes at 100%, 170% and 200% text sizes, and checks the 56 px control and 12 px spacing rules. This simulates WebView constraints. Device acceptance still needs the actual Facebook app.
 
-## Round 3 Facebook playtest
+## Round 4 Facebook playtest
 
-[Round 2](https://github.com/danfour649/mvt-fredericton-web/pull/116) is the baseline. Open [River Quest](https://www.mvtfredericton.ca/riverquest) inside the Facebook app.
+[Round 3](https://github.com/danfour649/mvt-fredericton-web/pull/117) is the baseline. Open [River Quest](https://www.mvtfredericton.ca/riverquest) inside the Facebook app.
 
 - Check Rob’s entrance and the cast controls with the Facebook toolbar visible and hidden.
+- Tap a rising fish and release in the green band. Note the species and distance if the cast lands somewhere unexpected.
+- During a wildlife encounter, check whether there is enough time to lift your finger and tap Save Fish.
 - Switch away during a fight, then return and resume. Check that the reel responds to a fresh touch.
 - Save a catch photo before releasing the fish. Compare the score and weight with the game and check that the file appears on the phone.
 - Decline the optional breaks and confirm release advances immediately. If eligible, test opt-in, skip and disabling them in Pause.
