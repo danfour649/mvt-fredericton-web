@@ -47,10 +47,11 @@ The link preview uses a static 1200 × 630 JPEG, framed from the Grand Lake 1.40
 
 The three can wraps and three pack designs are original period-inspired drawings. The mountain lettering draws on [Moosehead’s Alpine artwork](https://moosehead.ca/brands/alpine-lager/), and the sailor badge and stripes draw on a [Canadian Player’s billboard](https://commons.wikimedia.org/wiki/File:Players_pack_on_billboard.jpg). Individual releases and dates are unverified. Each prop picks a different design the next time it appears. Only the previous design index for each prop is saved locally. If storage is blocked, variation works within the current page.
 
-## Round 4 Facebook playtest
+## Round 5 Facebook playtest
 
-[Round 3](https://github.com/danfour649/mvt-fredericton-web/pull/117) is the baseline. Open [River Quest](https://www.mvtfredericton.ca/riverquest) inside the Facebook app.
+[Round 4](https://github.com/danfour649/mvt-fredericton-web/pull/118) is the baseline. Open [River Quest](https://www.mvtfredericton.ca/riverquest) inside the Facebook app.
 
+- Paste the game link into a Facebook draft and check that the preview shows Rob holding the bass. There’s no need to publish the post.
 - Check Rob’s entrance and the cast controls with the Facebook toolbar visible and hidden.
 - Tap a rising fish and release in the green band. Note the species and distance if the cast lands somewhere unexpected.
 - During a wildlife encounter, check whether there is enough time to lift your finger and tap Save Fish.
