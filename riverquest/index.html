@@ -31,7 +31,7 @@
       <p>If the game doesn't start, open this page in Chrome or Safari with JavaScript enabled.</p>
     </section>
     <main hidden>
-      <canvas id="game" aria-label="Rob fishing from a wooden dock on the Nashwaak River"></canvas>
+      <canvas id="game" aria-label="Rob fishing from a wooden dock"></canvas>
       <div id="shade"></div>
       <header>
         <div>
@@ -40,8 +40,12 @@
             <svg viewBox="0 0 24 24">
               <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
               <circle cx="12" cy="10" r="2.7" /></svg
-            >Nashwaak River, NB
+            ><span id="location"></span>
           </div>
+          <div id="target"></div>
+          <a id="film" href="/3d/#fishing-mode-v2"
+            ><svg viewBox="0 0 24 24"><path d="M9 6l9 6-9 6Z" fill="currentColor" /></svg>3D preview</a
+          >
         </div>
         <div class="tools">
           <button id="sound" aria-label="Sound" aria-pressed="false">
@@ -57,12 +61,18 @@
         </div>
       </header>
       <div id="landing" hidden>
-        <span>Catch &amp; release</span><strong>Atlantic salmon</strong><b id="weight"></b>
+        <span id="award"></span><strong id="species"></strong><b id="weight"></b>
       </div>
       <div id="controls">
+        <button id="photo" hidden aria-label="Save catch photo">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 6h4l2-3h6l2 3h4v14H3z" />
+            <circle cx="12" cy="13" r="4" /></svg
+          ><span>Photo</span>
+        </button>
         <div class="stats">
           <div>
-            <svg><use href="#fish" /></svg><span>Caught</span><b id="count">0</b>
+            <svg><use href="#fish" /></svg><span>Score</span><b id="score">0</b>
           </div>
           <div>
             <svg><use href="#trophy" /></svg><span>Best</span><b id="best">—</b>
@@ -83,15 +93,24 @@
       </div>
       <dialog id="menu" aria-labelledby="menu-title">
         <h2 id="menu-title">Paused</h2>
+        <p><span id="count">0</span> caught · <span id="total"></span> points</p>
+        <label id="picker">Fishing spot<select id="levels"></select></label>
         <ol>
           <li><b>Cast</b> Hold for distance, then let go.</li>
           <li><b>Hook</b> Tap when the float dips and “Strike!” appears.</li>
           <li><b>Reel</b> Hold to pull. Let go when the fish runs. Keep tension away from both ends.</li>
-          <li><b>Release</b> Send your salmon back to the river.</li>
+          <li><b>Release</b> Save a photo before releasing your fish to advance.</li>
         </ol>
         <p>Use the gold button or the space bar.</p>
         <button id="resume">Resume</button>
+        <a href="/3d/#fishing-mode-v2">Watch Fishing mode v2</a><br />
         <a href="/">Back to MVT Fredericton</a>
+      </dialog>
+      <dialog id="album" aria-label="Your catch photo">
+        <img id="postcard" alt="Rob holding your catch" />
+        <p id="saveHint">You can also press and hold the photo to save it.</p>
+        <a id="download" download>Download photo</a>
+        <button id="close">Back to catch</button>
       </dialog>
       <div id="error" hidden>
         <h2>Couldn’t load the river</h2>

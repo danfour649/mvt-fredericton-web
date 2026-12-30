@@ -99,6 +99,9 @@
   /* The video stack (2026-12-17): newest on top, one player per
      film, a short title above and its Drive link below. */
   .pv-vid { margin-top: 34px; }
+  #fishing-mode-v2 { scroll-margin-top: 116px; }
+  #fishing-mode-v2 .pv-drive { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  #fishing-mode-v2 .pv-play { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 20px; border-radius: 30px; background: #ffd23f; color: #10222d; text-decoration: none; font-weight: 800; font-size: 16px; }
   .pv-vid:first-child { margin-top: 6px; }
   .pv-vid h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: 0.02em; text-transform: none; color: #eef0f2; }
   .pv-drive { margin: 10px 0 0; font-size: 13.5px; }
@@ -179,7 +182,7 @@
     <p class="pv-sub">Every video below was shot entirely in-game — captured live inside MVT Fredericton, a playable digital twin of the city. No cutscenes, no pre-renders. The players are compressed for mobile; the link under each video opens the full high-definition master.</p>
   </section>
   <section class="wrap" aria-label="Videos">
-    <div class="pv-vid">
+    <div class="pv-vid" id="fishing-mode-v2">
       <h2>Fishing mode v2</h2>
       <figure class="pv-player">
         <video controls playsinline preload="metadata" width="1280" height="720" poster="/videos/fishing-mode-v2.jpg">
@@ -187,7 +190,7 @@
           Your browser does not support the video tag. <a href="/videos/fishing-mode-v2.mp4">Download the video</a>.
         </video>
       </figure>
-      <p class="pv-drive"><a href="https://drive.google.com/file/d/1vYLg4NagTtTZ2VepBoq_WyTvP5aW5TrG/view">Watch in high definition</a></p>
+      <p class="pv-drive"><a href="https://drive.google.com/file/d/1vYLg4NagTtTZ2VepBoq_WyTvP5aW5TrG/view">Watch in high definition</a><a class="pv-play" href="/riverquest" target="_top">Play River Quest &rarr;</a></p>
     </div>
     <div class="pv-vid">
       <h2>Bass on Northumberland</h2>

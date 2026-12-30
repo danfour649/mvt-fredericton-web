@@ -36,10 +36,14 @@ async function audit() {
     await page.evaluate(async () => {
       await document.fonts.ready;
       // Stress the HUD with three digits and a visible catch panel.
-      document.querySelector('#best').textContent = '5.50 kg';
-      document.querySelector('#count').textContent = '128';
+      document.querySelector('#best').textContent = '25.50 kg';
+      document.querySelector('#score').textContent = '12345';
       document.querySelector('#landing').hidden = false;
-      document.querySelector('#weight').textContent = '4.24 kg';
+      document.querySelector('#species').textContent = 'Atlantic sturgeon';
+      document.querySelector('#award').textContent = 'Next · Atlantic sturgeon';
+      document.querySelector('#target').textContent = 'Lv 4 · Atlantic sturgeon';
+      document.querySelector('#location').textContent = 'Saint John River, NB';
+      document.querySelector('#weight').textContent = '24.24 kg · +1111 pts';
     });
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
@@ -81,7 +85,9 @@ async function audit() {
             ['#landing', '#controls'],
             ['header h1', '.tools'],
             ['.place', '.tools'],
-            ['.stats span', '#count'],
+            ['.stats span', '#score'],
+            ['#target', '.tools'],
+            ['#film', '#controls'],
           ]) {
             const x = rect(a),
               y = rect(b);
@@ -89,6 +95,18 @@ async function audit() {
               problems.push(a + ' overlaps ' + b);
           }
           if (rect('#label').height > rect('#play').height) problems.push('cast label clipped');
+          const stats = document.querySelector('.stats'),
+            photo = document.querySelector('#photo');
+          stats.hidden = true;
+          photo.hidden = false;
+          if (
+            rect('#photo').width < 56 ||
+            rect('#photo').height < 56 ||
+            rect('#play').left - rect('#photo').right < 12
+          )
+            problems.push('photo button too small or close');
+          stats.hidden = false;
+          photo.hidden = true;
           return problems;
         }, scale);
         errors.push(...failures.map((reason) => width + 'x' + height + ' ' + scale + 'x ' + reason));

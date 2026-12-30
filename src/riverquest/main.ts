@@ -1,14 +1,20 @@
 import './game.css';
 import { watchViewport } from './viewport';
-import { Fishing, biteWindow, clamp } from './fishing';
+import { Fishing, levels, lastLevel, clamp } from './fishing';
+import { postcard } from './photo';
 import { createScene } from './scene';
 
 const el = (id: string) => document.getElementById(id)!;
 const play = el('play') as HTMLButtonElement,
   menu = el('menu') as HTMLDialogElement;
 const game = new Fishing();
+const picker = el('levels') as HTMLSelectElement;
+const album = el('album') as HTMLDialogElement;
+const progressKey = 'mvtf:riverquest:unlocked';
 const recordKey = 'mvtf:riverquest:best';
 try {
+  const unlocked = Number(localStorage.getItem(progressKey));
+  if (Number.isInteger(unlocked) && unlocked > 0 && unlocked <= lastLevel) game.unlocked = unlocked;
   const best = Number(localStorage.getItem(recordKey));
   if (Number.isFinite(best) && best > 0) game.best = best;
 } catch {
@@ -62,11 +68,32 @@ function cancelInput() {
   game.lift(true);
 }
 function pause() {
-  if (menu.open) return;
+  if (menu.open || album.open) return;
   cancelInput();
+  el('picker').hidden = !['lost', 'ready'].includes(game.phase);
+  picker.replaceChildren(
+    ...levels.map(({ species }, i) => {
+      const option = new Option(
+        i + 1 + ' · ' + species + (i > game.unlocked ? ' (locked)' : ''),
+        String(i),
+      );
+      option.disabled = i > game.unlocked;
+      return option;
+    }),
+  );
+  picker.value = String(game.level);
   menu.showModal();
 }
 el('pause').onclick = pause;
+picker.onchange = () => {
+  game.select(Number(picker.value));
+  previous = '';
+};
+el('close').onclick = () => album.close();
+album.onclose = () => {
+  el('postcard').removeAttribute('src');
+  el('download').removeAttribute('href');
+};
 el('resume').onclick = () => {
   if (sound && audio) void audio.resume().catch(quiet);
   menu.close();
@@ -83,7 +110,7 @@ canvas.onpointerdown = (e) => {
 play.oncontextmenu = (e) => e.preventDefault();
 play.onpointerdown = start;
 function start(e: PointerEvent) {
-  if (menu.open || key || pointer !== null || e.button !== 0 || play.disabled) return;
+  if (menu.open || album.open || key || pointer !== null || e.button !== 0 || play.disabled) return;
   e.preventDefault();
   pointer = e.pointerId;
   // A WebView can withdraw capture during a toolbar change. Window
@@ -106,7 +133,7 @@ function interrupted(e: PointerEvent) {
 window.addEventListener('pointercancel', interrupted);
 play.addEventListener('lostpointercapture', interrupted);
 window.addEventListener('keydown', (e) => {
-  if (menu.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (menu.open || album.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'Escape') {
     pause();
     return;
@@ -140,7 +167,7 @@ function updateHud() {
     cast: 'Casting…',
     wait: 'Wait for it',
     strike: 'Strike!',
-    fight: running || tension > 0.73 ? 'Ease off' : held ? 'Reeling' : 'Hold to reel',
+    fight: game.easeOff ? 'Ease off' : held ? 'Reeling' : 'Hold to reel',
     land: 'Landed!',
     caught: 'Release',
     release: 'Released!',
@@ -150,7 +177,7 @@ function updateHud() {
     progress = 0;
   switch (phase) {
     case 'aim':
-      msg = 'Cast distance · ' + (4 + 10 * power).toFixed(1) + ' m';
+      msg = 'Cast distance · ' + game.range.toFixed(1) + ' m';
       progress = power;
       break;
     case 'wait':
@@ -158,13 +185,13 @@ function updateHud() {
       break;
     case 'strike':
       msg = 'Fish on! Tap now';
-      progress = 1 - age / biteWindow;
+      progress = 1 - age / game.stage.bite;
       break;
     case 'fight':
       msg =
         distance.toFixed(1) +
         ' m · ' +
-        (tension < 0.18
+        (tension < 0.18 || (running && !game.easeOff)
           ? 'Reel now!'
           : running
             ? 'Fish running'
@@ -185,6 +212,7 @@ function updateHud() {
     if (phase === 'land') {
       try {
         localStorage.setItem(recordKey, String(best));
+        localStorage.setItem(progressKey, String(game.unlocked));
       } catch {
         /* Session score is still available. */
       }
@@ -201,9 +229,21 @@ function updateHud() {
     if (phase === 'cast') splash(0.6, 2600);
     if (phase === 'wait' || phase === 'release') splash(0.55, 720);
     if (phase === 'lost') splash(0.15, 340);
+    el('location').textContent = game.stage.place + ', NB';
+    el('target').textContent = 'Lv ' + (game.level + 1) + ' · ' + game.stage.species;
+    el('target').hidden = ['land', 'caught', 'release'].includes(phase);
+    el('film').hidden = !['ready', 'lost', 'caught'].includes(phase);
+    el('award').textContent =
+      game.completed && game.level === lastLevel
+        ? 'Quest complete!'
+        : 'Next · ' + (levels[game.level + 1]?.species ?? '');
+    el('species').textContent = game.stage.species;
+    el('score').textContent = el('total').textContent = String(game.score);
+    el('photo').hidden = phase !== 'caught';
+    document.querySelector<HTMLElement>('.stats')!.hidden = phase === 'caught';
     el('count').textContent = String(catches);
     el('best').textContent = best ? best.toFixed(2) + ' kg' : '—';
-    el('weight').textContent = weight.toFixed(2) + ' kg';
+    el('weight').textContent = weight.toFixed(2) + ' kg  ·  +' + game.points + ' pts';
     el('landing').hidden = phase !== 'caught';
     el('track').hidden = !['fight', 'strike', 'aim'].includes(phase);
     el('track').classList.toggle('tension', phase === 'fight');
@@ -232,16 +272,47 @@ const stalled = setTimeout(() => {
   el('error').hidden = false;
 }, 20_000);
 createScene(canvas)
-  .then((draw) => {
+  .then(({ draw, portrait }) => {
     clearTimeout(stalled);
     el('error').hidden = true;
     let time = 0,
       last = performance.now();
     play.disabled = false;
+    el('photo').onclick = () => {
+      if (game.phase !== 'caught' || menu.open || album.open) return;
+      cancelInput();
+      const link = el('download') as HTMLAnchorElement;
+      const image = el('postcard') as HTMLImageElement;
+      try {
+        const data = postcard(portrait(game, time), game);
+        image.src = data;
+        image.alt =
+          'Rob with a ' +
+          game.weight.toFixed(2) +
+          ' kg ' +
+          game.stage.species +
+          ' · Score ' +
+          game.score;
+        link.download =
+          'river-quest-' +
+          game.stage.species.toLowerCase().replaceAll(' ', '-') +
+          '-' +
+          game.score +
+          '.png';
+        link.href = data;
+        image.hidden = link.hidden = false;
+        el('saveHint').textContent = 'You can also press and hold the photo to save it.';
+      } catch {
+        image.hidden = link.hidden = true;
+        el('saveHint').textContent =
+          'This browser couldn’t save the photo. Go back to your catch and take a screenshot.';
+      }
+      album.showModal();
+    };
     function frame(now: number) {
       const dt = clamp((now - last) / 1000, 0, 0.12);
       last = now;
-      if (!menu.open && !document.hidden) {
+      if (!menu.open && !album.open && !document.hidden) {
         time += dt;
         game.step(dt);
         updateHud();

@@ -69,6 +69,7 @@ export function angler(scene: T.Scene, rob: T.Group) {
     left = arm(rob, 'l');
   const spine = rob.getObjectByName('spine_01')!,
     head = rob.getObjectByName('Head')!;
+  head.scale.multiplyScalar(1.085);
   const rest = spine.quaternion.clone(),
     face = head.quaternion.clone();
   rob.traverse((o) => {
@@ -108,15 +109,15 @@ export function angler(scene: T.Scene, rob: T.Group) {
     return segment;
   });
   const tip = v();
-  return (game: Fishing, t: number, aspect: number, show: number, size: number) => {
+  return (game: Fishing, t: number, aspect: number, show: number, size: number, intro: number) => {
     const { phase, age } = game;
     const wind =
       phase === 'aim'
-        ? 0.43 + 0.57 * game.power
+        ? 0.43 * clamp(age / 0.24) + 0.57 * game.power
         : phase === 'cast'
-          ? (0.43 + 0.57 * game.power) * (1 - clamp(age / 0.35)) ** 2
+          ? (0.43 + 0.57 * game.power) * (1 - clamp(age / 0.37) ** 2) ** 2
           : 0;
-    const cast = phase === 'cast' ? Math.sin(clamp(age / 0.66) * Math.PI) : 0;
+    const cast = phase === 'cast' ? Math.sin(clamp((age - 0.12) / 0.58) * Math.PI) : 0;
     const fighting = phase === 'fight';
     const load = fighting ? game.tension : 0;
     const up =
@@ -129,7 +130,8 @@ export function angler(scene: T.Scene, rob: T.Group) {
             : 0;
     const breath = Math.sin(t * 1.85) * 0.012;
     const portrait = clamp((1.1 - aspect) / 0.62);
-    rob.rotation.y = (2.13 + portrait * 0.49 + 0.16 * cast - 0.24 * wind) * (1 - show);
+    rob.rotation.y =
+      (2.13 + portrait * 0.49 + 0.16 * cast - 0.24 * wind) * (1 - show) * (1 - intro) - intro * 0.17;
     handle.visible = show < 0.09;
     spine.quaternion
       .copy(rest)
@@ -139,13 +141,23 @@ export function angler(scene: T.Scene, rob: T.Group) {
         ),
       );
     head.quaternion.copy(face);
-    head.rotateY(0.14 * (1 - show) + 0.06 * Math.sin(t * 0.68));
-    head.rotateX(0.09 + breath);
+    head.rotateY(
+      0.14 * (1 - show) + 0.06 * Math.sin(t * 0.68) + intro * (0.078 - 0.18 * Math.cos(t * 3.1)),
+    );
+    head.rotateX(0.09 + breath + intro * (0.13 * Math.sin(t * 5.7) - 0.09));
     rob.updateMatrixWorld(true);
-    const pitch = 0.49 + 0.1 * portrait + breath + wind * 1.35 - 0.42 * cast + load * 0.65 + up * 0.52;
+    const pitch =
+      0.49 +
+      0.1 * portrait +
+      intro * 0.44 +
+      breath +
+      wind * 1.35 -
+      0.42 * cast +
+      load * 0.65 +
+      up * 0.52;
     const palm = rob.localToWorld(
       v(
-        -0.06,
+        -0.06 - intro * 0.16,
         1.22 + wind * 0.46 + load * 0.19 + breath + up * 0.13,
         0.411 - 0.38 * wind + 0.037 * cast,
       ),
@@ -157,9 +169,10 @@ export function angler(scene: T.Scene, rob: T.Group) {
     spool.rotation.x = game.turn;
     handle.updateMatrixWorld(true);
     const catchCenter = rob.localToWorld(v(0, 1.12 + breath, 0.37));
-    const support = (x: number, y: number) => rob.localToWorld(v(x * size, 1.12 + breath + y, 0.415));
+    const support = (x: number, y: number) =>
+      rob.localToWorld(v(x * size, 1.12 + breath + y, x < 0 ? 0.447 : 0.422));
     right(
-      palm.clone().lerp(support(-0.16, -0.009), show),
+      palm.clone().lerp(support(-0.164, -0.018), show),
       v(0.15, 0.18 + 0.04 * show, 1).transformDirection(rob.matrixWorld),
       show,
     );
@@ -170,10 +183,11 @@ export function angler(scene: T.Scene, rob: T.Group) {
     );
     tip.set(0, 0.115, 0);
     for (let i = 0; i < sticks.length; i++) {
-      const angle =
-        -(0.065 + 0.77 * load + 0.18 * cast + 0.035 * Math.sin(t * 7) * load) * (i / 11) ** 1.65;
-      const d = v(0, Math.cos(angle), -Math.sin(angle));
-      sticks[i].rotation.x = -angle;
+      const whip =
+        phase === 'cast' ? Math.sin((age - 0.26) * 19) * Math.exp(-Math.abs(age - 0.27) * 5) * 0.88 : 0;
+      const angle = (0.065 + 1.21 * load + whip + 0.12 * Math.sin(t * 9) * load) * (i / 11) ** 1.65;
+      const d = v(0, Math.cos(angle), Math.sin(angle));
+      sticks[i].rotation.x = angle;
       sticks[i].position.copy(tip).addScaledVector(d, 0.1);
       tip.addScaledVector(d, 0.2);
     }
