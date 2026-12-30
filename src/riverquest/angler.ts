@@ -1,4 +1,5 @@
 import * as T from 'three';
+import type { Motion } from './motion';
 import { intermission } from './break';
 import { clamp, type Fishing } from './fishing';
 
@@ -20,7 +21,7 @@ function aim(bone: T.Object3D, child: T.Object3D, target: T.Vector3) {
 // The model's local Y points along an open hand. The palm normal is
 // mirrored across the rig, so define each grip using a contact normal and
 // finger direction, then solve the arm back from the wrist.
-type Hold = 'fish' | 'can' | 'pack' | 'pinch' | 'loose';
+type Hold = 'fish' | 'can' | 'pack' | 'pinch' | 'loose' | 'point' | 'rod';
 type Grip = { hold: Hold; normal: T.Vector3; blend: number };
 // Two-link IK. Keep the elbow below and outside the line of the wrist.
 function arm(rob: T.Object3D, side: 'r' | 'l') {
@@ -46,6 +47,8 @@ function arm(rob: T.Object3D, side: 'r' | 'l') {
     can: [0.89, 0.61, 0.55],
     pack: [1.27, 0.27, 0.18],
     pinch: [0.2, 0.25, 0.15],
+    rod: [1.16, 0.86, 0.72],
+    point: [0.07, 0.04, 0.06],
     loose: [0.31, 0.35, 0.18],
   };
   let lastHold: Hold | undefined,
@@ -58,7 +61,9 @@ function arm(rob: T.Object3D, side: 'r' | 'l') {
       chain.forEach(({ bone, base }, i) => {
         const rod = i === 0 ? 0.68 : 0.78;
         const bend =
-          hold === 'pinch' && f >= 2 ? 0.92 : curls[hold][i] + (hold === 'pinch' ? 0 : f * 0.029);
+          (hold === 'point' && f > 0) || (hold === 'pinch' && f >= 2)
+            ? 0.92
+            : curls[hold][i] + (hold === 'pinch' ? 0 : f * 0.029);
         bone.quaternion
           .copy(base)
           .multiply(new T.Quaternion().setFromAxisAngle(v(1), rod + (bend - rod) * blend));
@@ -66,7 +71,7 @@ function arm(rob: T.Object3D, side: 'r' | 'l') {
     );
     // Keep thumbs behind the fish and containers, opposite the fingers.
     const thumbDirection =
-      hold === 'pinch'
+      hold === 'pinch' || hold === 'loose' || hold === 'point'
         ? v(sign * 0.76, 0.52, -0.2)
         : v(sign * 0.85, hold === 'fish' ? 0.12 : 0.04, 0.39);
     thumb.quaternion
@@ -173,8 +178,33 @@ export function angler(scene: T.Scene, rob: T.Group) {
     );
     guide.scale.setScalar(1 - i * 0.047);
   }
+  const foot = rob.getObjectByName('foot_r')!,
+    ankle = foot.quaternion.clone();
+  const hips = rob.getObjectByName('pelvis')!;
+  const stance = hips.quaternion.clone();
+  const watch = new T.Group();
+  rob.getObjectByName('hand_l')!.add(watch);
+  piece(watch, new T.CylinderGeometry(0.049, 0.049, 0.039, 20), 0x231b18, -0.013);
+  const dial = new T.Group();
+  dial.position.set(-0.05, -0.013, 0);
+  dial.rotation.z = Math.PI / 2;
+  watch.add(dial);
+  piece(dial, new T.CylinderGeometry(0.035, 0.033, 0.014, 20), 0xe4ad51, 0);
+  piece(dial, new T.CylinderGeometry(0.028, 0.028, 0.004, 20), 0x142736, 0.009);
+  piece(dial, new T.BoxGeometry(0.004, 0.003, 0.022), 0xffffd1, 0.012, 0.008);
+  piece(dial, new T.BoxGeometry(0.014, 0.003, 0.004), 0xffffd1, 0.012).position.x = 0.006;
   const tip = v();
-  return (game: Fishing, t: number, aspect: number, show: number, size: number, intro: number) => {
+  return (
+    game: Fishing,
+    t: number,
+    aspect: number,
+    show: number,
+    size: number,
+    intro: number,
+    move: Motion,
+  ) => {
+    const { coaching, look, point, tap, sway, bounce, heave, tilt } = move;
+    watch.visible = coaching > 0.05;
     const { phase, age, level } = game;
     const resting = phase === 'break' || phase === 'toast';
     const heavy = level === 4,
@@ -214,12 +244,32 @@ export function angler(scene: T.Scene, rob: T.Group) {
         (1 - intro) -
       intro * 0.17;
     if (resting) rob.rotation.y = 0;
+    rob.rotation.y *= 1 - coaching;
+    // Feet stay planted. The hips lead the forward sweep and the chest
+    // follows, then rocks back under load as Rob works the reel.
+    const crank = fighting && game.held ? Math.sin(game.turn) : 0;
+    const twist = wind * 0.43 - cast * 0.34 + load * 0.16 + crank * 0.048;
+    hips.quaternion.copy(stance);
+    hips.rotateY(twist * 0.34 + 0.085 * sway);
+    foot.quaternion.copy(ankle);
+    foot.rotateX(-0.45 * tap);
     handle.visible = !resting && (show < 0.09 || phase === 'caught');
     spine.quaternion
       .copy(rest)
       .multiply(
         new T.Quaternion().setFromEuler(
-          new T.Euler(0.055 + breath - 0.15 * wind + 0.15 * cast - 0.11 * load, 0.08 * wind, 0),
+          new T.Euler(
+            0.055 +
+              breath -
+              0.15 * wind +
+              0.15 * cast -
+              0.17 * load +
+              0.046 * crank +
+              0.08 * look -
+              0.09 * bounce,
+            twist * 0.66 + 0.11 * sway,
+            -0.12 * sway - 0.065 * point,
+          ),
         ),
       );
     head.quaternion.copy(face);
@@ -227,6 +277,8 @@ export function angler(scene: T.Scene, rob: T.Group) {
       0.14 * (1 - show) + 0.06 * Math.sin(t * 0.68) + intro * (0.078 - 0.18 * Math.cos(t * 3.1)),
     );
     head.rotateX((resting ? -0.095 : 0.09) + breath + intro * (0.13 * Math.sin(t * 5.7) - 0.09));
+    head.rotateX(0.48 * look + 0.32 * point - 0.22 * bounce);
+    head.rotateY(-0.48 * twist + 0.24 * point - 0.14 * sway);
     rob.updateMatrixWorld(true);
     const pause = takeBreak(game, t, head);
     const pitch =
@@ -245,13 +297,24 @@ export function angler(scene: T.Scene, rob: T.Group) {
         0.411 - 0.38 * wind + 0.037 * cast,
       ),
     );
+    // Keep the rod in his right hand while the left checks the watch and points.
+    palm.lerp(rob.localToWorld(v(-0.33, 1.14, 0.245)), coaching);
+    if (twist)
+      palm
+        .sub(rob.position)
+        .applyAxisAngle(v(0, 1, 0), twist * 0.72)
+        .add(rob.position);
     handle.position.copy(palm);
     handle.quaternion
       .copy(rob.quaternion)
-      .multiply(new T.Quaternion().setFromAxisAngle(v(1), Math.PI / 2 - pitch));
+      .multiply(
+        new T.Quaternion().setFromAxisAngle(v(1), Math.PI / 2 - T.MathUtils.lerp(pitch, 1.43, coaching)),
+      );
     // Sidearm sweep for a plug, compact lob for a heavy bottom rig.
     const sweep = level === 1 ? 0.58 * wind - 0.14 * cast : level === 3 ? -0.21 * wind : 0;
     handle.rotateZ(((game.aimX - 0.68) * 0.66 + sweep) * (1 - show));
+    handle.rotateZ(0.32 * coaching);
+    handle.rotateY(twist * 0.72);
     if (phase === 'caught') {
       handle.position.set(-0.48, heavy ? 0.77 : fly ? 0.68 : 0.28, -0.31);
       handle.rotation.set(-0.21, 0.17, 0.17);
@@ -261,7 +324,8 @@ export function angler(scene: T.Scene, rob: T.Group) {
         ? -clamp((age - game.releaseTime) / game.flightTime) * game.castLength * 2.1
         : game.turn;
     handle.updateMatrixWorld(true);
-    const catchCenter = rob.localToWorld(v(0, 1.12 + breath, 0.37));
+    const centerY = 1.12 + breath + heave;
+    const catchCenter = rob.localToWorld(v(0.065 * sway, centerY, 0.37));
     // Belly height and radius at the forward and trailing hand, in the
     // same local frame as the animated fish. Rob’s hand size stays constant.
     const support = (front: boolean) => {
@@ -271,10 +335,11 @@ export function angler(scene: T.Scene, rob: T.Group) {
       const radius = (front ? [0.068, 0.068, 0.085, 0.053, 0.066] : [0.022, 0.022, 0.053, 0.02, 0.022])[
         level
       ];
+      const offset = (front ? -0.211 : 0.235) * size;
       return rob.localToWorld(
         v(
-          (front ? -0.211 : 0.235) * size,
-          1.12 + breath + height * size - 0.028,
+          offset * Math.cos(tilt) + 0.065 * sway,
+          centerY + offset * Math.sin(tilt) + height * size - 0.028,
           0.37 + radius * size - 0.035,
         ),
       );
@@ -307,20 +372,43 @@ export function angler(scene: T.Scene, rob: T.Group) {
         });
       }
     } else {
-      right(
-        palm.clone().lerp(support(true), show),
-        v(0.15, 0.18, 1)
-          .lerp(v(0.1, 0.045, 1), show)
-          .transformDirection(rob.matrixWorld),
-        fishGrip,
-      );
-      left(
-        spool.localToWorld(v(0.089, 0.037, 0)).lerp(support(false), show),
-        v(-0.24, 0.12, 1)
-          .lerp(v(-0.1, 0.045, 1), show)
-          .transformDirection(rob.matrixWorld),
-        fishGrip,
-      );
+      const rodHand = palm.clone().lerp(support(true), show);
+      const alongRod = v(0.15, 0.18, 1)
+        .lerp(v(0.1, 0.045, 1), show)
+        .transformDirection(rob.matrixWorld);
+      if (coaching > 0) {
+        rodHand.lerp(handle.localToWorld(v(-0.04, 0.018, -0.009)), coaching);
+        alongRod.lerp(v(0, 0, 1).applyQuaternion(handle.quaternion), coaching);
+        right(rodHand, alongRod, {
+          hold: 'rod',
+          normal: v(1, 0, 0).applyQuaternion(handle.quaternion),
+          blend: coaching,
+        });
+      } else right(rodHand, alongRod, fishGrip);
+      const grip = spool.localToWorld(v(0.089, 0.037, 0)).lerp(support(false), show);
+      const direction = v(-0.24, 0.12, 1).lerp(v(-0.1, 0.045, 1), show);
+      let leftGrip = fishGrip;
+      if (coaching > 0) {
+        const reach = v(0.3, 0.97, 0.17)
+          .lerp(v(-0.015, 1.329, 0.344), look)
+          .lerp(v(0.233, 1.02, 0.4), point);
+        grip.lerp(rob.localToWorld(reach), coaching);
+        direction.lerp(
+          v(0.17, -1, 0.1)
+            .lerp(v(-1, 0.14, 0.08), look)
+            .lerp(v(0.31, -0.93, 0.24), point),
+          coaching,
+        );
+        const normal = v(-1, 0, 0)
+          .lerp(v(0, -0.89, 0.45), look)
+          .lerp(v(-0.15, -0.1, -1), point);
+        leftGrip = {
+          hold: point > 0.35 ? 'point' : 'loose',
+          normal: normal.transformDirection(rob.matrixWorld),
+          blend: coaching,
+        };
+      }
+      left(grip, direction.transformDirection(rob.matrixWorld), leftGrip);
     }
     tip.set(0, 0.115, 0);
     for (let i = 0; i < sticks.length; i++) {

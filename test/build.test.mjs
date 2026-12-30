@@ -110,3 +110,16 @@ test('River Quest advertises one static catch image to social crawlers', () => {
   assert.equal(jpeg.readUInt16BE(0), 0xffd8);
   assert.ok(jpeg.length < 1_000_000);
 });
+
+test('River Quest boots FM before the game and ships the local song and sound bank', () => {
+  const html = readFileSync(join(dist, 'riverquest/index.html'), 'utf8');
+  const radio = readFileSync(join(dist, 'radio.js'), 'utf8');
+  assert.match(html, /<script defer src="\/radio\.js"><\/script>[\s\S]*<script type="module"/);
+  assert.match(radio, /\['One More Cast', '\/audio\/one-more-cast\.mp3'\]/);
+  assert.ok(statSync(join(dist, 'audio/one-more-cast.mp3')).size > 1_000_000);
+  const cues = ['cast', 'fly', 'boot', 'plop', 'strike', 'reel', 'snap', 'wriggle', 'splash', 'bear', 'eagle', 'drink', 'inhale'];
+  for (const cue of cues) {
+    const size = statSync(join(dist, 'riverquest/audio', cue + '.mp3')).size;
+    assert.ok(size > 1000 && size < 60000, cue);
+  }
+});

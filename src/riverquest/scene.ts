@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { motion } from './motion';
 import { angler } from './angler';
 import { river } from './river';
 import { shoal } from './fish';
@@ -75,7 +76,8 @@ export async function createScene(canvas: HTMLCanvasElement) {
   let airborne = false,
     opening = !reduced,
     intro = opening ? 1 : 0;
-  let push = 0;
+  let push = 0,
+    coaching = 0;
   function draw(game: Fishing, t: number, photo = false) {
     const { phase, age, distance, level, size } = game;
     const dt = t - lastTime;
@@ -110,7 +112,12 @@ export async function createScene(canvas: HTMLCanvasElement) {
     if (phase !== 'ready' || t > 3.5) opening = false;
     intro = opening ? 1 - smooth((t - 1.06) / 2.38) : Math.max(0, intro - dt * 3.9);
     const s = land ? smooth(age / 0.85) : caught ? 1 : release ? 1 - smooth(age / 0.8) : 0;
-    const { tip, catchCenter } = pose(game, t, a, s, size, intro);
+    // Keep controls live throughout Rob's reminder. Blend out on any cast.
+    if (game.guiding && !reduced)
+      coaching = (1 - smooth((game.idleTime - 9.8) / 0.96)) * smooth((game.idleTime - 3.65) / 1.04);
+    else coaching = Math.max(0, coaching - Math.max(0, dt) * 4.5);
+    const move = motion(game, reduced || photo, coaching);
+    const { tip, catchCenter } = pose(game, t, a, s, size, intro, move);
     const flight = cast ? clamp((age - game.releaseTime) / game.flightTime) : 1;
     // Follow the cast toward the surface and pull back as the fish comes in.
     const follow = !reduced && (wet || cast) ? smooth(flight) * clamp((distance - 1) / 4) : 0;
@@ -139,6 +146,11 @@ export async function createScene(canvas: HTMLCanvasElement) {
       camera.rotation.x += room * 0.046;
     }
     if (level === 2) camera.rotation.x += 0.054 * (1 - s) * (1 - intro);
+    if (coaching > 0) {
+      const close = smooth((game.idleTime - 5.46) / 0.9);
+      camera.position.lerp(target.set(0.035, 1.37, 4.14 - close * 1.68), coaching);
+      camera.rotation.x = T.MathUtils.lerp(camera.rotation.x, -0.128 + close * 0.051, coaching);
+    }
     if (rest) {
       camera.position.set(0, 1.52, Math.max(1.62, 1.02 / a));
       camera.rotation.x = -0.04;
@@ -219,10 +231,11 @@ export async function createScene(canvas: HTMLCanvasElement) {
     if (!fight) thread(tip, wet ? 0.28 : cast ? 0.11 : 0.018, cast ? flight : 0);
     const fish = display(
       level,
-      t * 5 + game.turn * 1.06 + (fight ? age * 10 : 0),
-      fight ? 0.34 : 0.068 + 0.041 * Math.sin(t * 3),
+      t * 5 + game.turn * 1.06 + (fight ? age * 10 : caught ? age * 12 : 0),
+      fight ? 0.34 : caught ? 0.03 + move.wriggle * 0.42 : 0.068 + 0.041 * Math.sin(t * 3),
+      s,
     );
-    const rising = looking && intro < 0.04;
+    const rising = looking && intro < 0.04 && coaching < 0.05;
     const cycle = (t % 2.65) / 2.65;
     const breach = Math.sin(Math.PI * clamp(cycle * 2.7));
     fish.visible = fight || land || caught || rising || (release && age < 0.8);
@@ -258,14 +271,17 @@ export async function createScene(canvas: HTMLCanvasElement) {
       fish.position.x = Math.min(edge, surface.x + length * 0.125);
       fish.position.y += length * (breach - 0.19);
       fish.position.lerp(catchCenter, s);
-      fish.position.y += 0.41 * Math.sin(s * Math.PI);
+      const escape = release && game.slipped && !reduced ? Math.sin(s * Math.PI) : 0;
+      fish.position.y += (0.41 + 0.32 * escape) * Math.sin(s * Math.PI);
       fish.rotation.set(
         0.045 * Math.sin(t * 5),
         Math.PI / 2 + model.scene.rotation.y * s + 0.135 * Math.sin(t * 6) * (1 - s),
         (0.16 * wiggle -
           0.68 * jump * Math.cos((Math.PI * (game.runTime - game.startRun)) / game.runDuration)) *
           (1 - s) +
-          0.023 * Math.sin(t * 4) * s,
+          0.023 * Math.sin(t * 4) * s +
+          move.tilt -
+          escape * 0.96,
         'ZXY',
       );
       fish.scale.setScalar(length);
@@ -277,7 +293,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
         thread(tip, 0.03, 0, mouth);
       }
     }
-    animals(game, t, fish, camera, photo);
+    animals(game, t, fish, camera, photo, coaching);
     splash(
       surface,
       scale,

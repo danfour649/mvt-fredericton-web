@@ -322,7 +322,14 @@ export function wildlife(scene: T.Scene) {
   const perch = v(),
     start = v(),
     dest = v();
-  return (game: Fishing, t: number, fish: T.Object3D, camera: T.PerspectiveCamera, photo: boolean) => {
+  return (
+    game: Fishing,
+    t: number,
+    fish: T.Object3D,
+    camera: T.PerspectiveCamera,
+    photo: boolean,
+    coaching: number,
+  ) => {
     const { level, phase, age } = game;
     const raid = phase === 'raid',
       stolen = phase === 'stolen',
@@ -364,7 +371,7 @@ export function wildlife(scene: T.Scene) {
       animal.rotation.z = 0.1 * Math.cos(t * 2);
       start.set(
         camera.position.x + a * 2.72 * Math.cos(t * 0.61),
-        2.74 + 0.27 * Math.sin(t * 1.4),
+        2.74 + 0.27 * Math.sin(t * 1.4) + coaching * 1.75,
         -4.7,
       );
       dest.copy(fish.position);

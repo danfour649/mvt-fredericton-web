@@ -1,10 +1,10 @@
 # River Quest
 
-Open `/riverquest` or `/riverquest/` after `npm run dev`. The Vite build emits a separate page. Keep it out of the main navigation, preloads and sitemap. The Fishing mode v2 section at `/3d/#fishing-mode-v2` links directly to the game and the game links back to that section. The robots meta tag requests exclusion from indexing. Anyone with the URL can still play a deployed build or download its assets.
+Open `/riverquest` or `/riverquest/` after `npm run dev`. The Vite build emits a separate page. Keep it out of the main navigation, preloads and sitemap. The Fishing mode v3 section at `/3d/#fishing-mode-v3` links directly to the game and the game links back to that section. The robots meta tag requests exclusion from indexing. Anyone with the URL can still play a deployed build or download its assets.
 
 ## Playing
 
-Tap the rising fish to line up your cast, or aim with the arrow keys. Hold the gold button and release in the green band. The distance cycles while you hold. Tap when “Strike!” appears. Hold to reel and let go on runs. Keep the tension marker between the red ends. Space or T controls the same sequence. Pause opens the instructions. Sound effects are opt-in.
+Hold the gold button and release in the green band. Rob turns, taps his boot, checks his watch and points to the button if you wait at the first spot. You can cast at any time. From bass onward, tap the jumping fish or aim with the arrow keys before you cast. The distance cycles while you hold. Tap when “Strike!” appears. Hold to reel and let go on runs. Keep the tension marker between the red ends. Space or T controls the same sequence. Pause opens the instructions.
 
 | Level | Water | Fish | Position | Tackle | Range | Strike window |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -18,9 +18,17 @@ Perch accept any cast. The other species have progressively smaller landing zone
 
 Landing a fish scores points for level, relative weight, power, accuracy and wildlife defence. Releasing it advances to the next spot. After the shark, keep fishing or choose an unlocked spot from Pause between casts. Every visit starts at the lake. Unlocked spots, heaviest fish and the personal high score persist in this browser when local storage is available. Score and catch count last for the current session.
 
+After a catch, Rob celebrates and the fish wriggles in his hands. Tap Photo within 22 seconds for your first catch and 14 seconds for subsequent catches. Taking a photo stops the countdown. Pause, the FM panel, browser backgrounding and open dialogs suspend gameplay. If the fish gets loose, it returns to the water and you keep your catch, score and unlocked level. The fish icon counts landings, the star shows points and the trophy shows the high score.
+
 Tap Photo before release for a 1080 × 1350 PNG. The photo includes Rob, his gear, the catch, wildlife, location, cast distance, fight time, score, personal record and the local date. It is generated on the device. Use Download photo or try pressing and holding the image in browsers with limited support for downloads.
 
 Optional 19+ breaks alternate between Alpine and Player’s after releasing a fish. They are off by default and require an explicit choice each session. Tap in the green band to add a stamp to later photos, or skip. Breaks never affect scoring, difficulty or access to fishing spots. Disable them in Pause to clear the stamps. The brand appearances are fictional and imply no endorsement.
+
+## MVTF FM and sound
+
+Open FM to change station, skip, pause or toggle fishing sounds. The game uses the site's shared radio engine. River Quest cues CFHA 91.7 and “One More Cast” on entry. The engine tries autoplay and retries on the first gesture, including the end of a touch hold. It respects the site mute and music volume. Other pages keep their regular startup behaviour. The song is a mobile MP3 transcode of the project's `GTAfredericton/assets/radio/cfha_one_more_cast.ogg`.
+
+The 13 clips under `public/riverquest/audio` were generated with [ElevenLabs Sound Effects v2 via fal.ai](https://fal.ai/models/fal-ai/elevenlabs/sound-effects/v2), trimmed, levelled and encoded offline as mono MP3. The cast layers the rod and outgoing line. The drink layers a can opening and a sip. Effects use Web Audio separately from the FM media elements. No generation requests or service keys are needed during play.
 
 ## Art sources
 
@@ -52,6 +60,8 @@ The three can wraps and three pack designs are original period-inspired drawings
 [Round 4](https://github.com/danfour649/mvt-fredericton-web/pull/118) is the baseline. Open [River Quest](https://www.mvtfredericton.ca/riverquest) inside the Facebook app.
 
 - Paste the game link into a Facebook draft and check that the preview shows Rob holding the bass. There’s no need to publish the post.
+- Wait for Rob to point, then hold Cast. Check that the first gesture starts the music when autoplay is blocked. Pause the song, toggle fishing sounds and confirm the music stays paused.
+- Let a fish slip free. Check that the count rises only once. Take a photo of another fish and wait past the deadline before releasing. Compare the fish count and points with Pause.
 - Check Rob’s entrance and the cast controls with the Facebook toolbar visible and hidden.
 - Tap a rising fish and release in the green band. Note the species and distance if the cast lands somewhere unexpected.
 - During a wildlife encounter, check whether there is enough time to lift your finger and tap Save Fish.

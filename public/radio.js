@@ -111,7 +111,8 @@
       ['The Grand Manan Bandits', 'the-grand-manan-bandits.ogg', 'Inspired by Sam Salmon and the Grand Manan Bandits'],
       ['Aberdeen Loops', 'aberdeen-loops.ogg', 'Inspired by Leandra Gold'],
       ["Stompin' on the Wolastoq", 'stompin-on-the-wolastoq.ogg', "Inspired by Stompin' Tom Connors"],
-      ['Playhouse to Parliament', 'playhouse-to-parliament.ogg', 'Inspired by David Myles']
+      ['Playhouse to Parliament', 'playhouse-to-parliament.ogg', 'Inspired by David Myles'],
+      ['One More Cast', '/audio/one-more-cast.mp3']
     ]},
     { call: 'CFLO', freq: '94.3', name: 'Soul & World', tracks: [
       ["One Good Eye (Willie O'Ree)", 'one-good-eye.ogg'],
@@ -223,6 +224,7 @@
   // saved mid-song session still resumes where it left off (see
   // the session restore in init). Selected, not played — browsers
   // block sound before the visitor taps.
+  function trackURL(file) { return file[0] === '/' ? file : BASE + file; }
   var START = { call: 'CFOR' };
 
   // Per-viewer convenience only: the volume.
@@ -288,12 +290,14 @@
       a.preload = 'none';
       var spare = R._spare = new Audio();
       spare.preload = 'none';
+      R._startOnRelease = !!(opts && opts.startOnRelease);
+      var start = (opts && opts.start) || START;
       R.si = 0; R.ti = 0;
       STATIONS.forEach(function (st, i) {
-        if (st.call !== START.call) return;
+        if (st.call !== start.call) return;
         R.si = i;
-        if (START.file) {
-          st.tracks.forEach(function (t, j) { if (t[1] === START.file) R.ti = j; });
+        if (start.file) {
+          st.tracks.forEach(function (t, j) { if (t[1] === start.file) R.ti = j; });
         } else if (st.tracks.length) {
           // No fixed start song: randomize within the start station.
           R.ti = Math.floor(Math.random() * st.tracks.length);
@@ -305,7 +309,7 @@
       // another page of the site (see the persistence note above).
       var saved = null;
       try { saved = JSON.parse(recallS('mvt-radio-state') || 'null'); } catch (e) { saved = null; }
-      if (saved && Date.now() - (saved.ts || 0) < 2 * 3600 * 1000
+      if (!(opts && opts.start) && saved && Date.now() - (saved.ts || 0) < 2 * 3600 * 1000
           && STATIONS[saved.si] && STATIONS[saved.si].tracks[saved.ti]) {
         R.si = saved.si;
         R.ti = saved.ti;
@@ -400,7 +404,7 @@
       var s = R._spare;
       R._spareKey = key;
       s.preload = 'auto';
-      s.src = BASE + STATIONS[R.si].tracks[ni][1];
+      s.src = trackURL(STATIONS[R.si].tracks[ni][1]);
     },
     _handoff: function (ni) {
       var to = R._spare;
@@ -503,10 +507,13 @@
       };
       R._disarmAuto = function () {
         window.removeEventListener('pointerdown', start, true);
+        window.removeEventListener('pointerup', start, true);
         window.removeEventListener('click', start, true);
         window.removeEventListener('keydown', start, true);
       };
       window.addEventListener('pointerdown', start, true);
+      // A held cast can suppress click. Touch activation arrives on pointerup.
+      if (R._startOnRelease) window.addEventListener('pointerup', start, true);
       window.addEventListener('click', start, true);
       window.addEventListener('keydown', start, true);
     },
@@ -548,7 +555,7 @@
       R._cancelHandoff();
       R.failed = false;
       if (!R.track()) { R.audio.removeAttribute('src'); R.audio.load(); R._emit(); return; }
-      R.audio.src = BASE + R.track()[1];
+      R.audio.src = trackURL(R.track()[1]);
       R._mediaSession();
       if (play) R.play(); else R._emit();
     },

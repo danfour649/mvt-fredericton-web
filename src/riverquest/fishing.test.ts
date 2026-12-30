@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { motion } from './motion';
 import { Fishing, levels, lastLevel } from './fishing';
 
 function cast(seconds = 1.3) {
@@ -185,6 +186,62 @@ describe('River Quest', () => {
       expect(f.souvenirs.size).toBe(skip ? 0 : 1);
     }
   });
+  it('keeps the first-cast reminder interruptible', () => {
+    const f = new Fishing();
+    f.step(8);
+    expect(f.guiding).toBe(true);
+    expect(motion(f, false, 1).point).toBe(1);
+    f.press();
+    expect(f.guiding).toBe(false);
+    expect(f.phase).toBe('aim');
+    f.lift(true);
+    expect(f.idleTime).toBe(0);
+  });
+  it('lands seven fish, counting each once even if photographed or it slips free', () => {
+    const f = new Fishing();
+    let points = 0;
+    for (let n = 1; n <= 7; n++) {
+      f.select(0);
+      f.press();
+      f.step(0.7);
+      f.lift();
+      f.step(2);
+      f.step(f.wait);
+      f.press();
+      f.distance = 0.85;
+      f.step(0.1);
+      f.lift();
+      f.step(0.9);
+      expect(f.phase).toBe('caught');
+      expect(f.catches).toBe(n);
+      points += f.points;
+      expect(f.photoWindow).toBe(n === 1 ? 22 : 14);
+      f.step(1);
+      expect(f.wriggle).toBeGreaterThan(0.2);
+      expect(motion(f, true, 0).wriggle).toBe(0);
+      expect(motion(f, true, 0).sway).toBe(0);
+      f.step(f.remaining - 0.1);
+      expect(f.phase).toBe('caught');
+      if (n % 2 === 1) {
+        f.takePhoto();
+        f.takePhoto();
+        f.step(60);
+        expect(f.phase).toBe('caught');
+        expect(f.wriggle).toBe(0);
+        f.press();
+        f.lift();
+      } else f.step(0.2);
+      expect(f.phase).toBe('release');
+      expect(f.slipped).toBe(n % 2 === 0);
+      f.step(1.3);
+      expect(f.level).toBe(1);
+      expect(f.catches).toBe(n);
+      expect(f.score).toBe(points);
+      expect(f.highScore).toBe(points);
+      expect(f.guiding).toBe(false);
+    }
+  });
+
   it('retains an existing higher record when a catch scores less', () => {
     const f = hooked();
     f.highScore = 9800;

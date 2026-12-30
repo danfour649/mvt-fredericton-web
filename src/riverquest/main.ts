@@ -1,3 +1,4 @@
+import { setupAudio } from './audio';
 import './game.css';
 import { watchViewport } from './viewport';
 import { Fishing, levels, lastLevel, clamp } from './fishing';
@@ -49,44 +50,17 @@ try {
   /* Private browsing may block storage. */
 }
 
-let audio: AudioContext | undefined;
-let sound = false;
-function quiet() {
-  sound = false;
-  el('sound').setAttribute('aria-pressed', 'false');
-}
+const fm = el('fm') as HTMLDialogElement;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const audio = setupAudio();
+const blocked = () => menu.open || album.open || choice.open || fm.open;
 el('sound').onclick = () => {
-  if (sound) return quiet();
-  try {
-    const Context =
-      window.AudioContext ??
-      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Context) throw new Error('Audio unavailable');
-    audio ??= new Context();
-    sound = true;
-    el('sound').setAttribute('aria-pressed', 'true');
-    void audio.resume().catch(quiet);
-    splash(0.12, 900);
-  } catch {
-    quiet();
-    el('sound').hidden = true;
-  }
+  if (blocked()) return;
+  cancelInput();
+  audio.stop();
+  fm.showModal();
 };
-// Short filtered noise bursts for the line, reel and splash.
-function splash(duration: number, freq: number) {
-  if (!sound || !audio) return;
-  const data = audio.createBuffer(1, Math.floor(audio.sampleRate * duration), audio.sampleRate);
-  const samples = data.getChannelData(0);
-  for (let i = 0; i < samples.length; i++)
-    samples[i] = (Math.random() - 0.5) * 0.55 * (1 - i / samples.length) ** 2;
-  const src = audio.createBufferSource(),
-    filter = audio.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.value = freq;
-  src.buffer = data;
-  src.connect(filter).connect(audio.destination);
-  src.start();
-}
+el('fmDone').onclick = () => fm.close();
 
 let key = '',
   pointer: number | null = null;
@@ -96,7 +70,7 @@ function cancelInput() {
   game.lift(true);
 }
 function pause() {
-  if (menu.open || album.open || choice.open) return;
+  if (blocked()) return;
   cancelInput();
   el('picker').hidden = !['lost', 'ready'].includes(game.phase);
   picker.replaceChildren(
@@ -123,13 +97,15 @@ album.onclose = () => {
   el('download').removeAttribute('href');
 };
 el('resume').onclick = () => {
-  if (sound && audio) void audio.resume().catch(quiet);
   menu.close();
 };
 window.addEventListener('pagehide', pause);
 window.addEventListener('blur', cancelInput);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pause();
+  if (document.hidden) {
+    audio.stop();
+    pause();
+  }
 });
 const canvas = el('game') as HTMLCanvasElement;
 canvas.onpointerdown = (e) => {
@@ -147,16 +123,7 @@ function showChoice() {
   return true;
 }
 function start(e: PointerEvent) {
-  if (
-    menu.open ||
-    album.open ||
-    choice.open ||
-    key ||
-    pointer !== null ||
-    e.button !== 0 ||
-    play.disabled
-  )
-    return;
+  if (blocked() || key || pointer !== null || e.button !== 0 || play.disabled) return;
   e.preventDefault();
   if (showChoice()) return;
   pointer = e.pointerId;
@@ -180,7 +147,7 @@ function interrupted(e: PointerEvent) {
 window.addEventListener('pointercancel', interrupted);
 play.addEventListener('lostpointercapture', interrupted);
 window.addEventListener('keydown', (e) => {
-  if (menu.open || album.open || choice.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (blocked() || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     game.aimAt(game.aimX + (e.key === 'ArrowLeft' ? -0.025 : 0.025));
     return;
@@ -209,8 +176,7 @@ window.addEventListener('keyup', (e) => {
   game.lift();
 });
 
-let previous = '',
-  lastTick = 0;
+let previous = '';
 function updateHud() {
   const { phase, age, weight, best, catches, distance, tension, running, held, power } = game;
   const label = {
@@ -222,7 +188,7 @@ function updateHud() {
     fight: game.easeOff ? 'Ease off' : held ? 'Reeling' : 'Hold to reel',
     land: 'Landed!',
     caught: 'Release',
-    release: 'Released!',
+    release: game.slipped ? 'Slipped free!' : 'Released!',
     raid: 'Save fish!',
     stolen: 'Stolen!',
     break: game.beer ? 'Sip' : 'Puff',
@@ -233,7 +199,26 @@ function updateHud() {
     progress = 0;
   switch (phase) {
     case 'ready':
-      msg = game.stage.gear + ' · Tap the rise to aim';
+      msg = game.guiding
+        ? game.idleTime > 6 && game.idleTime < 9
+          ? 'Hold the gold button ↓'
+          : 'Hold, then release in green'
+        : 'Tap the jumping fish to aim';
+      break;
+    case 'caught': {
+      const seconds = Math.ceil(game.remaining);
+      const note = game.photographed
+        ? 'Photo taken · Tap Release'
+        : seconds <= 5
+          ? 'Slipping! Photo or release · ' + seconds + 's'
+          : 'Photo or release · ' + seconds + 's';
+      const summary = 'Catch #' + catches + ' · ' + note;
+      if (el('award').textContent !== summary) el('award').textContent = summary;
+      el('landing').classList.toggle('urgent', !game.photographed && seconds <= 5);
+      break;
+    }
+    case 'release':
+      if (game.slipped) msg = 'Fish got free · Points kept';
       break;
     case 'raid':
       msg = game.predator + '! Lift & tap';
@@ -255,18 +240,22 @@ function updateHud() {
         ' / ' +
         game.targetDistance.toFixed(1) +
         ' m · ' +
-        (Math.abs(game.aimX - game.riseX) > 0.06 ? 'Tap the rise' : 'Release in green');
+        (game.level > 0 && Math.abs(game.aimX - game.riseX) > 0.06
+          ? 'Tap the fish'
+          : 'Release in green');
       progress = power;
       break;
     case 'wait':
       msg = game.onTarget
-        ? game.accuracy < 0.08
-          ? 'Perfect cast · Watch the line'
-          : 'Watch for the strike'
+        ? game.level === 0
+          ? 'Wait for “Strike!”'
+          : game.accuracy < 0.08
+            ? 'Perfect cast · Watch the line'
+            : 'Watch for the strike'
         : 'Outside the rise';
       break;
     case 'strike':
-      msg = 'Fish on! Tap now';
+      msg = 'Fish on! Tap, then hold';
       progress = 1 - age / game.stage.bite;
       break;
     case 'fight':
@@ -281,10 +270,11 @@ function updateHud() {
               ? 'Ease the line'
               : 'Line tension');
       progress = tension;
-      if (held && Math.abs(game.turn - lastTick) > 0.85) {
-        lastTick = game.turn;
-        splash(0.045, 2100);
-      }
+      if (game.level === 0)
+        msg =
+          distance.toFixed(1) +
+          ' m · ' +
+          (game.easeOff ? 'Let go now!' : held ? 'Keep holding' : 'Hold to reel');
       break;
     case 'lost':
       msg = game.lost;
@@ -304,19 +294,15 @@ function updateHud() {
       } catch {
         /* Session score is still available. */
       }
-      splash(0.54, 770);
     }
     if (phase === 'strike' || phase === 'raid') {
-      splash(0.37, 1600);
       try {
         navigator.vibrate?.([60, 30, 60]);
       } catch {
         /* optional in embedded browsers */
       }
     }
-    if (phase === 'cast') splash(0.6, 2600);
-    if (phase === 'wait' || phase === 'release') splash(0.55, 720);
-    if (phase === 'lost') splash(0.15, 340);
+    play.classList.toggle('startCue', game.guiding || (phase === 'lost' && catches === 0));
     el('location').textContent = game.stage.place + ', NB';
     const rest = phase === 'break' || phase === 'toast';
     el('skip').hidden = !rest;
@@ -327,10 +313,6 @@ function updateHud() {
       : 'Lv ' + (game.level + 1) + ' · ' + game.stage.species;
     el('target').hidden = ['land', 'caught', 'release'].includes(phase);
     el('film').hidden = !['ready', 'lost', 'caught'].includes(phase);
-    el('award').textContent =
-      game.completed && game.level === lastLevel
-        ? 'Quest complete!'
-        : 'Next · ' + (levels[game.level + 1]?.species ?? '');
     el('species').textContent = game.stage.species;
     el('score').textContent = el('total').textContent = String(game.score);
     el('photo').hidden = phase !== 'caught';
@@ -339,15 +321,13 @@ function updateHud() {
     el('best').textContent = String(game.highScore);
     el('records').textContent =
       'High score ' + game.highScore + ' · Best fish ' + (best ? best.toFixed(2) + ' kg' : '—');
-    if (phase === 'caught' && game.record)
-      el('award').textContent =
-        game.level === lastLevel
-          ? 'Quest complete · Record!'
-          : 'Record ' +
-            game.highScore +
-            ' · Next ' +
-            levels[game.level + 1].species.replace(/^Atlantic |^Smallmouth /, '');
-    el('weight').textContent = weight.toFixed(2) + ' kg  ·  +' + game.points + ' pts';
+    el('caughtCount').textContent = String(catches);
+    el('weight').textContent =
+      weight.toFixed(2) +
+      ' kg · +' +
+      game.points +
+      ' pts' +
+      (game.level === lastLevel ? ' · Quest complete!' : game.record ? ' · Record!' : '');
     el('landing').hidden = phase !== 'caught';
     el('track').hidden = !['fight', 'strike', 'aim', 'raid', 'break'].includes(phase);
     el('track').classList.toggle('timed', phase === 'aim' || phase === 'break');
@@ -389,12 +369,13 @@ createScene(canvas)
       last = performance.now();
     play.disabled = false;
     el('photo').onclick = () => {
-      if (game.phase !== 'caught' || menu.open || album.open || choice.open) return;
+      if (game.phase !== 'caught' || blocked()) return;
       cancelInput();
       const link = el('download') as HTMLAnchorElement;
       const image = el('postcard') as HTMLImageElement;
       try {
         const data = postcard(portrait(game, time), game);
+        game.takePhoto();
         image.src = data;
         image.alt =
           'Rob with a ' +
@@ -422,12 +403,13 @@ createScene(canvas)
     function frame(now: number) {
       const dt = clamp((now - last) / 1000, 0, 0.12);
       last = now;
-      if (!menu.open && !album.open && !choice.open && !document.hidden) {
+      if (!blocked() && !document.hidden) {
         time += dt;
         game.step(dt);
         updateHud();
         draw(game, time);
-      }
+        audio.update(game, reduced.matches);
+      } else audio.stop();
       requestAnimationFrame(frame);
     }
     frame(last);

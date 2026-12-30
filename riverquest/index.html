@@ -22,10 +22,7 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Rob holding a smallmouth bass at Grand Lake at sunset."
-    />
+    <meta property="og:image:alt" content="Rob holding a smallmouth bass at Grand Lake at sunset." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="River Quest · Fish with Rob" />
     <meta
@@ -33,15 +30,13 @@
       content="Cast for five species across New Brunswick and save a photo of your catch."
     />
     <meta name="twitter:image" content="https://www.mvtfredericton.ca/riverquest/rob-bass.jpg" />
-    <meta
-      name="twitter:image:alt"
-      content="Rob holding a smallmouth bass at Grand Lake at sunset."
-    />
+    <meta name="twitter:image:alt" content="Rob holding a smallmouth bass at Grand Lake at sunset." />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2310222d'/%3E%3Cpath d='M5 11 L10 16 Q19 5 28 16 Q19 27 10 16 L5 21Z' fill='%23ffd23f'/%3E%3C/svg%3E"
     />
     <title>River Quest · MVT Fredericton</title>
+    <script defer src="/radio.js"></script>
   </head>
   <body>
     <svg width="0" height="0" aria-hidden="true" style="position: absolute">
@@ -83,12 +78,8 @@
           >
         </div>
         <div class="tools">
-          <button id="sound" aria-label="Sound" aria-pressed="false">
-            <svg viewBox="0 0 24 24">
-              <path d="M3 9h4l5-5v16l-5-5H3Z" />
-              <path class="off" d="m16 10 5 5m0-5-5 5" />
-              <path class="on" d="M16 9q3 3 0 6m3-10q6 7 0 14" />
-            </svg>
+          <button id="sound" aria-label="Open MVTF FM and sound effects" aria-haspopup="dialog">
+            <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i></span>FM
           </button>
           <button id="pause" aria-label="Pause and view controls">
             <svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14" /></svg>
@@ -107,7 +98,11 @@
         </button>
         <div class="stats">
           <div>
-            <svg><use href="#fish" /></svg><span>Score</span><b id="score">0</b>
+            <svg><use href="#fish" /></svg><span>Caught</span><b id="caughtCount">0</b>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" /></svg
+            ><span>Score</span><b id="score">0</b>
           </div>
           <div>
             <svg><use href="#trophy" /></svg><span>High</span><b id="best">0</b>
@@ -127,6 +122,29 @@
           </button>
         </div>
       </div>
+      <dialog id="fm" aria-labelledby="fmTitle">
+        <h2 id="fmTitle">MVTF <span>FM</span></h2>
+        <section id="tuner">
+          <label>Station<select id="station"></select></label>
+          <strong id="song"></strong>
+          <div id="air"></div>
+          <div class="transport">
+            <button id="backTrack" aria-label="Previous track">
+              <svg viewBox="0 0 24 24"><path d="M5 5v14m14-14L8 12l11 7Z" /></svg>
+            </button>
+            <button id="listen">Play</button>
+            <button id="nextTrack" aria-label="Next track">
+              <svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z" /></svg>
+            </button>
+          </div>
+          <label id="volumeRow"
+            >Music volume<input type="range" id="musicVolume" min="0" max="100"
+          /></label>
+        </section>
+        <p id="noRadio" hidden>FM unavailable. You can keep fishing.</p>
+        <label class="opt"><input type="checkbox" id="effects" checked />Fishing sounds</label>
+        <button id="fmDone">Back to fishing</button>
+      </dialog>
       <dialog id="menu" aria-labelledby="menu-title">
         <h2 id="menu-title">Paused</h2>
         <p><span id="count">0</span> caught · <span id="total"></span> points</p>
@@ -142,7 +160,10 @@
           <li>
             <b>Wildlife</b> Lift your finger, then tap “Save fish” before the bear or eagle gets away.
           </li>
-          <li><b>Release</b> Save a photo before releasing your fish to advance.</li>
+          <li>
+            <b>Release</b> Tap Photo to keep the fish still. If it slips free, you keep your points and
+            move on.
+          </li>
         </ol>
         <p>Use the gold button or the space bar.</p>
         <label class="opt"

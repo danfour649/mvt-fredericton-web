@@ -239,7 +239,8 @@ function specimen(level: number) {
 export function shoal(scene: T.Scene, salmon: T.Group) {
   const models = [specimen(0), specimen(1), salmon, specimen(3), specimen(4)];
   const wave = { value: 0 },
-    speed = { value: 0 };
+    speed = { value: 0 },
+    held = { value: 0 };
   for (const model of models) {
     model.visible = false;
     scene.add(model);
@@ -249,23 +250,27 @@ export function shoal(scene: T.Scene, salmon: T.Group) {
       o.frustumCulled = false;
       const mat: T.MeshStandardMaterial = o.material;
       mat.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, { wave, speed });
+        Object.assign(shader.uniforms, { wave, speed, held });
         shader.vertexShader =
-          'uniform float wave, speed;\n' +
+          'uniform float wave, speed, held;\n' +
           shader.vertexShader.replace(
             '#include <begin_vertex>',
             `
          #include <begin_vertex>
          float u=clamp(position.z+.4,0.,.85);
-         transformed.x += wave * (0.054+u*u) * sin(speed-8.3*u);
-         transformed.y += wave * u*u*.27 * sin(speed-6.*u+1.);
+         // Flex the spine between the palms and let the tail flick freely.
+         float grip = min(abs(position.z + .211), abs(position.z - .235));
+         float flex = wave * mix(1.,smoothstep(.015,.16,grip),held);
+         transformed.x += flex * (0.054+u*u) * sin(speed-8.3*u);
+         transformed.y += flex * u*u*.27 * sin(speed-6.*u+1.);
        `,
           );
       };
     });
   }
-  return (level: number, t: number, amplitude: number) => {
+  return (level: number, t: number, amplitude: number, support: number) => {
     models.forEach((m, i) => (m.visible = i === level));
+    held.value = support;
     speed.value = t;
     wave.value = amplitude;
     return models[level];

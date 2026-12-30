@@ -98,6 +98,31 @@ export class Fishing {
   weight = 0;
   lost = '';
   catches = 0;
+  photographed = false;
+  slipped = false;
+
+  // Give a first-time player extra time to find the camera. The landing
+  // already counted, so an escape only ends the photo opportunity.
+  get photoWindow() {
+    return this.catches <= 1 ? 22 : 14;
+  }
+  get remaining() {
+    return Math.max(0, this.photoWindow - this.age);
+  }
+  get guiding() {
+    return this.phase === 'ready' && this.level === 0 && this.catches === 0;
+  }
+  get idleTime() {
+    return this.guiding ? this.age % 12 : 0;
+  }
+  get wriggle() {
+    if (this.phase !== 'caught' || this.photographed) return 0;
+    const beat = this.age % 2.4;
+    return this.remaining < 3 ? 1 : Math.sin(Math.PI * clamp((beat - 0.65) / 0.75)) ** 2 * 0.67;
+  }
+  takePhoto() {
+    if (this.phase === 'caught') this.photographed = true;
+  }
   best = 0;
   turn = 0;
   runOffset = 0;
@@ -332,6 +357,7 @@ export class Fishing {
         }
         if (this.distance <= 0.8) {
           this.catches++;
+          this.slipped = this.photographed = false;
           this.points = Math.round(
             (this.level + 1) *
               (100 +
@@ -352,6 +378,12 @@ export class Fishing {
       }
       case 'land':
         if (this.age >= 0.85) this.enter('caught');
+        break;
+      case 'caught':
+        if (!this.photographed && this.remaining <= 0) {
+          this.slipped = true;
+          this.enter('release');
+        }
         break;
       case 'release':
         if (this.age >= 1.25) {

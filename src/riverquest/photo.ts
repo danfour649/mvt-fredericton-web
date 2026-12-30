@@ -32,6 +32,7 @@ export function postcard(image: HTMLCanvasElement, game: Fishing) {
   label('LEVEL 0' + (game.level + 1), 1028, 86, small, gold, 'right');
   label('HIGH SCORE  ' + game.highScore, 1028, 132, small, white, 'right');
   label(game.stage.style.toUpperCase() + '   /   ' + game.stage.gear.toUpperCase(), 52, 142, small);
+  label('THIS CATCH  +' + game.points + ' pts', 1028, 178, small, gold, 'right');
   const stamps = [...game.souvenirs];
   if (stamps.length) label(stamps.join('   ·   ') + '   /   19+', 52, 186, small, gold);
   ctx.shadowColor = '#071729aa';
@@ -65,8 +66,8 @@ export function postcard(image: HTMLCanvasElement, game: Fishing) {
   ctx.shadowBlur = 0;
   const metrics = [
     ['WEIGHT', game.weight.toFixed(2) + ' kg'],
-    ['CATCH #' + game.catches, '+' + game.points + ' pts'],
-    ['SCORE', String(game.score)],
+    ['FISH CAUGHT', String(game.catches)],
+    ['TOTAL SCORE', game.score + ' pts'],
   ];
   metrics.forEach(([caption, value], i) => {
     const x = 200 + i * 340;
