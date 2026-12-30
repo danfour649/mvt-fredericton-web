@@ -92,3 +92,21 @@ test('River Quest loads independently and stays off the public navigation and si
     assert.ok(bytes.length < 2_000_000);
   }
 });
+
+test('River Quest advertises one static catch image to social crawlers', () => {
+  const html = readFileSync(join(dist, 'riverquest/index.html'), 'utf8');
+  const head = html.split('</head>')[0].replace(/\s+/g, ' ');
+  const page = 'https://www.mvtfredericton.ca/riverquest';
+  const image = page + '/rob-bass.jpg';
+  assert.ok(head.includes(`rel="canonical" href="${page}"`));
+  assert.ok(head.includes(`property="og:url" content="${page}"`));
+  assert.equal(head.match(/property="og:image"/g)?.length, 1);
+  assert.ok(head.includes(`property="og:image" content="${image}"`));
+  assert.ok(head.includes(`name="twitter:image" content="${image}"`));
+  assert.match(head, /property="og:image:alt" content="Rob holding a smallmouth bass/);
+  assert.match(head, /property="og:image:width" content="1200"/);
+  assert.match(head, /property="og:image:height" content="630"/);
+  const jpeg = readFileSync(join(dist, new URL(image).pathname));
+  assert.equal(jpeg.readUInt16BE(0), 0xffd8);
+  assert.ok(jpeg.length < 1_000_000);
+});
