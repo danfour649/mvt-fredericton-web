@@ -50,8 +50,16 @@ const MARKER_BG: Record<string, string> = {
 
 const ROOF_KINDS: TextureKind[] = ['roof1', 'roof2', 'roof3', 'roofgrid'];
 
+/** Optional replacement for buildings, tree canopies and moving sprites.
+ * Returning null keeps the entire frame on the original Canvas path. */
+export interface StreetLayer {
+  init(world: WorldModel, trees: TreeSpot[], clutter: ClutterItem[][]): void;
+  render(frame: RenderFrame, width: number, height: number): HTMLCanvasElement | null;
+  dispose(): void;
+}
+
 export class CanvasRenderer implements Renderer {
-  readonly name = 'canvas';
+  readonly name: string;
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private world: WorldModel | null = null;
@@ -75,7 +83,14 @@ export class CanvasRenderer implements Renderer {
   private wallPatterns: CanvasPattern[] = [];
   private skids = new SkidTracks();
 
-  constructor(container: HTMLElement) {
+  private street?: StreetLayer;
+
+  private overview?: (ctx: CanvasRenderingContext2D, frame: RenderFrame, w: number, h: number) => boolean;
+
+  constructor(container: HTMLElement, street?: StreetLayer, overview?: CanvasRenderer['overview']) {
+    this.overview = overview;
+    this.street = street;
+    this.name = street ? 'three' : 'canvas';
     this.canvas = document.createElement('canvas');
     this.canvas.style.width = '100%';
     this.canvas.style.height = '100%';
@@ -94,6 +109,7 @@ export class CanvasRenderer implements Renderer {
     );
     this.crosswalks = crosswalkStripes(buildRoadGraph(world));
     this.trees = scatterTrees(world);
+    this.street?.init(world, this.trees, this.clutter);
     this.roadBoxes = world.roads.map((r) => {
       let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
       for (const p of r.path) {
@@ -157,6 +173,7 @@ export class CanvasRenderer implements Renderer {
     const dpr = window.devicePixelRatio || 1;
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
+    if (!w || !h) return;
     if (this.canvas.width !== Math.round(w * dpr) || this.canvas.height !== Math.round(h * dpr)) {
       this.canvas.width = Math.round(w * dpr);
       this.canvas.height = Math.round(h * dpr);
@@ -169,6 +186,13 @@ export class CanvasRenderer implements Renderer {
     const viewM = { x: frame.viewWidthM / 2 + 60, z: h / scale / 2 + 60 };
     const near = (x: number, z: number) =>
       Math.abs(x - frame.camera.x) < viewM.x && Math.abs(z - frame.camera.z) < viewM.z;
+    if (this.overview?.(ctx, frame, w, h)) {
+      this.canvas.dataset.street = 'overview';
+      this.drawActors(frame, scale, sx, sy, near);
+      return;
+    }
+    const models = this.street?.render(frame, w, h);
+    if (this.overview) this.canvas.dataset.street = models ? 'three' : 'canvas';
     // Road visibility by bounding box, NOT by endpoints: the old
     // endpoint-only test culled any long segment that crossed the
     // frame with both ends off-screen — whole streets vanished,
@@ -336,6 +360,7 @@ export class CanvasRenderer implements Renderer {
       trace(t.shadow);
       ctx.fillStyle = 'rgba(14,14,18,0.3)';
       ctx.fill();
+      if (models) continue;
       trace(t.ring);
       ctx.fillStyle = TREE_FILLS[t.variant];
       ctx.globalAlpha = 0.95;
@@ -363,7 +388,7 @@ export class CanvasRenderer implements Renderer {
     //     moved to the walls; skylight glass only on giant slabs);
     //  5. clutter riding the roof plane, roofline + footprint lines.
     // Collision never sees any of this — footprints are untouched.
-    for (const i of this.buildingOrder) {
+    if (!models) for (const i of this.buildingOrder) {
       const b = this.world.buildings[i];
       if (!near(b.center.x, b.center.z)) continue;
       const idx = (i * 7 + Math.floor(b.heightM)) % WALL_COLORS.length;
@@ -446,6 +471,14 @@ export class CanvasRenderer implements Renderer {
       ctx.stroke();
     }
 
+    this.drawActors(frame, scale, sx, sy, near, models);
+  }
+
+  private drawActors(
+    frame: RenderFrame, scale: number, sx: (x: number) => number, sy: (z: number) => number,
+    near: (x: number, z: number) => boolean, models?: HTMLCanvasElement | null,
+  ): void {
+    const ctx = this.ctx;
     const t = frame.timeSec;
     const lightPhase = (Math.floor(t * 2.6) % 2) as 0 | 1;
 
@@ -456,12 +489,21 @@ export class CanvasRenderer implements Renderer {
     this.skids.update(frame.entities, t);
     this.skids.draw(ctx, (p) => ({ x: sx(p.x), y: sy(p.z) }), 0.3 * scale, t);
 
+    // Composite before pickups, effects and labels. All layers share
+    // the same screen shake and the same ground projection.
+    if (models) {
+      for (const e of frame.entities) {
+        if (e.anchor) drawAnchorRing(ctx, sx(e.pos.x), sy(e.pos.z), scale, t);
+      }
+      ctx.drawImage(models, 0, 0, this.canvas.clientWidth, this.canvas.clientHeight);
+    }
     // Entities via shared sprites (with v0.23 drop shadows).
     const ordered = [...frame.entities].sort((a, b) => {
       const rank = (k: string) => (k === 'ped' ? 0 : k === 'player' ? 2 : 1);
       return rank(a.kind) - rank(b.kind);
     });
     for (const e of ordered) {
+      if (models && e.kind !== 'pickup') continue;
       if (!near(e.pos.x, e.pos.z)) continue;
       const px = sx(e.pos.x);
       const py = sy(e.pos.z);
@@ -537,6 +579,7 @@ export class CanvasRenderer implements Renderer {
   }
 
   dispose(): void {
+    this.street?.dispose();
     this.canvas.remove();
   }
 }
