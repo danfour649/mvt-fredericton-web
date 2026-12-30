@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="theme-color" content="#132632" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2310222d'/%3E%3Cpath d='M5 11 L10 16 Q19 5 28 16 Q19 27 10 16 L5 21Z' fill='%23ffd23f'/%3E%3C/svg%3E"
+    />
+    <title>River Quest · MVT Fredericton</title>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <symbol viewBox="0 0 24 24" id="hook">
+        <circle cx="17" cy="4" r="2.5" />
+        <path d="M17 7v8a6.5 6.5 0 0 1-13 0V9l4 4" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="fish">
+        <path d="M6 12Q14 1 23 12Q14 23 6 12L1 16V8Z" />
+        <circle fill="currentColor" stroke="none" cx="18" cy="11" r="1.3" />
+        <path d="M15 7.4Q12 12 15 16.6" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="trophy">
+        <path d="M6 3h12v5c0 10-12 10-12 0zM6 5H2c0 5 1 7 5.5 7M18 5h4c0 5-1 7-5.5 7M12 16v4m-5 1h10" />
+      </symbol>
+    </svg>
+    <section id="startup" role="status">
+      <h1>River <span>Quest</span></h1>
+      <p>If the game doesn't start, open this page in Chrome or Safari with JavaScript enabled.</p>
+    </section>
+    <main hidden>
+      <canvas id="game" aria-label="Rob fishing from a wooden dock on the Nashwaak River"></canvas>
+      <div id="shade"></div>
+      <header>
+        <div>
+          <h1>River <span>Quest</span></h1>
+          <div class="place">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.7" /></svg
+            >Nashwaak River, NB
+          </div>
+        </div>
+        <div class="tools">
+          <button id="sound" aria-label="Sound" aria-pressed="false">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9h4l5-5v16l-5-5H3Z" />
+              <path class="off" d="m16 10 5 5m0-5-5 5" />
+              <path class="on" d="M16 9q3 3 0 6m3-10q6 7 0 14" />
+            </svg>
+          </button>
+          <button id="pause" aria-label="Pause and view controls">
+            <svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14" /></svg>
+          </button>
+        </div>
+      </header>
+      <div id="landing" hidden>
+        <span>Catch &amp; release</span><strong>Atlantic salmon</strong><b id="weight"></b>
+      </div>
+      <div id="controls">
+        <div class="stats">
+          <div>
+            <svg><use href="#fish" /></svg><span>Caught</span><b id="count">0</b>
+          </div>
+          <div>
+            <svg><use href="#trophy" /></svg><span>Best</span><b id="best">—</b>
+          </div>
+        </div>
+        <div id="action">
+          <div id="guide" hidden>
+            <div id="message" role="status"></div>
+            <div id="track" hidden>
+              <div id="fill"></div>
+              <i></i>
+            </div>
+          </div>
+          <button id="play" disabled>
+            <svg><use href="#hook" /></svg><span id="label">Loading…</span><kbd>Space</kbd>
+          </button>
+        </div>
+      </div>
+      <dialog id="menu" aria-labelledby="menu-title">
+        <h2 id="menu-title">Paused</h2>
+        <ol>
+          <li><b>Cast</b> Hold for distance, then let go.</li>
+          <li><b>Hook</b> Tap when the float dips and “Strike!” appears.</li>
+          <li><b>Reel</b> Hold to pull. Let go when the fish runs. Keep tension away from both ends.</li>
+          <li><b>Release</b> Send your salmon back to the river.</li>
+        </ol>
+        <p>Use the gold button or the space bar.</p>
+        <button id="resume">Resume</button>
+        <a href="/">Back to MVT Fredericton</a>
+      </dialog>
+      <div id="error" hidden>
+        <h2>Couldn’t load the river</h2>
+        <p>
+          Check your connection and try again. In Facebook or Messenger, use the ⋯ menu to open this page
+          in your phone’s browser. River Quest needs WebGL 2.
+        </p>
+        <a href="/riverquest/">Try again</a>
+      </div>
+    </main>
+    <script type="module" src="/src/riverquest/main.ts"></script>
+  </body>
+</html>

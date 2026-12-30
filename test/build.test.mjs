@@ -73,3 +73,19 @@ test('dist ships the full-city PMTiles archive', () => {
   assert.ok(existsSync(p), 'missing dist/fredericton.pmtiles');
   assert.ok(statSync(p).size > 1_000_000, 'pmtiles suspiciously small');
 });
+
+test('River Quest loads independently and stays off the public navigation and sitemap', () => {
+  const html = readFileSync(join(dist, 'riverquest/index.html'), 'utf8');
+  assert.match(html, /name="robots" content="noindex/);
+  const bundle = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
+  assert.ok(bundle && existsSync(join(dist, bundle)));
+  const main = readFileSync(join(dist, 'index.html'), 'utf8');
+  assert.ok(!main.includes(bundle));
+  assert.doesNotMatch(main + readFileSync(join(dist, 'sitemap.xml'), 'utf8'), /riverquest/i);
+  for (const asset of ['rob', 'salmon']) {
+    const bytes = readFileSync(join(dist, 'riverquest', asset + '.glb'));
+    assert.equal(bytes.toString('ascii', 0, 4), 'glTF');
+    assert.equal(bytes.readUInt32LE(8), bytes.length);
+    assert.ok(bytes.length < 2_000_000);
+  }
+});
