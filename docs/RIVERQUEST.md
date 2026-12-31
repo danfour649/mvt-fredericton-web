@@ -4,7 +4,7 @@ Open `/riverquest` or `/riverquest/` after `npm run dev`. The Vite build emits a
 
 ## Playing
 
-Hold the gold button and release in the green band. Rob turns, taps his boot, checks his watch and points to the button if you wait at the first spot. You can cast at any time. From bass onward, tap the jumping fish or aim with the arrow keys before you cast. The distance cycles while you hold. Tap when “Strike!” appears. Hold to reel and let go on runs. Keep the tension marker between the red ends. Space or T controls the same sequence. Pause opens the instructions.
+Hold the gold button and release in the green band. If you wait between casts, Rob turns, taps his boot, checks his watch and points to the button. After the first catch or a miss, he waits about eight seconds before turning and repeats every twenty seconds. Aim or cast to interrupt him. Reduced motion skips the routine. From bass onward, tap the jumping fish or aim with the arrow keys before you cast. The distance cycles while you hold. Tap when “Strike!” appears. Hold to reel and let go on runs. Keep the tension marker between the red ends. Space or T controls the same sequence. Pause opens the instructions.
 
 | Level | Water | Fish | Position | Tackle | Range | Strike window |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -14,7 +14,9 @@ Hold the gold button and release in the green band. Rob turns, taps his boot, ch
 | 4 | Saint John River | Atlantic sturgeon | Canoe | Bottom rig with roe | 9–24 m | 0.86 s |
 | 5 | Bay of Fundy | Blue shark | Offshore boat | Wire leader and mackerel | 12–30 m | 0.76 s |
 
-Perch accept any cast. The other species have progressively smaller landing zones and stronger runs. When a bear or eagle approaches, lift your finger and tap Save Fish once as the white marker crosses the green band. The target shifts on every encounter. The window shrinks from about 670 ms for bass to 260 ms for shark. An early or late tap loses the fish. A stolen fish earns no points.
+Perch accept any cast. The other species have progressively smaller landing zones and stronger runs. Eagles go after bass and sturgeon, a bear goes after salmon and an [orca hunts the blue shark](https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/prionace-glauca/).
+
+When Save Fish appears, lift your finger and tap once as the white marker crosses the green band. The target shifts on every encounter. The touch window shrinks from about 670 ms for bass to 260 ms for shark. On keyboard, press Space in green or release it in green if already reeling. Releasing early leaves time to press again. The keyboard window is wider, about 450 ms for shark. Holding through the whole encounter, tapping or pressing outside green loses the fish. A stolen fish earns no points.
 
 Landing a fish scores points for level, relative weight, power, accuracy and wildlife defence. Release it to move on, or tap Keep to cook it with Rob. During the meal, Recipe PDF opens a one-page recipe with a photo from that level. Continue advances when you are ready. Both choices count the same landing. Landing the shark awards a Master Angler trophy and a badge on the catch photo and in Pause. After the shark, keep fishing or choose an unlocked spot from Pause between casts. Every visit starts at the lake. The badge, unlocked spots, heaviest fish and the personal high score persist in this browser when local storage is available. Score and catch count last for the current session.
 
@@ -37,7 +39,7 @@ The two web derivatives come from GTAfredericton at `9f9a9cb3` and live under `p
 - `assets/characters/fishing_rob/fishing_rob.glb` retains the 65-joint skeleton. The web copy uses 42,447 triangles and JPEG textures up to 1024 pixels. The web pose solver controls casting, grip, reeling and the catch without shipping the game animation library.
 - `assets/wildlife/atlantic_salmon_tripo.glb` retains its 4,906 triangles with textures limited to 512 pixels.
 - Offline preparation used glTF Transform 4.5.1 for welding, deduplication and pruning, meshoptimizer 1.3.0 for character simplification and sharp 0.35.6 for JPEG conversion at quality 84. The web build consumes the prepared files directly.
-- Perch, bass, sturgeon, shark, black bear, bald eagle, water, skyline, fishing gear, boats, lighting and pier are procedural. The rod and head poses use the existing skeleton. The entrance respects reduced motion and casting interrupts it. Font and Three.js licences accompany the page in `public/riverquest/notices.txt`.
+- Perch, bass, sturgeon, shark, black bear, bald eagle, orca, puffin, water, skyline, fishing gear, boats, lighting and pier are procedural. Rob uses his knees, spine and arms to lift the rod and wind down. The canoe and offshore boat move with Rob and his gear while the horizon stays level. Reduced motion skips the swell, body pump, puffin flyby and entrance. Font and Three.js licences accompany the page in `public/riverquest/notices.txt`.
 
 ## Verification
 

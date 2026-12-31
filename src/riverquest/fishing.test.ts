@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { snapshot, readSnapshot } from './snapshot';
-import { motion } from './motion';
+import { motion, reminderWeight, retrieve, swell } from './motion';
 import { Fishing, levels, lastLevel } from './fishing';
 
 function cast(seconds = 1.3) {
@@ -17,6 +17,18 @@ function hooked() {
   f.step(f.wait);
   f.press();
   expect(f.phase).toBe('fight');
+  return f;
+}
+
+function orcaEncounter(keyboard: boolean) {
+  const f = new Fishing();
+  f.level = lastLevel;
+  f.phase = 'strike';
+  f.castLength = 20;
+  f.distance = 7;
+  f.press(keyboard);
+  f.step(0.02);
+  expect(f.phase).toBe('raid');
   return f;
 }
 
@@ -178,6 +190,66 @@ describe('River Quest', () => {
       expect(f.defended).toBe(location === 0.63);
     }
   });
+  it('uses an orca offshore and keeps the river predators', () => {
+    const f = new Fishing();
+    expect(
+      [1, 2, 3, 4].map((i) => {
+        f.level = i;
+        return f.predator;
+      }),
+    ).toEqual(['Bald eagle', 'Black bear', 'Bald eagle', 'Orca']);
+  });
+  it('saves on a timed key release or a fresh press after letting go early', () => {
+    for (const release of [true, false]) {
+      const f = orcaEncounter(true);
+      if (!release) f.lift();
+      f.step(f.raidWindow * (f.raidCenter + 0.16));
+      expect(f.canDefend).toBe(true);
+      if (release) f.lift();
+      else f.press(true);
+      expect(f.phase).toBe('fight');
+      expect(f.defended).toBe(true);
+      expect(f.held).toBe(!release);
+    }
+  });
+  it('ignores keyboard repeats and cancellations and preserves touch timing', () => {
+    for (const keyboard of [true, false]) {
+      const f = orcaEncounter(keyboard);
+      f.step(f.raidWindow * (f.raidCenter - 0.16));
+      expect(f.canDefend).toBe(keyboard);
+      f.step(f.raidWindow * 0.16);
+      f.press(keyboard);
+      f.lift(keyboard);
+      expect(f.phase).toBe('raid');
+      expect(f.defended).toBe(false);
+      if (!keyboard) f.press();
+      f.step(f.raidWindow * 0.5);
+      expect(f.phase).toBe(keyboard ? 'stolen' : 'fight');
+    }
+  });
+  it('pumps the rod with the body and eases off the reel on release', () => {
+    const f = hooked();
+    f.step(0.34);
+    const low = retrieve(f, false);
+    f.step(0.45);
+    const high = retrieve(f, false);
+    expect(high.pump).toBeGreaterThan(low.pump);
+    expect(high.lean).toBeLessThan(low.lean);
+    expect(high.bend).toBeLessThan(low.bend);
+    const held = f.reeling;
+    f.lift();
+    f.step(0.22);
+    expect(f.reeling).toBeLessThan(held);
+    expect(retrieve(f, true)).toEqual({ bend: 0, lean: 0, rotation: 0, pump: 0 });
+  });
+  it('only rocks boats with motion enabled', () => {
+    const still = { roll: 0, pitch: 0, lift: 0 };
+    for (const level of levels.keys()) {
+      expect(swell(level, 1, true)).toEqual(still);
+      if (level < 3) expect(swell(level, 1, false)).toEqual(still);
+      else expect(swell(level, 1, false)).not.toEqual(swell(level, 2, false));
+    }
+  });
   it('lets Rob cook each catch once, inspect the meal and continue', () => {
     for (const [level] of levels.entries()) {
       const f = new Fishing();
@@ -259,6 +331,42 @@ describe('River Quest', () => {
     expect(f.phase).toBe('aim');
     f.lift(true);
     expect(f.idleTime).toBe(0);
+  });
+  it.each(['ready', 'lost'] as const)('repeats the idle routine on every level while %s', (phase) => {
+    for (const [level] of levels.entries()) {
+      const f = new Fishing();
+      f.level = level;
+      f.catches = 7;
+      f.phase = phase;
+      const pose = (reduce = false) => motion(f, reduce, reminderWeight(f.idleTime, reduce));
+      f.step(7);
+      expect(f.guiding).toBe(false);
+      expect(pose().coaching).toBe(0);
+      f.step(2);
+      expect(pose().tap).toBeGreaterThan(0.9);
+      f.step(1.4);
+      expect(pose().look).toBe(1);
+      expect(pose(true).look).toBe(0);
+      f.step(1.6);
+      expect(pose().point).toBe(1);
+      f.step(5);
+      expect(pose().coaching).toBe(0);
+      f.step(13.4);
+      expect(pose().look).toBe(1);
+      f.aimAt(0.72);
+      expect(f.idleTime).toBe(0);
+      expect(f.aimX).toBe(0.72);
+      f.step(10.4);
+      expect(pose().look).toBe(1);
+      f.press();
+      expect(f.phase).toBe('aim');
+      f.step(0.6);
+      f.aimAt(0.65);
+      expect(f.age).toBe(0.6);
+      expect(f.idleTime).toBe(0);
+      f.lift();
+      expect(f.phase).toBe('cast');
+    }
   });
   it('lands seven fish, counting each once even if photographed or it slips free', () => {
     const f = new Fishing();

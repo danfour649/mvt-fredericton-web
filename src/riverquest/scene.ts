@@ -1,11 +1,12 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { motion } from './motion';
+import { motion, reminderWeight, swell } from './motion';
 import { angler } from './angler';
 import { river } from './river';
 import { shoal } from './fish';
 import { tackle, wake } from './tackle';
 import { settings, waterHeight, wildlife } from './outdoors';
+import { offshore } from './offshore';
 import { clamp, type Fishing } from './fishing';
 
 export async function createScene(canvas: HTMLCanvasElement) {
@@ -26,8 +27,11 @@ export async function createScene(canvas: HTMLCanvasElement) {
   const fill = new T.DirectionalLight(0xffe0cc, 1.16);
   fill.position.set(3, 2, 2);
   scene.add(sun, fill, hemi);
-  const setting = settings(scene),
+  const deck = new T.Group();
+  scene.add(deck);
+  const setting = settings(scene, deck),
     animals = wildlife(scene);
+  let marine: ReturnType<typeof offshore> | undefined;
   const sight = document.getElementById('sight')!,
     rise = document.getElementById('rise')!;
 
@@ -61,7 +65,8 @@ export async function createScene(canvas: HTMLCanvasElement) {
   const [model, catchModel] = await Promise.all(
     ['rob', 'salmon'].map((name) => loader.loadAsync('/riverquest/' + name + '.glb')),
   );
-  const pose = angler(scene, model.scene);
+  const pose = angler(deck, model.scene);
+  const fishRoll = new T.Quaternion();
   const display = shoal(scene, catchModel.scene);
   const { float, thread, setRig } = tackle(scene);
   const splash = wake(scene);
@@ -112,20 +117,31 @@ export async function createScene(canvas: HTMLCanvasElement) {
     if (phase !== 'ready' || t > 3.5) opening = false;
     intro = opening ? 1 - smooth((t - 1.06) / 2.38) : Math.max(0, intro - dt * 3.9);
     const s = land ? smooth(age / 0.85) : caught ? 1 : release ? 1 - smooth(age / 0.8) : 0;
-    // Keep controls live throughout Rob's reminder. Blend out on any cast.
-    if (game.guiding && !reduced)
-      coaching = (1 - smooth((game.idleTime - 9.8) / 0.96)) * smooth((game.idleTime - 3.65) / 1.04);
-    else coaching = Math.max(0, coaching - Math.max(0, dt) * 4.5);
+    // Blend back to the water when the player aims or starts casting.
+    coaching = Math.max(reminderWeight(game.idleTime, reduced), coaching - Math.max(0, dt) * 4.5);
     const move = motion(game, reduced || photo, coaching);
+    // Solve the hands in level deck space, then rock Rob, the hull and
+    // his equipment together. The water, camera and free fish stay level.
+    deck.position.y = 0;
+    deck.rotation.set(0, 0, 0);
+    deck.updateWorldMatrix(true, false);
     const { tip, catchCenter } = pose(game, t, a, s, size, intro, move);
+    const wave = swell(level, t, reduced || photo);
+    deck.position.y = wave.lift;
+    deck.rotation.set(wave.pitch, 0, wave.roll);
+    deck.updateMatrix();
+    tip.applyMatrix4(deck.matrix);
+    catchCenter.applyMatrix4(deck.matrix);
     const flight = cast ? clamp((age - game.releaseTime) / game.flightTime) : 1;
     // Follow the cast toward the surface and pull back as the fish comes in.
     const follow = !reduced && (wet || cast) ? smooth(flight) * clamp((distance - 1) / 4) : 0;
     push += (follow - push) * (1 - Math.exp(-dt * 5));
     const zoom = Math.max(2.04, 0.44 + (size * 1.31) / a);
     camera.position.copy(view);
-    camera.position.x += push * a * 0.21;
-    camera.position.z -= 1.63 * push;
+    // Keep Rob in the left quarter as we move in. A sideways dolly
+    // towards the line used to crop his whole body on wide screens.
+    camera.position.z -= 1.27 * push;
+    camera.position.x = Math.min(view.x, 0.21 * a * camera.position.z);
     camera.position.y -= 0.12 * push;
     camera.position.lerp(target.set(0, 1.35, zoom), s);
     camera.position.lerp(
@@ -290,6 +306,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
         'ZXY',
       );
       fish.scale.setScalar(length);
+      if (s) fish.quaternion.premultiply(fishRoll.identity().slerp(deck.quaternion, s));
       if (fight) {
         const mouth = fish.localToWorld(target.set(0, 0.1, -0.39));
         float.position.x = mouth.x - 0.045 * scale;
@@ -299,9 +316,13 @@ export async function createScene(canvas: HTMLCanvasElement) {
       }
     }
     animals(game, t, fish, camera, photo, coaching);
+    if (level === 4) marine ??= offshore(scene);
+    marine?.(game, t, fish, camera, photo, water, reduced);
+    const orcaAttack = level === 4 && (phase === 'raid' || phase === 'stolen');
+    if (orcaAttack) surface.set(fish.position.x, water, fish.position.z);
     splash(
       surface,
-      scale,
+      orcaAttack ? scale * 1.48 : scale,
       rising ? cycle * 2.65 : wet ? age : release ? age - 0.74 : -1,
       rising
         ? 0.63 * breach
