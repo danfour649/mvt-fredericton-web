@@ -140,7 +140,31 @@ test('Blitz ships independently and the main game does not preload it', () => {
   const main = readFileSync(join(dist, 'index.html'), 'utf8');
   assert.ok(!main.includes(script));
   assert.doesNotMatch(main + readFileSync(join(dist, 'sitemap.xml'), 'utf8'), /\/blitz/);
-  for (const f of ['sue.webp', 'scene.webp', 'board.webp', 'assembly.glb', 'credits.txt']) {
+  for (const f of [
+    'sue.webp',
+    'runner.png',
+    'sue.glb',
+    'scene.webp',
+    'board.webp',
+    'assembly.glb',
+    'credits.txt',
+  ]) {
     assert.ok(statSync(join(dist, 'blitz', f)).size > 1000);
+  }
+});
+
+test('Blitz runner carries a skinned mesh and both looping poses', () => {
+  const bytes = readFileSync(join(dist, 'blitz/sue.glb'));
+  assert.equal(bytes.toString('ascii', 0, 4), 'glTF');
+  assert.equal(bytes.readUInt32LE(8), bytes.length);
+  const model = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
+  const actor = model.nodes.find((n) => n.skin !== undefined && n.mesh !== undefined);
+  assert.ok(actor);
+  const joints = model.skins[actor.skin].joints;
+  const primitive = model.meshes[actor.mesh].primitives[0];
+  for (const key of ['JOINTS_0', 'WEIGHTS_0', 'COLOR_0']) assert.ok(key in primitive.attributes);
+  for (const name of ['Idle', 'Run']) {
+    const clip = model.animations.find((a) => a.name === name);
+    assert.ok(clip?.channels.some((c) => joints.includes(c.target.node) && c.target.path === 'rotation'));
   }
 });

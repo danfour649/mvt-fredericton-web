@@ -33,6 +33,8 @@ html = html
   .replace(/<link rel="stylesheet"[^>]+>/, () => '<style>' + css + '</style>');
 for (const [name, type] of Object.entries({
   'assembly.glb': 'model/gltf-binary',
+  'sue.glb': 'model/gltf-binary',
+  'runner.png': 'image/png',
   'sue.webp': 'image/webp',
   'board.webp': 'image/webp',
   'scene.webp': 'image/webp',

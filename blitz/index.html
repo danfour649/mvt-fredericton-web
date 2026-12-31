@@ -49,7 +49,7 @@
   </section>
   <section id="session" aria-label="Spending round" hidden>
     <div class="bar">
-      <div class="face"><img src="/blitz/sue.webp" alt="Sue Holt" draggable="false"></div>
+      <button class="face" id="track" aria-label="Follow Sue while running" title="Follow Sue (F)" aria-pressed="false"><img src="/blitz/sue.webp" alt="Sue Holt" draggable="false"></button>
       <div class="budget"><small>Money spent</small><b id="cash"></b><div class="track"><i></i></div></div>
       <div class="timer"><small><svg><use href="#stopwatch"/></svg> Time</small><b id="clock"></b></div>
     </div>
@@ -75,6 +75,7 @@
         <li>Tap <b>Sprint</b> or press <b>Space</b> in the green zone to run faster. You get one try each way.</li>
         <li>Tap <b>Run back</b> or press <b>Space</b> at the stop. Money counts when you get back to the Legislature.</li>
       </ol>
+      <label><input type="checkbox" id="follow"> Follow Sue up close on runs (F or tap her portrait)</label>
       <label><input type="checkbox" id="pov"> See through Sue’s eyes while running (C)</label>
       <label><input type="checkbox" id="props"> Show wine and slim cigarettes on the map (19+)</label>
       <small>Fictional spending and jokes. <a href="/blitz/credits.txt" target="_blank" rel="noopener">Art &amp; credits</a></small>

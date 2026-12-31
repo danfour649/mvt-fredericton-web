@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { Runner } from './runner';
 import type { Run } from './run';
 
 // Queen Street runs along the river. The hill and the two King Street blocks
@@ -337,36 +338,6 @@ function buildBoard() {
   return batch(g);
 }
 
-function makeCase() {
-  const g = new T.Group();
-  box(g, 0x412545, 0, 0.67, 0, 1.04, 0.75, 0.4);
-  box(g, 0xffb21a, 0, 0.67, 0.04, 0.97, 0.68, 0.43);
-  box(g, 0xd0771e, 0, 0.81, 0.26, 0.97, 0.09, 0.04);
-  box(g, ink, 0, 1.21, 0, 0.44, 0.1, 0.14);
-  box(g, 0xffcf3e, 0, 1.05, 0, 1.02, 0.05, 0.45);
-  part(g, post, 0xffef69, 0, 0.69, 0.31, 0.36, 0.045, 0.36).rotation.x = Math.PI / 2;
-  part(g, post, 0x864228, 0, 0.69, 0.35, 0.16, 0.06, 0.16).rotation.x = Math.PI / 2;
-  for (const j of [-1, 1]) {
-    box(g, ink, j * 0.49, 0.64, 0, 0.055, 0.68, 0.45);
-    box(g, ink, j * 0.2, 0.73, 0.28, 0.086, 0.12, 0.06);
-  }
-  for (const s of [-1, 1]) {
-    box(g, ink, 0.2 * s, 1.11, 0, 0.08, 0.2, 0.12);
-    box(g, white, 0.31 * s, 0.8, 0.31, 0.11, 0.19, 0.06);
-  }
-  // The running case is the map piece. Its shoes pivot independently.
-  const shoes = [-1, 1].map((s) => {
-    const shoe = new T.Group();
-    box(shoe, 0xf03928, 0.26 * s, -0.2, 0.07, 0.34, 0.2, 0.42);
-    box(shoe, white, 0.26 * s, -0.32, 0.07, 0.37, 0.085, 0.45);
-    shoe.position.y = 0.34;
-    g.add(shoe);
-    return shoe;
-  });
-  g.traverse((o) => (o.castShadow = true));
-  return { g, shoes };
-}
-
 function picnic() {
   const g = new T.Group();
   box(g, 0x844631, 0, 0.62, 0, 1.5, 0.14, 0.88);
@@ -392,7 +363,9 @@ export class City {
   private world = new T.Scene();
   private street = new T.PerspectiveCamera(34, 1, 0.08, 130);
   private map = new T.OrthographicCamera(-16, 16, 9.6, -9.6, 0.1, 100);
-  private player = makeCase();
+  private runner: Runner;
+  private foot = new T.Group();
+  private facing = 0;
   private stops: T.Group[] = [];
   private path = new T.Group();
   private trail = new T.Group();
@@ -427,17 +400,17 @@ export class City {
     sun.shadow.bias = -0.0002;
     this.world.add(sun, new T.HemisphereLight(0xfff8ef, 0xffeee1, 1.61));
     this.world.fog = new T.FogExp2(0xffefc9, 0.002);
-    this.world.add(buildBoard(), this.player.g, this.path, this.trail, this.props);
+    this.runner = new Runner(canvas);
+    this.world.add(buildBoard(), this.foot, this.path, this.trail, this.props);
     this.props.position.set(-0.45, 0, 4.91);
     this.props.visible = false;
-    this.player.g.traverse((o) => (o.castShadow = false));
     const shadow = new T.Mesh(
       new T.CircleGeometry(0.55, 18),
       new T.MeshBasicMaterial({ color: 0x151334, transparent: true, opacity: 0.58 }),
     );
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.y = -0.085;
-    this.player.g.add(shadow);
+    this.foot.add(shadow);
     for (const [x, z] of routes.map((r) => r.at(-1)!)) {
       const beacon = new T.Group();
       const ring = new T.Mesh(
@@ -551,7 +524,7 @@ export class City {
   project(x: number, z: number) {
     return [50 + (100 * x) / PIN_X, 50 + (100 * z) / PIN_Y];
   }
-  draw(run: Run, dt: number, extras: boolean, streetView = false) {
+  draw(run: Run, dt: number, extras: boolean, streetView = false, follow = false) {
     const cover = run.phase === 'ready';
     const first = streetView && !cover && run.moving;
     const fullResolution = cover || !run.moving || !this.lowPower;
@@ -565,11 +538,16 @@ export class City {
     this.props.visible = extras && !cover;
     this.path.visible = run.moving && !cover;
     this.trail.visible = run.moving && !first && !cover;
-    this.player.g.visible = !cover && !first;
+    this.foot.visible = !cover && !first;
     this.stops.forEach((s, i) => {
       s.visible = !cover && (run.moving ? run.target === i : run.station === 0 ? i > 0 : i === 0);
       s.scale.setScalar(1 + Math.sin(t * 4) * 0.12);
     });
+    const track = follow && !first && !cover && run.moving && !this.reduced;
+    const zoom = track
+      ? 1 + 1.65 * T.MathUtils.smoothstep(Math.min(run.progress, 1 - run.progress), 0, 0.23)
+      : 1;
+    if (!track && this.map.view?.enabled) this.map.clearViewOffset();
     if (cover) {
       const h = 2 * Math.tan((this.street.fov * Math.PI) / 360) * 3.8;
       const places = [
@@ -619,16 +597,27 @@ export class City {
         this.pov.position.y = 0.79 + (this.reduced ? 0 : 0.036 * Math.sin(run.legTime * 15));
         this.pov.lookAt(focus.x, 0.82 + turn * 0.35, focus.z);
       }
-      const token = this.player;
-      token.g.position.copy(point(route, position));
-      const step = run.legTime * (run.sprint === 'hit' ? 26 : 16);
-      token.g.position.y = 0.13 + (run.moving && !this.reduced ? Math.abs(Math.sin(step)) * 0.16 : 0);
-      token.g.scale.set(this.aspect < 1 ? 1.92 : 1.13, this.aspect < 1 ? 1.18 : 1.13, 1.14);
-      token.g.rotation.y = run.moving && run.target !== 3 ? (returning ? 0.48 : -0.48) : 0;
-      token.shoes.forEach(
-        (shoe, i) => (shoe.rotation.x = run.moving && !this.reduced ? Math.cos(step + i * Math.PI) * 1.1 : 0),
-      );
+      const foot = this.foot.position.copy(point(route, position));
+      foot.y = 0.13;
+      if (track) {
+        // Crop inside the board even on the hospital hill. The destination
+        // buttons return when the camera settles at the end of a leg.
+        const size = 1 / zoom;
+        const [x, y] = this.project(foot.x, foot.z);
+        this.map.setViewOffset(
+          1,
+          1,
+          T.MathUtils.clamp(x / 100 - size * 0.5, 0, 1 - size),
+          T.MathUtils.clamp(y / 100 - size * 0.62, 0, 1 - size),
+          size,
+          size,
+        );
+      }
       if (run.moving) {
+        const a = point(route, Math.max(0, position - 0.012));
+        const b = point(route, Math.min(1, position + 0.012));
+        const dir = returning ? a.sub(b) : b.sub(a);
+        this.facing = Math.atan2(dir.x, dir.z) * 0.79;
         if (this.lastRoute !== run.route || this.lastReturn !== returning) {
           this.lastRoute = run.route;
           this.lastReturn = returning;
@@ -651,5 +640,8 @@ export class City {
     }
 
     this.render.render(this.world, cover ? this.street : first ? this.pov : this.map);
+    if (!cover && !first) {
+      this.runner.draw(this.render, this.map, this.foot.position, this.facing, run, dt, zoom, this.reduced);
+    }
   }
 }

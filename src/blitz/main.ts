@@ -7,6 +7,8 @@ const main = el('main');
 const run = new Run();
 const canvas = el<HTMLCanvasElement>('#world');
 const pov = el<HTMLInputElement>('#pov');
+const track = el<HTMLButtonElement>('#track');
+const follow = el<HTMLInputElement>('#follow');
 const props = el<HTMLInputElement>('#props');
 const dialog = el<HTMLDialogElement>('dialog');
 const view = el<HTMLButtonElement>('#view');
@@ -46,18 +48,29 @@ function cue(hz: number, end = hz * 1.4) {
 }
 
 let city: City | undefined;
-const caseIcon = document.createElement('span');
+const still = document.createElement('img');
+still.src = '/blitz/runner.png';
+still.alt = '';
+still.className = 'still';
+el('#pins').append(still);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduce) {
+  track.disabled = true;
+  track.title = 'Sue Holt';
+  follow.parentElement!.hidden = true;
+}
 function flatMode() {
   main.classList.add('flat');
-  main.classList.remove('pov');
+  main.classList.remove('pov', 'tracking');
+  follow.checked = false;
+  track.disabled = true;
+  track.title = 'Sue Holt';
+  follow.parentElement!.hidden = true;
   city = undefined;
   pov.checked = false;
   view.hidden = true;
   pov.parentElement!.hidden = true;
   props.parentElement!.hidden = true;
-  caseIcon.className = 'caseIcon';
-  caseIcon.textContent = '$';
-  el('#pins').append(caseIcon);
 }
 canvas.addEventListener('webglcontextlost', flatMode);
 try {
@@ -87,14 +100,20 @@ meter.style.setProperty('--start', BAND[0] * 100 + '%');
 meter.style.setProperty('--end', BAND[1] * 100 + '%');
 
 function updateView() {
+  track.setAttribute('aria-pressed', String(follow.checked));
+  main.classList.toggle('tracking', follow.checked && run.moving && run.phase !== 'ready');
   view.setAttribute('aria-pressed', String(pov.checked));
   main.classList.toggle('pov', pov.checked && run.moving && run.phase !== 'ready');
 }
-view.onclick = () => {
-  pov.checked = !pov.checked;
+function chooseView(option: HTMLInputElement) {
+  if (option === follow && follow.checked) pov.checked = false;
+  if (option === pov && pov.checked) follow.checked = false;
   updateView();
-};
-pov.onchange = updateView;
+}
+view.onclick = () => pov.click();
+track.onclick = () => follow.click();
+pov.onchange = () => chooseView(pov);
+follow.onchange = () => chooseView(follow);
 function resize() {
   const { clientWidth: w, clientHeight: h } = canvas;
   if (!w || !h || (w === lastWidth && h === lastHeight)) return;
@@ -318,6 +337,10 @@ document.addEventListener('keydown', (e) => {
     if (e.code === 'Space') e.preventDefault();
     return;
   }
+  if (e.code === 'KeyF' && city) {
+    track.click();
+    return;
+  }
   if (e.code === 'KeyC' && city) {
     view.click();
     return;
@@ -347,12 +370,15 @@ document.addEventListener('keydown', (e) => {
 layout();
 function tick() {
   const dt = clock(performance.now());
-  if (city) city.draw(run, dt, props.checked, pov.checked);
-  else if (run.phase === 'playing') {
+  if (city && (canvas.dataset.runner === 'failed' || canvas.dataset.loaded === 'failed')) flatMode();
+  if (city) city.draw(run, dt, props.checked, pov.checked, follow.checked);
+  const modelReady = !!city && canvas.dataset.runner === 'ready';
+  if (still.hidden !== modelReady) still.hidden = modelReady;
+  if (!still.hidden && run.phase === 'playing') {
     const t = run.moving ? (run.target ? run.progress : 1 - run.progress) : run.station ? 1 : 0;
     const pos = point(routes[run.route], t);
-    caseIcon.style.left = 50 + (100 * pos.x) / 32 + '%';
-    caseIcon.style.top = 50 + (100 * pos.z) / 24 + '%';
+    still.style.left = 50 + (100 * pos.x) / 32 + '%';
+    still.style.top = 50 + (100 * pos.z) / 24 + '%';
   }
   requestAnimationFrame(tick);
 }

@@ -1,0 +1,73 @@
+{
+  "pass": true,
+  "asset": "public/blitz/sue.glb",
+  "excluded_objects": [
+    "Icosphere"
+  ],
+  "upstream": {
+    "ok": true,
+    "pass": true,
+    "errors": [],
+    "warnings": [
+      "Runner: duplicate verts=6579 loose verts=0",
+      "hidden back-to-back faces: Runner (15 pairs) - delete to save tris"
+    ],
+    "ground_z": 0.0001,
+    "zfighting": [],
+    "floating": [],
+    "back_to_back": [
+      {
+        "where": "Runner",
+        "tri_pairs": 15
+      }
+    ],
+    "enclosed": [],
+    "objects": {
+      "Runner": {
+        "verts": 18354,
+        "faces": 21404,
+        "tris": 21404,
+        "ngons": 0,
+        "boundary_edges": 13168,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 6579,
+        "islands": 1081,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "unweighted_verts": 0,
+        "verts_over_4_influences": 0,
+        "uv_maps": 1,
+        "uv_oob_pct": 0.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 39.4
+      }
+    }
+  },
+  "supplements": {
+    "weights": {
+      "Runner": {
+        "vertex_groups": 14,
+        "weighted_verts": 18354,
+        "total_verts": 18354
+      }
+    },
+    "inverted_winding": {
+      "Runner": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      }
+    }
+  },
+  "supplement_errors": []
+}

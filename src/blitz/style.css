@@ -1094,29 +1094,43 @@ main:not([data-phase='ready']) #world {
 .flat:not([data-phase='ready']) #world {
   background: url('/blitz/board.webp') center/100% 100%;
 }
-.caseIcon {
+.still {
   position: absolute;
-  transform: translate(-50%, -74%);
+  transform: translate(-50%, -91%);
+  height: clamp(58px, 17%, 180px);
+  filter: drop-shadow(1px 3px 1px #10213c75);
+}
+.tracking .pin {
+  display: none;
+}
+#track {
+  padding: 0;
+  font: inherit;
+}
+#track:not(:disabled)::after {
+  content: '+';
+  position: absolute;
+  bottom: 2%;
+  right: 6%;
   display: grid;
   place-items: center;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  font: 800 0.5em/1 var(--display);
   color: var(--ink);
-  font: 800 24px var(--display);
   background: var(--gold);
-  width: 42px;
-  height: 34px;
-  border-radius: 7px;
-  border: 3px solid var(--ink);
-  box-shadow: 0 4px #de5528;
 }
-.caseIcon:before {
-  content: '';
-  position: absolute;
-  top: -11px;
-  width: 14px;
-  height: 7px;
-  border: 3px solid var(--ink);
-  border-bottom: 0;
-  border-radius: 5px;
+#track:not(:disabled)[aria-pressed='true']::after {
+  content: '−';
+  background: #42e799;
+}
+#track:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#track[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px #42e799;
 }
 summary {
   cursor: pointer;

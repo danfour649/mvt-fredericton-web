@@ -5,6 +5,12 @@ All payouts, union deals, props and jokes are invented for the game.
 The jokes are not quotations or claims about the people named.
 The streets and distances are compressed. No endorsement is implied.
 
+Runner
+Original MVTF stylized model, rig, animation and fallback render.
+The haircut, earrings and jacket draw on the supplied CBC interview
+with Susan Holt. The red shoes and budget case are game props.
+No video frames or interview audio are embedded in the game.
+
 Portrait
 Sue Holt still illustration, AI adaptation of “Susan Holt” by Anntippy,
 22 July 2025. The pose, clothing, props and drawing style were changed.
