@@ -34,9 +34,16 @@ body { font-family: system-ui, sans-serif; }
 #topbar {
   position: fixed; top: 5px; left: 0; right: 0; z-index: 20;
   display: flex; justify-content: space-between; align-items: flex-start;
-  padding: 6px 10px; pointer-events: none;
+  /* border-box + safe-area-aware padding, and shrinkable groups
+     below: the strip is sized so the right group (speed, lives,
+     stars) always lands inside the viewport — a desktop sweep at
+     1920 wide caught the hearts/stars clipped at the right edge
+     (2026-12-30). */
+  box-sizing: border-box;
+  padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+  pointer-events: none;
 }
-#topbar .left, #topbar .right { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+#topbar .left, #topbar .right { display: flex; align-items: center; gap: 8px; white-space: nowrap; min-width: 0; }
 #hud-score {
   font-size: calc(26px * var(--hud-k, 1)); font-weight: 800; color: #fff; letter-spacing: 0.02em;
   text-shadow: 0 2px 0 rgba(0,0,0,0.55), 0 0 6px rgba(0,0,0,0.35);
@@ -734,6 +741,41 @@ body.car-burning #ctl-buttons [data-action="interact"] {
 }
 @media (max-width: 340px) {
   #hud-stars { font-size: calc(15px * var(--hud-k, 1)); }
+}
+
+/* --- desktop presentation (2026-12-30 sweep) ----------------------------
+   Wide AND tall screens only, so phones — upright or sideways — keep
+   the layout they were tuned on. A headed-browser sweep at 1920×959
+   found three phone-first leftovers on desktop: the top strip's right
+   group (hearts/stars) clipped at the viewport edge, the loading
+   screen's ~430px column marooned in a void, and the bottom credit
+   line + pager set in phone sizes. */
+@media (min-width: 900px) and (min-height: 600px) {
+  /* HUD strip: a real desktop inset, so lives/stars sit visibly
+     inside the right edge instead of flush against (or past) it. */
+  #topbar {
+    padding: 8px max(22px, env(safe-area-inset-right)) 8px max(22px, env(safe-area-inset-left));
+  }
+
+  /* Loading screen: widen the poster column and let the title art
+     grow into it. The scene SVG already paints slice-style, so it
+     fills the wider frame; the bottom block stretches with it, the
+     tip card keeps a readable measure. */
+  #loading .load-inner { width: min(980px, 100%); }
+  #loading .load-title .l1 { font-size: calc(clamp(72px, 27vw, 148px) / var(--ts, 1)); }
+  #loading .load-title .l2 { font-size: calc(clamp(29px, 10vw, 52px) / var(--ts, 1)); }
+  #loading .load-bottom { left: 28px; right: 28px; bottom: 28px; }
+  #loading .load-tip { max-width: 540px; }
+
+  /* Bottom lines at desktop reading size: the corner credit and the
+     pager (brief, objective, its header chip line and the parked
+     PAGER button) grow from their 10–12.5px phone sizes. */
+  #credit { font-size: 12.5px; left: 12px; bottom: 10px; }
+  #pager { max-width: min(400px, calc(100vw - 20px)); padding: 10px 13px 11px; }
+  #pager .pager-head { font-size: calc(11.5px * var(--hud-k, 1)); }
+  #hud-brief, #hud-objective { font-size: calc(14.5px * var(--hud-k, 1)); }
+  #hud-timer { font-size: calc(17px * var(--hud-k, 1)); }
+  #pager-show { font-size: calc(12px * var(--hud-k, 1)); padding: 10px 13px; }
 }
 
 /* --- site header + showcase tabs (Models / Songs / Maps) ---------------
