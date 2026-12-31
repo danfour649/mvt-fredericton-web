@@ -29,6 +29,14 @@
     "rewrites": [
         {
             "destination": "/blitz/index.html",
+            "source": "/gnb"
+        },
+        {
+            "destination": "/blitz/index.html",
+            "source": "/gnb/"
+        },
+        {
+            "destination": "/blitz/index.html",
             "source": "/blitz"
         },
         {

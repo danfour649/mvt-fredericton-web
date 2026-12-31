@@ -2,7 +2,9 @@ import { defineConfig, type PreviewServer, type ViteDevServer } from 'vite';
 
 function arcades(server: ViteDevServer | PreviewServer) {
   server.middlewares.use((req, _res, next) => {
-    req.url = req.url?.replace(/^\/(riverquest|blitz)\/?(?=\?|$)/, '/$1/index.html');
+    req.url = req.url?.replace(/^\/(riverquest|blitz|gnb)\/?(?=\?|$)/, (_, route) =>
+      route === 'riverquest' ? '/riverquest/index.html' : '/blitz/index.html',
+    );
     next();
   });
 }

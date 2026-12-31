@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="theme-color" content="#11253b">
+  <link rel="canonical" href="https://www.mvtfredericton.ca/gnb">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MVT Fredericton">
+  <meta property="og:title" content="Billion Dollar Blitz · Run as Sue Holt">
+  <meta property="og:description" content="How fast can you spend $1 billion? Race through Fredericton in this New Brunswick political satire.">
+  <meta property="og:url" content="https://www.mvtfredericton.ca/gnb">
+  <meta property="og:image" content="https://www.mvtfredericton.ca/blitz/sue-holt.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sue Holt holding a fan of bills outside the Legislature beside the Billion Dollar Blitz title.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Billion Dollar Blitz · Run as Sue Holt">
+  <meta name="twitter:description" content="How fast can you spend $1 billion? Race through Fredericton in this New Brunswick political satire.">
+  <meta name="twitter:image" content="https://www.mvtfredericton.ca/blitz/sue-holt.jpg">
+  <meta name="twitter:image:alt" content="Sue Holt holding a fan of bills outside the Legislature beside the Billion Dollar Blitz title.">
   <title>Billion Dollar Blitz · MVT Fredericton</title>
   <meta name="description" content="Play as Sue Holt in a fictional race to spend a billion dollars at the New Brunswick Legislature. An MVTF arcade satire.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='10' fill='%23ffcb26'/%3E%3Ctext x='13' y='39' font-family='sans-serif' font-weight='900' font-size='40'%3E%24%3C/text%3E%3C/svg%3E">
@@ -84,8 +100,19 @@
     <button class="gold" id="go"></button>
     <button class="back" id="menu">Title screen</button>
   </dialog>
+  <div id="retry" role="alert" hidden>
+    <h2>Game didn’t load</h2>
+    <p>In Facebook or Messenger, tap the ⋯ menu and open this page in your phone’s browser.</p>
+    <a href="/gnb">Try again</a>
+  </div>
   <noscript>Enable JavaScript to play Billion Dollar Blitz.</noscript>
 </main>
+<script>
+  // Also works when an embedded browser cannot download the module.
+  setTimeout(function () {
+    if (!document.querySelector('main[data-started]')) document.getElementById('retry').hidden = false;
+  }, 15000);
+</script>
 <script type="module" src="/src/blitz/main.ts"></script>
 </body>
 </html>

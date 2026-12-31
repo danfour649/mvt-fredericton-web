@@ -4,7 +4,7 @@ Play as Sue Holt in a timed race from the Legislature. The fastest run to spend 
 
 ## Run locally
 
-Run `npm ci`, then `npm run dev` and open `/blitz`. As with River Quest, Vite and Vercel serve both spellings with and without a trailing slash. The page has its own entry, stays out of the main navigation and sitemap, and requests no indexing.
+Run `npm ci`, then `npm run dev` and open `/gnb`. Share [mvtfredericton.ca/gnb](https://www.mvtfredericton.ca/gnb). Vite and Vercel also accept `/gnb/` and the original `/blitz` and `/blitz/` links. The page has its own entry, stays out of the main navigation and sitemap, and requests no indexing.
 
 For a standalone playtest, run `node tools/blitz-offline.mjs`. Open `dist/Billion-Dollar-Blitz.html` in a modern browser. An optional final argument sets the output path. Build the regular site first if using the same output folder, since Vite clears it. The file embeds the Three.js scene, Legislature, animated runner, fonts, portrait, notices and fallback images. It uses local sound effects and makes no network requests.
 
@@ -34,3 +34,13 @@ For a standalone playtest, run `node tools/blitz-offline.mjs`. Open `dist/Billio
 ## Asset checks
 
 [The runner passed the MVTF gate](blitz-qa/sue.json) with all 18,354 exported vertices weighted. Its two warnings concern split vertices at seams and hidden face pairs. [The existing Legislature report](blitz-qa/assembly.json) flags 24 separate window panes and overlapping surfaces in trim, metal, stone and roof sections. The game uses the original building mesh and recolours it at load time. Check the trim in street view when updating this asset.
+
+## Facebook and Messenger
+
+Share **https://www.mvtfredericton.ca/gnb**. The initial HTML exposes a single 1200 × 630 JPEG with the illustrated cover and title. The same card appears in the Open Graph and X metadata. Tracking parameters do not change the canonical link. The game measures the visible height when the in-app toolbar moves and keeps the map controls in place when Android enlarges the text. The pause menu can scroll. Switching away pauses the run. Restricted audio or storage still allows play. A failed or stalled model switches to the rendered board.
+
+With Playwright available, run these against a running Vite preview. Set CHROME_BIN to use an installed Chromium.
+
+- Run `node tools/blitz-layout.cjs` for the Android WebView simulation. It checks both screens at ten sizes, three text settings, a toolbar resize, pause and resume, and a touch round trip without WebGL, audio or storage.
+- Run `node tools/blitz-card.cjs` to re-render the JPEG from the title art. Rebuild after changing the image.
+- Both commands accept a complete URL as the first argument. For a device check, inspect the preview in a Facebook draft, open the game, collapse the toolbar, start a trip, switch apps and resume. No post is needed.

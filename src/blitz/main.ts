@@ -1,9 +1,11 @@
 import './style.css';
+import { watchViewport } from './viewport';
 import { City, pins, point, routes } from './city';
 import { BAND, GOAL, Run, dollars, stops, time } from './run';
 
 const el = <E extends HTMLElement = HTMLElement>(q: string) => document.querySelector<E>(q)!;
 const main = el('main');
+watchViewport();
 const run = new Run();
 const canvas = el<HTMLCanvasElement>('#world');
 const pov = el<HTMLInputElement>('#pov');
@@ -32,19 +34,24 @@ try {
 let context: AudioContext | undefined;
 function cue(hz: number, end = hz * 1.4) {
   if (muted || !window.AudioContext) return;
-  context ??= new AudioContext();
-  if (context.state === 'suspended') void context.resume().catch(() => {});
-  const t = context.currentTime;
-  const osc = context.createOscillator(),
-    gain = context.createGain();
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(hz, t);
-  osc.frequency.exponentialRampToValueAtTime(end, t + 0.13);
-  gain.gain.setValueAtTime(0.105, t);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
-  osc.connect(gain).connect(context.destination);
-  osc.start(t);
-  osc.stop(t + 0.2);
+  try {
+    context ??= new AudioContext();
+    if (context.state === 'suspended') void context.resume().catch(() => {});
+    const t = context.currentTime;
+    const osc = context.createOscillator(),
+      gain = context.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(hz, t);
+    osc.frequency.exponentialRampToValueAtTime(end, t + 0.13);
+    gain.gain.setValueAtTime(0.105, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+    osc.connect(gain).connect(context.destination);
+    osc.start(t);
+    osc.stop(t + 0.2);
+  } catch {
+    // In-app browsers can reject audio even on a tap. Keep the race playable.
+    context = undefined;
+  }
 }
 
 let city: City | undefined;
@@ -78,6 +85,12 @@ try {
 } catch {
   // On devices without WebGL the map is a still of the same board.
   flatMode();
+}
+// A stalled GLB request must not strand a run on an empty board.
+if (city) {
+  setTimeout(() => {
+    if (city && (canvas.dataset.loaded !== 'true' || canvas.dataset.runner !== 'ready')) flatMode();
+  }, 15000);
 }
 const labels = ['Home', 'Public workers', 'Teachers', 'Health care'];
 const keys = ['↩︎', '1', '2', '3'];
@@ -326,11 +339,13 @@ el('#sound').onclick = () => {
   cue(460);
 };
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && run.phase === 'playing') pause();
+  if (document.hidden) suspend();
 });
-window.addEventListener('blur', () => {
+function suspend() {
   if (run.phase === 'playing') pause();
-});
+}
+window.addEventListener('blur', suspend);
+window.addEventListener('pagehide', suspend);
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || dialog.open) return;
   if (e.repeat) {
@@ -383,3 +398,5 @@ function tick() {
   requestAnimationFrame(tick);
 }
 tick();
+main.dataset.started = 'true';
+el('#retry').hidden = true;
