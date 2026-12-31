@@ -1,1 +1,39 @@
-{"redirects":[{"destination":"/3d/","permanent":true,"source":"/bambam"},{"destination":"/3d/","permanent":true,"source":"/bambam/"},{"destination":"/3d/:path*","permanent":true,"source":"/bambam/:path*"}],"rewrites":[{"source":"/riverquest","destination":"/riverquest/index.html"}]}
+{
+    "redirects": [
+        {
+            "destination": "/3d/",
+            "permanent": true,
+            "source": "/bambam"
+        },
+        {
+            "destination": "/3d/",
+            "permanent": true,
+            "source": "/bambam/"
+        },
+        {
+            "destination": "/3d/:path*",
+            "permanent": true,
+            "source": "/bambam/:path*"
+        },
+        {
+            "destination": "/3d/",
+            "permanent": true,
+            "source": "/mvtfrob"
+        },
+        {
+            "destination": "/3d/",
+            "permanent": true,
+            "source": "/mvtfrob/"
+        }
+    ],
+    "rewrites": [
+        {
+            "destination": "/riverquest/index.html",
+            "source": "/riverquest"
+        },
+        {
+            "destination": "/3d/index.html",
+            "source": "/(.*)"
+        }
+    ]
+}
