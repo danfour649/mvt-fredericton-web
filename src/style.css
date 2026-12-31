@@ -770,7 +770,7 @@ body.car-burning #ctl-buttons [data-action="interact"] {
   /* Bottom lines at desktop reading size: the corner credit and the
      pager (brief, objective, its header chip line and the parked
      PAGER button) grow from their 10–12.5px phone sizes. */
-  #credit { font-size: 12.5px; left: 12px; bottom: 10px; }
+  #credit { font-size: 14px; left: 12px; bottom: 12px; }
   #pager { max-width: min(400px, calc(100vw - 20px)); padding: 10px 13px 11px; }
   #pager .pager-head { font-size: calc(11.5px * var(--hud-k, 1)); }
   #hud-brief, #hud-objective { font-size: calc(14.5px * var(--hud-k, 1)); }
