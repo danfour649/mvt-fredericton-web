@@ -4,7 +4,7 @@ import { clamp, type Fishing } from './fishing';
 import { packaging } from './packaging';
 
 // Optional intermission. Only reached by players who enable the 19+ mode.
-export function intermission(scene: T.Scene) {
+export function intermission(scene: T.Object3D) {
   const { add, box, finish } = forms();
   const can = new T.Group(),
     pack = new T.Group(),

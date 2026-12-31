@@ -194,7 +194,7 @@ export function setupAudio() {
     if (changed) {
       if (game.phase === 'wait') play('plop', 1.1 - game.level * 0.08);
       if (game.phase === 'strike') play('strike');
-      if (game.phase === 'raid') play(game.level === 2 ? 'bear' : 'eagle');
+      if (game.phase === 'raid') play(game.level === 4 ? 'splash' : game.level === 2 ? 'bear' : 'eagle');
       if (game.phase === 'land') play('splash');
       if (game.phase === 'lost' && game.tension >= 1) play('snap');
       if (game.phase === 'toast') play(game.beer ? 'drink' : 'inhale');

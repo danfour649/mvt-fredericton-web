@@ -148,7 +148,8 @@ function trawler(parent: T.Object3D) {
       [s * 1.42, 0.69, -0.58],
       [s * 1.42, 0.72, 1.7],
     ]);
-    // Outriggers, spare rod and line guides.
+    // Stow the spare on the left to keep the shark and orca in view.
+    if (s > 0) continue;
     tube(steel, 0.049, [
       [s * 1.07, 0.42, -0.7],
       [s * 1.18, 0.85, -0.64],
@@ -188,14 +189,12 @@ function trawler(parent: T.Object3D) {
 export function waterHeight(level: number) {
   return level === 2 ? 0.61 : level === 3 ? -0.078 : -0.3;
 }
-export function settings(scene: T.Scene) {
+export function settings(scene: T.Scene, deck: T.Group) {
   const pier = new T.Group();
   scene.add(pier);
   dock(pier);
-  const craft = new T.Group();
-  scene.add(craft);
-  const red = canoe(craft),
-    boat = trawler(craft);
+  const red = canoe(deck),
+    boat = trawler(deck);
   const stones = forms();
   for (let i = 0; i < 15; i++) {
     const x = (i % 2 ? -1 : 1) * (0.96 + (i % 5) * 0.62);
@@ -225,9 +224,6 @@ export function settings(scene: T.Scene) {
     rock.visible = level === 2;
     red.visible = level === 3;
     boat.visible = level === 4;
-    craft.rotation.z = Math.sin(t * 1.53) * 0.013;
-    craft.rotation.x = Math.cos(t * 1.86) * 0.01;
-    craft.position.y = 0.014 * Math.sin(t * 1.84);
     ripples.forEach((m, i) => {
       m.visible = level >= 2;
       const p = (i / 5 + t * 0.42) % 1;
@@ -342,7 +338,7 @@ export function wildlife(scene: T.Scene) {
     const animal = isBear ? bruin.group : bird.group;
     bruin.group.visible = isBear;
     bird.group.visible = !isBear && phase !== 'break' && phase !== 'toast';
-    if (phase === 'break' || phase === 'toast' || game.dining) {
+    if (level === 4 || phase === 'break' || phase === 'toast' || game.dining) {
       bird.group.visible = bruin.group.visible = false;
       return;
     }

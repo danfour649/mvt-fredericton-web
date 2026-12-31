@@ -162,7 +162,11 @@ function interrupted(e: PointerEvent) {
 window.addEventListener('pointercancel', interrupted);
 play.addEventListener('lostpointercapture', interrupted);
 window.addEventListener('keydown', (e) => {
-  if (blocked() || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (blocked() || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.repeat) {
+    if (e.code === key) e.preventDefault();
+    return;
+  }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     game.aimAt(game.aimX + (e.key === 'ArrowLeft' ? -0.025 : 0.025));
     return;
@@ -174,6 +178,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code !== 'Space' && e.code !== 'KeyT' && !(e.key === 'Enter' && e.target === play)) return;
   if (
     e.code === 'Space' &&
+    game.phase !== 'raid' &&
     e.target instanceof HTMLButtonElement &&
     e.target !== play &&
     e.target.matches(':focus-visible')
@@ -183,7 +188,7 @@ window.addEventListener('keydown', (e) => {
   if (key || pointer !== null || play.disabled) return;
   if (showChoice()) return;
   key = e.code;
-  game.press();
+  game.press(true);
 });
 window.addEventListener('keyup', (e) => {
   if (key !== e.code) return;
@@ -237,12 +242,16 @@ function updateHud() {
     case 'release':
       if (game.slipped) msg = 'Fish got free · Points kept';
       break;
-    case 'raid':
-      msg = game.predator + (game.canDefend ? ' · Tap now!' : ' · Tap in green');
+    case 'raid': {
+      const action = game.keyboard
+        ? (held ? 'Release' : 'Press') + ' ' + (key || 'Space').replace('KeyT', 'T')
+        : 'Tap';
+      msg = game.predator + ' · ' + action + (game.canDefend ? ' now!' : ' in green');
       progress = age / game.raidWindow;
       break;
+    }
     case 'stolen':
-      msg = game.predator + ' got away!';
+      msg = game.predator + ' took the fish!';
       break;
     case 'break':
       msg = game.brand + ' · Tap in green';

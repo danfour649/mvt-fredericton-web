@@ -144,6 +144,12 @@ export class Fishing {
   risePower = 0.55;
   defended = false;
   fightTime = 0;
+  reeling = 0;
+  crank = 0;
+  get stroke() {
+    return this.fightTime * (3.95 - this.level * 0.24);
+  }
+  keyboard = false;
   private attacked = false;
   private easing = false;
   windup = 0;
@@ -161,12 +167,12 @@ export class Fishing {
     return 0.5 - 0.5 * Math.cos(this.age * 3.6);
   }
   get predator() {
-    return this.level === 2 ? 'Black bear' : 'Bald eagle';
+    return this.level === lastLevel ? 'Orca' : this.level === 2 ? 'Black bear' : 'Bald eagle';
   }
   // One chance to pull away as the animal reaches the line.
   raidCenter = 0.63;
   get raidRadius() {
-    return 0.2 - 0.022 * this.level;
+    return Math.min(1 - this.raidCenter, 0.2 - 0.022 * this.level + (this.keyboard ? 0.08 : 0));
   }
   get canDefend() {
     return Math.abs(this.age / this.raidWindow - this.raidCenter) <= this.raidRadius;
@@ -261,8 +267,16 @@ export class Fishing {
     this.phase = phase;
   }
 
-  press() {
+  private saveFish() {
+    this.defended = true;
+    this.tension = 0.43;
+    this.enter('fight');
+  }
+
+  press(keyboard = false) {
     if (this.held) return;
+    // Keep the timing band fixed for the whole encounter.
+    if (this.phase !== 'raid') this.keyboard = keyboard;
     this.held = true;
     switch (this.phase) {
       case 'ready':
@@ -277,6 +291,7 @@ export class Fishing {
         this.fail('Too soon! Wait for the dip.');
         break;
       case 'strike':
+        this.reeling = this.crank = 0;
         this.tension = 0.37;
         this.runOffset = Math.random() * 0.55;
         this.attackAt = this.castLength * (0.35 + 0.25 * Math.random());
@@ -290,9 +305,7 @@ export class Fishing {
           this.enter('stolen');
           break;
         }
-        this.defended = true;
-        this.tension = 0.43;
-        this.enter('fight');
+        this.saveFish();
         break;
       case 'break':
         this.timed = Math.abs(this.marker - 0.5) < 0.15;
@@ -306,6 +319,10 @@ export class Fishing {
   }
 
   lift(cancel = false) {
+    // If the reel key was already down, its release is a deliberate edge.
+    // Blur, pause and pointer cancellation never count as a defence.
+    if (this.held && this.keyboard && !cancel && this.phase === 'raid' && this.canDefend)
+      this.saveFish();
     this.held = false;
     if (this.phase !== 'aim') return;
     if (cancel) return this.enter('ready');
@@ -359,6 +376,9 @@ export class Fishing {
       case 'fight': {
         this.fightTime += dt;
         const run = this.running;
+        this.reeling += (Number(this.held) - this.reeling) * (1 - Math.exp(-dt * 9));
+        // Wind faster on the downstroke, slower while lifting against the fish.
+        this.crank += dt * this.reeling * (run ? 3.7 : 8.4 - 4.6 * Math.sin(this.stroke));
         const difficulty = this.level / lastLevel;
         const pull = this.held
           ? run
