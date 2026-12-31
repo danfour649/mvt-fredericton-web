@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#11253b">
+  <link rel="canonical" href="https://www.mvtfredericton.ca/gnb">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MVT Fredericton">
+  <meta property="og:title" content="Billion Dollar Blitz · Run as Sue Holt">
+  <meta property="og:description" content="How fast can you spend $1 billion? Race through Fredericton in this New Brunswick political satire.">
+  <meta property="og:url" content="https://www.mvtfredericton.ca/gnb">
+  <meta property="og:image" content="https://www.mvtfredericton.ca/blitz/sue-holt.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sue Holt holding a fan of bills outside the Legislature beside the Billion Dollar Blitz title.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Billion Dollar Blitz · Run as Sue Holt">
+  <meta name="twitter:description" content="How fast can you spend $1 billion? Race through Fredericton in this New Brunswick political satire.">
+  <meta name="twitter:image" content="https://www.mvtfredericton.ca/blitz/sue-holt.jpg">
+  <meta name="twitter:image:alt" content="Sue Holt holding a fan of bills outside the Legislature beside the Billion Dollar Blitz title.">
+  <title>Billion Dollar Blitz · MVT Fredericton</title>
+  <meta name="description" content="Play as Sue Holt in a fictional race to spend a billion dollars at the New Brunswick Legislature. An MVTF arcade satire.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='10' fill='%23ffcb26'/%3E%3Ctext x='13' y='39' font-family='sans-serif' font-weight='900' font-size='40'%3E%24%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="leaf" viewBox="0 0 100 100"><path fill="currentColor" stroke="none" d="M48 97l1-21-30 4 3-10L1 52l7-4-4-17 16 4 4-8 13 15-6-32 10 6L50 0l9 16 10-6-6 32 13-15 4 8 16-4-4 17 7 4-21 18 3 10-30-4 2 21z"/></symbol>
+  <symbol id="volume" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1.2" d="M2 9h4l6-5v16l-6-5H2z"/><path d="M16 8q3.5 4 0 8m3-11q6 7 0 14"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1.2" d="M2 9h4l6-5v16l-6-5H2z"/><path d="M16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="question" viewBox="0 0 24 24"><path stroke-width="3.2" d="M7 8a5 4.5 0 1 1 8.5 3.3c-2.5 1.7-3.5 1.6-3.5 4M12 20v.1"/></symbol>
+  <symbol id="trophy" viewBox="0 0 24 24"><path d="M7 3h10v5q0 7-5 7T7 8zM7 5H2q0 7 6 7m9-7h5q0 7-6 7m-4 3v5m-5 1h10"/><path stroke="none" fill="currentColor" d="M7 3h10v5q0 7-5 7T7 8z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M8 5v14m8-14v14"/></symbol>
+  <symbol id="stopwatch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M10 1h4m-2 0v4m0 4v5l3 2m4-9 2-2"/></symbol>
+</svg>
+<main data-phase="ready">
+  <div class="rays"></div>
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div class="shade"></div>
+  <header>
+    <div class="brand" aria-label="MVT Fredericton">
+      <b>MVTF</b><small>FREDERICTON</small>
+    </div>
+    <div class="tools">
+      <button class="round" id="sound" aria-label="Mute sound effects"><svg><use href="#volume"/></svg></button>
+      <button class="round" id="help" aria-label="How to play" aria-haspopup="dialog"><svg><use href="#question"/></svg></button>
+    </div>
+  </header>
+  <section id="cover" aria-label="Billion Dollar Blitz">
+    <div class="character"><img src="/blitz/sue.webp" alt="Illustrated portrait of Sue Holt with a budget folder and a fan of fictional bills." draggable="false">
+      <div class="name"><svg><use href="#leaf"/></svg>SUE HOLT</div>
+    </div>
+    <div class="intro">
+      <h1 aria-label="Billion Dollar Blitz">
+        <span class="top" data-word="BILLION DOLLAR">BILLION DOLLAR</span>
+        <span class="big" data-word="BLITZ">BLITZ</span>
+      </h1>
+      <p>Spend <strong>$1 billion</strong> as fast as you can!</p>
+      <button class="gold" id="start"><svg><use href="#play"/></svg>Start run</button>
+      <div class="best"><svg><use href="#trophy"/></svg>Best time <output id="record">—</output></div>
+    </div>
+  </section>
+  <section id="session" aria-label="Spending round" hidden>
+    <div class="bar">
+      <button class="face" id="track" aria-label="Follow Sue while running" title="Follow Sue (F)" aria-pressed="false"><img src="/blitz/sue.webp" alt="Sue Holt" draggable="false"></button>
+      <div class="budget"><small>Money spent</small><b id="cash"></b><div class="track"><i></i></div></div>
+      <div class="timer"><small><svg><use href="#stopwatch"/></svg> Time</small><b id="clock"></b></div>
+    </div>
+    <div class="pins" id="pins" aria-label="Run to a building"></div>
+    <button id="view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 6h13v12H2zM15 10l7-4v12l-7-4Z"/></svg>Street view</button>
+    <div id="feedback" role="status"></div>
+    <div class="desk">
+      <div class="info"><h2 id="prompt"></h2><p id="detail"></p></div>
+      <div id="actions">
+        <div id="shortcuts" aria-label="Choose a destination"></div>
+        <div id="meter" hidden><i></i><strong>SPRINT</strong></div>
+        <button class="gold" id="action" hidden></button>
+      </div>
+    </div>
+  </section>
+  <div class="legal">Political satire</div>
+  <dialog aria-labelledby="heading">
+    <h2 id="heading"></h2>
+    <div id="rules">
+      <p>Run as <b>Sue Holt</b>. Spend <b>$1 billion</b> in the shortest time.</p>
+      <ol>
+        <li>Tap a building or press <b>1, 2 or 3</b>. Chancery Place pays for public workers, Place 2000 for teachers and Chalmers Hospital for health care.</li>
+        <li>Tap <b>Sprint</b> or press <b>Space</b> in the green zone to run faster. You get one try each way.</li>
+        <li>Tap <b>Run back</b> or press <b>Space</b> at the stop. Money counts when you get back to the Legislature.</li>
+      </ol>
+      <label><input type="checkbox" id="follow"> Follow Sue up close on runs (F or tap her portrait)</label>
+      <label><input type="checkbox" id="pov"> See through Sue’s eyes while running (C)</label>
+      <label><input type="checkbox" id="props"> Show wine and slim cigarettes on the map (19+)</label>
+      <small>Fictional spending and jokes. <a href="/blitz/credits.txt" target="_blank" rel="noopener">Art &amp; credits</a></small>
+    </div>
+    <div id="summary" hidden><strong></strong><p></p><div id="receipt"></div><small></small><details><summary>Question period · All the jokes from your run</summary><div id="lines"></div></details></div>
+    <button class="gold" id="go"></button>
+    <button class="back" id="menu">Title screen</button>
+  </dialog>
+  <div id="retry" role="alert" hidden>
+    <h2>Game didn’t load</h2>
+    <p>In Facebook or Messenger, tap the ⋯ menu and open this page in your phone’s browser.</p>
+    <a href="/gnb">Try again</a>
+  </div>
+  <noscript>Enable JavaScript to play Billion Dollar Blitz.</noscript>
+</main>
+<script>
+  // Also works when an embedded browser cannot download the module.
+  setTimeout(function () {
+    if (!document.querySelector('main[data-started]')) document.getElementById('retry').hidden = false;
+  }, 15000);
+</script>
+<script type="module" src="/src/blitz/main.ts"></script>
+</body>
+</html>

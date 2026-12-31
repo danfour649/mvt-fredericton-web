@@ -28,6 +28,22 @@
     ],
     "rewrites": [
         {
+            "destination": "/blitz/index.html",
+            "source": "/gnb"
+        },
+        {
+            "destination": "/blitz/index.html",
+            "source": "/gnb/"
+        },
+        {
+            "destination": "/blitz/index.html",
+            "source": "/blitz"
+        },
+        {
+            "destination": "/blitz/index.html",
+            "source": "/blitz/"
+        },
+        {
             "destination": "/riverquest/index.html",
             "source": "/riverquest"
         },

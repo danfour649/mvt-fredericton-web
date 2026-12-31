@@ -131,3 +131,61 @@ test('River Quest ships five printable recipes with meal photos', () => {
     assert.ok(bytes.includes('/Subtype /Image'));
   }
 });
+
+test('Blitz ships independently and the main game does not preload it', () => {
+  const html = readFileSync(join(dist, 'blitz/index.html'), 'utf8');
+  assert.match(html, /name="robots" content="noindex/);
+  const script = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
+  assert.ok(script && existsSync(join(dist, script)));
+  const main = readFileSync(join(dist, 'index.html'), 'utf8');
+  assert.ok(!main.includes(script));
+  assert.doesNotMatch(main + readFileSync(join(dist, 'sitemap.xml'), 'utf8'), /\/(?:blitz|gnb)/);
+  assert.ok(html.includes('rel="canonical" href="https://www.mvtfredericton.ca/gnb"'));
+  const { rewrites } = JSON.parse(readFileSync(join(dist, '..', 'vercel.json'), 'utf8'));
+  for (const path of ['/gnb', '/gnb/', '/blitz', '/blitz/']) {
+    const rule = rewrites.find(({ source }) => source === path || source === '/(.*)');
+    assert.equal(rule?.destination, '/blitz/index.html');
+  }
+  for (const f of [
+    'sue.webp',
+    'runner.png',
+    'sue.glb',
+    'scene.webp',
+    'board.webp',
+    'assembly.glb',
+    'credits.txt',
+  ]) {
+    assert.ok(statSync(join(dist, 'blitz', f)).size > 1000);
+  }
+});
+
+test('Blitz shares a single static preview on Facebook, Messenger and X', () => {
+  const head = readFileSync(join(dist, 'blitz/index.html'), 'utf8').split('</head>')[0];
+  const image = 'https://www.mvtfredericton.ca/blitz/sue-holt.jpg';
+  assert.equal(head.match(/property="og:image"/g)?.length, 1);
+  assert.ok(head.includes('property="og:url" content="https://www.mvtfredericton.ca/gnb"'));
+  assert.ok(head.includes('property="og:image" content="' + image + '"'));
+  assert.ok(head.includes('name="twitter:image" content="' + image + '"'));
+  assert.match(head, /property="og:image:alt" content="Sue Holt/);
+  assert.match(head, /property="og:image:width" content="1200"/);
+  assert.match(head, /property="og:image:height" content="630"/);
+  const jpeg = readFileSync(join(dist, new URL(image).pathname));
+  assert.equal(jpeg.readUInt16BE(0), 0xffd8);
+  assert.ok(jpeg.length < 1_000_000);
+});
+
+test('Blitz runner carries a skinned mesh and both looping poses', () => {
+  const bytes = readFileSync(join(dist, 'blitz/sue.glb'));
+  assert.equal(bytes.toString('ascii', 0, 4), 'glTF');
+  assert.equal(bytes.readUInt32LE(8), bytes.length);
+  const model = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
+  const actor = model.nodes.find((n) => n.skin !== undefined && n.mesh !== undefined);
+  assert.ok(actor);
+  const joints = model.skins[actor.skin].joints;
+  const primitive = model.meshes[actor.mesh].primitives[0];
+  for (const key of ['JOINTS_0', 'WEIGHTS_0', 'COLOR_0']) assert.ok(key in primitive.attributes);
+  for (const name of ['Idle', 'Run']) {
+    const clip = model.animations.find((a) => a.name === name);
+    assert.ok(clip?.channels.some((c) => joints.includes(c.target.node) && c.target.path === 'rotation'));
+  }
+});

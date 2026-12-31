@@ -1,0 +1,1450 @@
+{
+  "pass": false,
+  "asset": "public/blitz/assembly.glb",
+  "excluded_objects": [],
+  "upstream": {
+    "ok": true,
+    "pass": false,
+    "errors": [
+      "z-fighting: Trim_StoneTrim (267 overlapping coplanar tri pairs)",
+      "z-fighting: Detail_Iron (52 overlapping coplanar tri pairs)",
+      "z-fighting: Portico_StoneTrim (19 overlapping coplanar tri pairs)",
+      "z-fighting: Statue_Iron (8 overlapping coplanar tri pairs)",
+      "z-fighting: Roofs_Slate (1 overlapping coplanar tri pairs)",
+      "floating/detached part in Glazing_Glass (8 verts at [20.42, 2.1, 13.666])",
+      "floating/detached part in Glazing_Glass (8 verts at [20.42, -1.7, 13.666])",
+      "floating/detached part in Glazing_Glass (8 verts at [20.42, -5.5, 13.666])",
+      "floating/detached part in Glazing_Glass (8 verts at [20.42, -9.3, 13.666])",
+      "floating/detached part in Glazing_Glass (8 verts at [20.42, -13.1, 13.666])",
+      "floating/detached part in Glazing_Glass (8 verts at [-14.4, -0.48, 13.666])",
+      "floating/detached part in Glazing_Glass (8 verts at [-18.0, -0.48, 13.666])",
+      "floating/detached part in Glazing_Glass (8 verts at [22.02, -17.658, 13.961])",
+      "floating/detached part in Glazing_Glass (8 verts at [22.02, -19.242, 13.961])",
+      "floating/detached part in Glazing_Glass (8 verts at [-17.558, -21.52, 13.961])",
+      "floating/detached part in Glazing_Glass (9 verts at [2.282, -6.818, 22.525])",
+      "floating/detached part in Glazing_Glass (9 verts at [0.0, -5.873, 22.525])",
+      "floating/detached part in Glazing_Glass (9 verts at [-2.282, -6.818, 22.525])",
+      "floating/detached part in Glazing_Glass (9 verts at [-2.282, -11.382, 22.525])",
+      "floating/detached part in Glazing_Glass (9 verts at [3.227, -9.1, 22.525])",
+      "floating/detached part in Glazing_Glass (8 verts at [-1.6, 21.52, 11.816])",
+      "floating/detached part in Glazing_Glass (8 verts at [-4.35, 21.52, 11.816])",
+      "floating/detached part in Glazing_Glass (8 verts at [-7.1, 21.52, 11.816])",
+      "floating/detached part in Glazing_Glass (8 verts at [-9.85, 21.52, 11.816])",
+      "floating/detached part in Glazing_Glass (8 verts at [-12.6, 21.52, 11.816])",
+      "floating/detached part in Glazing_Glass (9 verts at [-17.078, 17.329, 4.6])",
+      "floating/detached part in Glazing_Glass (9 verts at [-18.04, 15.1, 4.6])",
+      "floating/detached part in Glazing_Glass (9 verts at [-17.077, 12.92, 4.6])",
+      "floating/detached part in Glazing_Glass (9 verts at [-15.55, 12.06, 4.6])"
+    ],
+    "warnings": [
+      "Detail_Iron: duplicate verts=312 loose verts=0",
+      "Detail_SashDark: duplicate verts=2928 loose verts=0",
+      "Detail_StoneTrim: duplicate verts=216 loose verts=0",
+      "Dome_CupolaTrim: duplicate verts=360 loose verts=0",
+      "Dome_DomeMetal: duplicate verts=264 loose verts=0",
+      "Dome_DormerDark: duplicate verts=40 loose verts=0",
+      "Dome_Iron: duplicate verts=57 loose verts=0",
+      "Dome_Slate: duplicate verts=12 loose verts=0",
+      "Dome_StoneTrim: duplicate verts=12 loose verts=0",
+      "Dormers_DormerDark: duplicate verts=288 loose verts=0",
+      "Dormers_Sandstone: duplicate verts=48 loose verts=0",
+      "Dormers_Slate: duplicate verts=56 loose verts=0",
+      "Portico_Granite: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Portico_Granite: duplicate verts=144 loose verts=0",
+      "Portico_StoneTrim: duplicate verts=432 loose verts=0",
+      "Roofs_FlatRoof: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Roofs_FlatRoof: duplicate verts=24 loose verts=0",
+      "Roofs_Slate: duplicate verts=65 loose verts=0",
+      "Statue_Iron: duplicate verts=60 loose verts=0",
+      "Statue_Statue: duplicate verts=66 loose verts=0",
+      "Statue_StoneTrim: duplicate verts=12 loose verts=0",
+      "Trim_StoneTrim: duplicate verts=6572 loose verts=0",
+      "Walls_Granite: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Walls_Granite: duplicate verts=84 loose verts=0",
+      "Walls_Rusticated: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Walls_Rusticated: duplicate verts=40 loose verts=0",
+      "Walls_Sandstone: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "Walls_Sandstone: duplicate verts=116 loose verts=0",
+      "hidden back-to-back faces: Detail_SashDark<->Glazing_Glass (984 pairs) - delete to save tris",
+      "hidden back-to-back faces: Trim_StoneTrim (523 pairs) - delete to save tris",
+      "hidden back-to-back faces: Detail_SashDark<->Trim_StoneTrim (486 pairs) - delete to save tris",
+      "hidden back-to-back faces: Trim_StoneTrim<->Walls_Sandstone (466 pairs) - delete to save tris",
+      "hidden back-to-back faces: Trim_StoneTrim<->Walls_Rusticated (225 pairs) - delete to save tris",
+      "hidden back-to-back faces: Portico_StoneTrim (207 pairs) - delete to save tris",
+      "hidden back-to-back faces: Dome_DomeMetal (189 pairs) - delete to save tris",
+      "hidden back-to-back faces: Detail_StoneTrim<->Portico_StoneTrim (112 pairs) - delete to save tris",
+      "hidden back-to-back faces: Portico_Granite (84 pairs) - delete to save tris",
+      "hidden back-to-back faces: Dome_CupolaTrim<->Dome_DomeMetal (82 pairs) - delete to save tris",
+      "hidden back-to-back faces: Dome_CupolaTrim (80 pairs) - delete to save tris",
+      "hidden back-to-back faces: Walls_Sandstone (54 pairs) - delete to save tris",
+      "hidden back-to-back faces: Dome_CupolaTrim<->Dome_StoneTrim (32 pairs) - delete to save tris",
+      "hidden back-to-back faces: Detail_Iron<->Roofs_FlatRoof (28 pairs) - delete to save tris",
+      "hidden back-to-back faces: Roofs_FlatRoof<->Trim_StoneTrim (26 pairs) - delete to save tris",
+      "hidden back-to-back faces: Dome_CupolaTrim<->Dome_DormerDark (22 pairs) - delete to save tris",
+      "hidden back-to-back faces: Dormers_Sandstone<->Trim_StoneTrim (21 pairs) - delete to save tris",
+      "hidden back-to-back faces: Portico_Granite<->Portico_StoneTrim (20 pairs) - delete to save tris",
+      "hidden back-to-back faces: Portico_StoneTrim<->Walls_Rusticated (16 pairs) - delete to save tris",
+      "hidden back-to-back faces: Walls_Rusticated<->Walls_Sandstone (12 pairs) - delete to save tris",
+      "21 parts fully enclosed, not touching (eyes/internals?): ['Glazing_Glass', 'Glazing_Glass', 'Glazing_Glass', 'Glazing_Glass', 'Glazing_Glass']"
+    ],
+    "ground_z": 0.0,
+    "zfighting": [
+      {
+        "where": "Trim_StoneTrim",
+        "tri_pairs": 267
+      },
+      {
+        "where": "Detail_Iron",
+        "tri_pairs": 52
+      },
+      {
+        "where": "Portico_StoneTrim",
+        "tri_pairs": 19
+      },
+      {
+        "where": "Statue_Iron",
+        "tri_pairs": 8
+      },
+      {
+        "where": "Roofs_Slate",
+        "tri_pairs": 1
+      }
+    ],
+    "floating": [
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          20.42,
+          2.1,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          20.42,
+          -1.7,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          20.42,
+          -5.5,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          20.42,
+          -9.3,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          20.42,
+          -13.1,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -14.4,
+          -0.48,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -18.0,
+          -0.48,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          22.02,
+          -17.658,
+          13.961
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          22.02,
+          -19.242,
+          13.961
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -17.558,
+          -21.52,
+          13.961
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 9,
+        "center": [
+          2.282,
+          -6.818,
+          22.525
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 9,
+        "center": [
+          0.0,
+          -5.873,
+          22.525
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 9,
+        "center": [
+          -2.282,
+          -6.818,
+          22.525
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 9,
+        "center": [
+          -2.282,
+          -11.382,
+          22.525
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 9,
+        "center": [
+          3.227,
+          -9.1,
+          22.525
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -1.6,
+          21.52,
+          11.816
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -4.35,
+          21.52,
+          11.816
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -7.1,
+          21.52,
+          11.816
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -9.85,
+          21.52,
+          11.816
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -12.6,
+          21.52,
+          11.816
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 9,
+        "center": [
+          -17.078,
+          17.329,
+          4.6
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 9,
+        "center": [
+          -18.04,
+          15.1,
+          4.6
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 9,
+        "center": [
+          -17.077,
+          12.92,
+          4.6
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 9,
+        "center": [
+          -15.55,
+          12.06,
+          4.6
+        ]
+      }
+    ],
+    "back_to_back": [
+      {
+        "where": "Detail_SashDark<->Glazing_Glass",
+        "tri_pairs": 984
+      },
+      {
+        "where": "Trim_StoneTrim",
+        "tri_pairs": 523
+      },
+      {
+        "where": "Detail_SashDark<->Trim_StoneTrim",
+        "tri_pairs": 486
+      },
+      {
+        "where": "Trim_StoneTrim<->Walls_Sandstone",
+        "tri_pairs": 466
+      },
+      {
+        "where": "Trim_StoneTrim<->Walls_Rusticated",
+        "tri_pairs": 225
+      },
+      {
+        "where": "Portico_StoneTrim",
+        "tri_pairs": 207
+      },
+      {
+        "where": "Dome_DomeMetal",
+        "tri_pairs": 189
+      },
+      {
+        "where": "Detail_StoneTrim<->Portico_StoneTrim",
+        "tri_pairs": 112
+      },
+      {
+        "where": "Portico_Granite",
+        "tri_pairs": 84
+      },
+      {
+        "where": "Dome_CupolaTrim<->Dome_DomeMetal",
+        "tri_pairs": 82
+      },
+      {
+        "where": "Dome_CupolaTrim",
+        "tri_pairs": 80
+      },
+      {
+        "where": "Walls_Sandstone",
+        "tri_pairs": 54
+      },
+      {
+        "where": "Dome_CupolaTrim<->Dome_StoneTrim",
+        "tri_pairs": 32
+      },
+      {
+        "where": "Detail_Iron<->Roofs_FlatRoof",
+        "tri_pairs": 28
+      },
+      {
+        "where": "Roofs_FlatRoof<->Trim_StoneTrim",
+        "tri_pairs": 26
+      },
+      {
+        "where": "Dome_CupolaTrim<->Dome_DormerDark",
+        "tri_pairs": 22
+      },
+      {
+        "where": "Dormers_Sandstone<->Trim_StoneTrim",
+        "tri_pairs": 21
+      },
+      {
+        "where": "Portico_Granite<->Portico_StoneTrim",
+        "tri_pairs": 20
+      },
+      {
+        "where": "Portico_StoneTrim<->Walls_Rusticated",
+        "tri_pairs": 16
+      },
+      {
+        "where": "Walls_Rusticated<->Walls_Sandstone",
+        "tri_pairs": 12
+      }
+    ],
+    "enclosed": [
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          13.45,
+          -19.82,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -6.0,
+          -19.82,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          10.97,
+          -19.82,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -8.48,
+          -19.82,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          8.49,
+          -19.82,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -10.96,
+          -19.82,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          6.01,
+          -19.82,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -13.44,
+          -19.82,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -20.42,
+          -2.5,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -20.42,
+          -6.2,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -20.42,
+          -9.9,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -20.42,
+          -13.6,
+          13.666
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          19.142,
+          -21.52,
+          13.961
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          17.558,
+          -21.52,
+          13.961
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -19.142,
+          -21.52,
+          13.961
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -22.02,
+          -17.658,
+          13.961
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 8,
+        "center": [
+          -22.02,
+          -19.242,
+          13.961
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 9,
+        "center": [
+          -3.227,
+          -9.1,
+          22.525
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 9,
+        "center": [
+          0.0,
+          -12.327,
+          22.525
+        ]
+      },
+      {
+        "object": "Glazing_Glass",
+        "island_verts": 9,
+        "center": [
+          2.282,
+          -11.382,
+          22.525
+        ]
+      },
+      {
+        "object": "Trim_StoneTrim",
+        "island_verts": 12,
+        "center": [
+          0.0,
+          -20.78,
+          17.5
+        ]
+      }
+    ],
+    "objects": {
+      "Detail_Iron": {
+        "verts": 624,
+        "faces": 312,
+        "tris": 312,
+        "ngons": 0,
+        "boundary_edges": 624,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 312,
+        "islands": 156,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Detail_SashDark": {
+        "verts": 5856,
+        "faces": 2928,
+        "tris": 2928,
+        "ngons": 0,
+        "boundary_edges": 5856,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 2928,
+        "islands": 1464,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Detail_StoneTrim": {
+        "verts": 432,
+        "faces": 216,
+        "tris": 216,
+        "ngons": 0,
+        "boundary_edges": 432,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 216,
+        "islands": 108,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Dome_CupolaTrim": {
+        "verts": 720,
+        "faces": 404,
+        "tris": 404,
+        "ngons": 0,
+        "boundary_edges": 720,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 360,
+        "islands": 158,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Dome_DomeMetal": {
+        "verts": 528,
+        "faces": 328,
+        "tris": 328,
+        "ngons": 0,
+        "boundary_edges": 528,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 264,
+        "islands": 100,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Dome_DormerDark": {
+        "verts": 80,
+        "faces": 44,
+        "tris": 44,
+        "ngons": 0,
+        "boundary_edges": 80,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 40,
+        "islands": 18,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Dome_Iron": {
+        "verts": 114,
+        "faces": 52,
+        "tris": 52,
+        "ngons": 0,
+        "boundary_edges": 114,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 57,
+        "islands": 31,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Dome_Slate": {
+        "verts": 24,
+        "faces": 12,
+        "tris": 12,
+        "ngons": 0,
+        "boundary_edges": 24,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 12,
+        "islands": 6,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Dome_StoneTrim": {
+        "verts": 24,
+        "faces": 12,
+        "tris": 12,
+        "ngons": 0,
+        "boundary_edges": 24,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 12,
+        "islands": 6,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Dormers_DormerDark": {
+        "verts": 648,
+        "faces": 312,
+        "tris": 312,
+        "ngons": 0,
+        "boundary_edges": 648,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 288,
+        "islands": 168,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Dormers_Sandstone": {
+        "verts": 96,
+        "faces": 48,
+        "tris": 48,
+        "ngons": 0,
+        "boundary_edges": 96,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 48,
+        "islands": 24,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Dormers_Slate": {
+        "verts": 224,
+        "faces": 112,
+        "tris": 112,
+        "ngons": 0,
+        "boundary_edges": 224,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 56,
+        "islands": 56,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Dormers_StoneTrim": {
+        "verts": 12,
+        "faces": 4,
+        "tris": 4,
+        "ngons": 0,
+        "boundary_edges": 12,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 4,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Glazing_DoorOak": {
+        "verts": 4,
+        "faces": 2,
+        "tris": 2,
+        "ngons": 0,
+        "boundary_edges": 4,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Glazing_Glass": {
+        "verts": 1104,
+        "faces": 852,
+        "tris": 852,
+        "ngons": 0,
+        "boundary_edges": 1104,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 126,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Portico_Granite": {
+        "verts": 288,
+        "faces": 144,
+        "tris": 144,
+        "ngons": 0,
+        "boundary_edges": 288,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 144,
+        "islands": 72,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 89.8
+      },
+      "Portico_StoneTrim": {
+        "verts": 864,
+        "faces": 480,
+        "tris": 480,
+        "ngons": 0,
+        "boundary_edges": 864,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 432,
+        "islands": 192,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Roofs_FlatRoof": {
+        "verts": 72,
+        "faces": 36,
+        "tris": 36,
+        "ngons": 0,
+        "boundary_edges": 72,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 24,
+        "islands": 18,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 100.0
+      },
+      "Roofs_Slate": {
+        "verts": 134,
+        "faces": 68,
+        "tris": 68,
+        "ngons": 0,
+        "boundary_edges": 134,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 65,
+        "islands": 33,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Statue_Iron": {
+        "verts": 120,
+        "faces": 60,
+        "tris": 60,
+        "ngons": 0,
+        "boundary_edges": 120,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 60,
+        "islands": 30,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Statue_Statue": {
+        "verts": 132,
+        "faces": 64,
+        "tris": 64,
+        "ngons": 0,
+        "boundary_edges": 132,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 66,
+        "islands": 34,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Statue_StoneTrim": {
+        "verts": 24,
+        "faces": 12,
+        "tris": 12,
+        "ngons": 0,
+        "boundary_edges": 24,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 12,
+        "islands": 6,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Trim_Sandstone": {
+        "verts": 3,
+        "faces": 1,
+        "tris": 1,
+        "ngons": 0,
+        "boundary_edges": 3,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 0,
+        "islands": 1,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Trim_StoneTrim": {
+        "verts": 13488,
+        "faces": 6750,
+        "tris": 6750,
+        "ngons": 0,
+        "boundary_edges": 13488,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 6572,
+        "islands": 3369,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 0.0,
+        "uv_coverage_pct": 0.0
+      },
+      "Walls_Granite": {
+        "verts": 168,
+        "faces": 84,
+        "tris": 84,
+        "ngons": 0,
+        "boundary_edges": 168,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 84,
+        "islands": 42,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 95.24,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 89.8
+      },
+      "Walls_Rusticated": {
+        "verts": 80,
+        "faces": 40,
+        "tris": 40,
+        "ngons": 0,
+        "boundary_edges": 80,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 40,
+        "islands": 20,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 100.0,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 10.2
+      },
+      "Walls_Sandstone": {
+        "verts": 232,
+        "faces": 116,
+        "tris": 116,
+        "ngons": 0,
+        "boundary_edges": 232,
+        "nonmanifold_edges": 0,
+        "wire_edges": 0,
+        "loose_verts": 0,
+        "degenerate_faces": 0,
+        "zero_length_edges": 0,
+        "inconsistent_normals_edges": 0,
+        "duplicate_verts": 116,
+        "islands": 58,
+        "inside_out_islands": 0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "materials": 1,
+        "uv_maps": 1,
+        "uv_oob_pct": 95.69,
+        "uv_zero_area_faces": 0,
+        "uv_overlap_pct": 100.0,
+        "uv_coverage_pct": 54.7
+      }
+    }
+  },
+  "supplements": {
+    "weights": {},
+    "inverted_winding": {
+      "Detail_Iron": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Detail_SashDark": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Detail_StoneTrim": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Dome_CupolaTrim": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Dome_DomeMetal": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Dome_DormerDark": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Dome_Iron": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Dome_Slate": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Dome_StoneTrim": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Dormers_DormerDark": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Dormers_Sandstone": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Dormers_Slate": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Dormers_StoneTrim": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Glazing_DoorOak": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Glazing_Glass": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Portico_Granite": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Portico_StoneTrim": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Roofs_FlatRoof": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Roofs_Slate": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Statue_Iron": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Statue_Statue": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Statue_StoneTrim": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Trim_Sandstone": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Trim_StoneTrim": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Walls_Granite": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Walls_Rusticated": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      },
+      "Walls_Sandstone": {
+        "closed": false,
+        "volume_check": "skipped-open-mesh"
+      }
+    }
+  },
+  "supplement_errors": []
+}
