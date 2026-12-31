@@ -6,6 +6,7 @@ import { setupAlbum } from './album';
 import { readSnapshot } from './snapshot';
 import { dishes } from './kitchen';
 import { createScene } from './scene';
+import { reminderWeight } from './motion';
 
 const el = (id: string) => document.getElementById(id)!;
 const play = el('play') as HTMLButtonElement,
@@ -296,6 +297,11 @@ function updateHud() {
       msg = game.lost;
       break;
   }
+  const reminding = reminderWeight(game.idleTime, reduced.matches) > 0.05;
+  if (reminding && !game.guiding) {
+    msg = game.idleTime > 7 ? 'Hold the gold button ↓' : 'Tap the water to aim';
+  }
+  play.classList.toggle('startCue', reminding || game.guiding || (phase === 'lost' && catches === 0));
   if (phase === 'ready' || phase === 'aim' || phase === 'lost') {
     el('sight').style.left = game.aimX * 100 + '%';
     el('rise').style.left = game.riseX * 100 + '%';
@@ -319,7 +325,6 @@ function updateHud() {
         /* optional in embedded browsers */
       }
     }
-    play.classList.toggle('startCue', game.guiding || (phase === 'lost' && catches === 0));
     el('location').textContent = game.stage.place + ', NB';
     const rest = phase === 'break' || phase === 'toast';
     el('skip').hidden = !rest;

@@ -115,7 +115,10 @@ export class Fishing {
     return this.phase === 'ready' && this.level === 0 && this.catches === 0;
   }
   get idleTime() {
-    return this.guiding ? this.age % 12 : 0;
+    if (this.phase !== 'ready' && this.phase !== 'lost') return 0;
+    // After the tutorial, leave more time to line up a jumping fish
+    // before Rob turns away from the water.
+    return this.guiding ? this.age % 12 : Math.max(0, (this.age % 20) - 4);
   }
   get wriggle() {
     if (this.phase !== 'caught' || this.photographed) return 0;
@@ -208,6 +211,8 @@ export class Fishing {
     return this.running ? Math.sin((Math.PI * (this.runTime - this.startRun)) / this.runDuration) : 0;
   }
   aimAt(x: number) {
+    // Aiming interrupts the reminder, but never reset a held cast's power clock.
+    if (this.phase === 'ready' || this.phase === 'lost') this.age = 0;
     if (['ready', 'lost', 'aim'].includes(this.phase)) this.aimX = clamp(x, 0.49, 0.88);
   }
   private newRise() {

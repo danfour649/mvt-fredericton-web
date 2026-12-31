@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { motion } from './motion';
+import { motion, reminderWeight } from './motion';
 import { angler } from './angler';
 import { river } from './river';
 import { shoal } from './fish';
@@ -112,10 +112,8 @@ export async function createScene(canvas: HTMLCanvasElement) {
     if (phase !== 'ready' || t > 3.5) opening = false;
     intro = opening ? 1 - smooth((t - 1.06) / 2.38) : Math.max(0, intro - dt * 3.9);
     const s = land ? smooth(age / 0.85) : caught ? 1 : release ? 1 - smooth(age / 0.8) : 0;
-    // Keep controls live throughout Rob's reminder. Blend out on any cast.
-    if (game.guiding && !reduced)
-      coaching = (1 - smooth((game.idleTime - 9.8) / 0.96)) * smooth((game.idleTime - 3.65) / 1.04);
-    else coaching = Math.max(0, coaching - Math.max(0, dt) * 4.5);
+    // Blend back to the water when the player aims or starts casting.
+    coaching = Math.max(reminderWeight(game.idleTime, reduced), coaching - Math.max(0, dt) * 4.5);
     const move = motion(game, reduced || photo, coaching);
     const { tip, catchCenter } = pose(game, t, a, s, size, intro, move);
     const flight = cast ? clamp((age - game.releaseTime) / game.flightTime) : 1;

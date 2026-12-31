@@ -4,7 +4,7 @@ Open `/riverquest` or `/riverquest/` after `npm run dev`. The Vite build emits a
 
 ## Playing
 
-Hold the gold button and release in the green band. Rob turns, taps his boot, checks his watch and points to the button if you wait at the first spot. You can cast at any time. From bass onward, tap the jumping fish or aim with the arrow keys before you cast. The distance cycles while you hold. Tap when “Strike!” appears. Hold to reel and let go on runs. Keep the tension marker between the red ends. Space or T controls the same sequence. Pause opens the instructions.
+Hold the gold button and release in the green band. If you wait between casts, Rob turns, taps his boot, checks his watch and points to the button. After the first catch or a miss, he waits about eight seconds before turning and repeats every twenty seconds. Aim or cast to interrupt him. Reduced motion skips the routine. From bass onward, tap the jumping fish or aim with the arrow keys before you cast. The distance cycles while you hold. Tap when “Strike!” appears. Hold to reel and let go on runs. Keep the tension marker between the red ends. Space or T controls the same sequence. Pause opens the instructions.
 
 | Level | Water | Fish | Position | Tackle | Range | Strike window |
 | --- | --- | --- | --- | --- | --- | --- |

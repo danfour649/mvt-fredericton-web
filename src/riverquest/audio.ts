@@ -202,7 +202,7 @@ export function setupAudio() {
     if (game.phase === 'cast' && crossed(game.releaseTime * 0.58))
       play(game.level === 2 ? 'fly' : 'cast', 1.08 - game.level * 0.065);
     if (game.phase === 'release' && crossed(0.72)) play('splash', 1.2 - game.level * 0.09);
-    if (!reduced && game.guiding && taps.some((t) => idle < t && game.idleTime >= t)) play('boot');
+    if (!reduced && taps.some((t) => idle < t && game.idleTime >= t)) play('boot');
     idle = game.idleTime;
     const shaken = !reduced && game.wriggle > 0.3;
     if (shaken && !flap) play('wriggle', 1.1 - game.level * 0.065);

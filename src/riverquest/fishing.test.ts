@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { snapshot, readSnapshot } from './snapshot';
-import { motion } from './motion';
+import { motion, reminderWeight } from './motion';
 import { Fishing, levels, lastLevel } from './fishing';
 
 function cast(seconds = 1.3) {
@@ -259,6 +259,42 @@ describe('River Quest', () => {
     expect(f.phase).toBe('aim');
     f.lift(true);
     expect(f.idleTime).toBe(0);
+  });
+  it.each(['ready', 'lost'] as const)('repeats the idle routine on every level while %s', (phase) => {
+    for (const [level] of levels.entries()) {
+      const f = new Fishing();
+      f.level = level;
+      f.catches = 7;
+      f.phase = phase;
+      const pose = (reduce = false) => motion(f, reduce, reminderWeight(f.idleTime, reduce));
+      f.step(7);
+      expect(f.guiding).toBe(false);
+      expect(pose().coaching).toBe(0);
+      f.step(2);
+      expect(pose().tap).toBeGreaterThan(0.9);
+      f.step(1.4);
+      expect(pose().look).toBe(1);
+      expect(pose(true).look).toBe(0);
+      f.step(1.6);
+      expect(pose().point).toBe(1);
+      f.step(5);
+      expect(pose().coaching).toBe(0);
+      f.step(13.4);
+      expect(pose().look).toBe(1);
+      f.aimAt(0.72);
+      expect(f.idleTime).toBe(0);
+      expect(f.aimX).toBe(0.72);
+      f.step(10.4);
+      expect(pose().look).toBe(1);
+      f.press();
+      expect(f.phase).toBe('aim');
+      f.step(0.6);
+      f.aimAt(0.65);
+      expect(f.age).toBe(0.6);
+      expect(f.idleTime).toBe(0);
+      f.lift();
+      expect(f.phase).toBe('cast');
+    }
   });
   it('lands seven fish, counting each once even if photographed or it slips free', () => {
     const f = new Fishing();

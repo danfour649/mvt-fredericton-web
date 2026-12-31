@@ -7,6 +7,11 @@ function ease(n: number) {
 
 // Shared weights keep the camera, hands, fish and boot sounds on one clock.
 export const taps = [5.18, 5.72];
+export function reminderWeight(idle: number, reduce: boolean) {
+  if (reduce) return 0;
+  return ease((idle - 3.65) / 1.04) * (1 - ease((idle - 9.8) / 0.96));
+}
+
 export function motion(game: Fishing, reduce: boolean, coaching: number) {
   const { age, phase } = game;
   const idle = game.idleTime;
