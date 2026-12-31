@@ -131,3 +131,16 @@ test('River Quest ships five printable recipes with meal photos', () => {
     assert.ok(bytes.includes('/Subtype /Image'));
   }
 });
+
+test('Blitz ships independently and the main game does not preload it', () => {
+  const html = readFileSync(join(dist, 'blitz/index.html'), 'utf8');
+  assert.match(html, /name="robots" content="noindex/);
+  const script = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
+  assert.ok(script && existsSync(join(dist, script)));
+  const main = readFileSync(join(dist, 'index.html'), 'utf8');
+  assert.ok(!main.includes(script));
+  assert.doesNotMatch(main + readFileSync(join(dist, 'sitemap.xml'), 'utf8'), /\/blitz/);
+  for (const f of ['sue.webp', 'scene.webp', 'board.webp', 'assembly.glb', 'credits.txt']) {
+    assert.ok(statSync(join(dist, 'blitz', f)).size > 1000);
+  }
+});

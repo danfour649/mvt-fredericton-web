@@ -1,0 +1,82 @@
+{
+  "stops": [
+    {
+      "name": "The Legislature",
+      "place": "Queen Street",
+      "purpose": "Bring the file back to count the money.",
+      "amount": 0,
+      "seconds": 0
+    },
+    {
+      "name": "Chancery Place",
+      "place": "King Street",
+      "purpose": "Pay for a deal with the public workers’ union.",
+      "amount": 100,
+      "seconds": 1.95
+    },
+    {
+      "name": "Place 2000",
+      "place": "250 King Street",
+      "purpose": "Take school funding to the teachers’ union.",
+      "amount": 175,
+      "seconds": 3.15
+    },
+    {
+      "name": "Chalmers Hospital",
+      "place": "Dr. Everett Chalmers Regional Hospital",
+      "purpose": "Pay for more nurses and hospital beds.",
+      "amount": 250,
+      "seconds": 4.25
+    }
+  ],
+  "jokes": [
+    [
+      "Sue Holt cuts the red tape. It’s now two shorter pieces of red tape.",
+      "Blaine Higgs found a spare nickel. The House will sit late.",
+      "Richard Hatfield offered you a lift in a Bricklin. You’re faster on foot.",
+      "Frank McKenna got all 58 seats. You have to stand.",
+      "David Coon wants a paperless budget. Here are the six forms.",
+      "Frank McKenna calls. He can get that file to Moncton by lunch.",
+      "Kris Austin wants one fewer office. You just ran to all of them.",
+      "Shawn Graham put the file on a ferry. It’s free, but it’s on the other side.",
+      "Bernard Lord wants a second opinion. The first one was in the other official language.",
+      "A speed limit for spending? Sue Holt wants to know if it applies downhill."
+    ],
+    [
+      "Blaine Higgs has asked the pens to share one cap.",
+      "David Coon wants a bike lane through the filing room.",
+      "Shawn Graham just tried to sell the office power bar to Quebec.",
+      "Bernard Lord took the tolls off Route 2. The office printer still wants a quarter.",
+      "Susan Holt promised an open door. Someone put a desk in front of it.",
+      "Richard Hatfield would like to know who moved the good chairs.",
+      "Kris Austin found two copies of the same memo. Bonjour, Kris.",
+      "Frank McKenna just pitched the photocopier on opening a second shift.",
+      "The clerk stamped APPROVED on the stamp. Sue needs another stamp.",
+      "Ernie Steeves wants a rainy day fund. Fredericton spent it on Tuesday."
+    ],
+    [
+      "Holt has a note from the teacher. It says to show her math.",
+      "Dominic Cardy has made the lunch bell a full credit course.",
+      "Sue Holt counted the cost of a snow day. The kids want a recount.",
+      "Blaine Higgs gave the class a surplus. It’s six feet of snow in the bus lane.",
+      "Blaine Higgs split one piece of chalk between two school districts.",
+      "David Coon brought a reusable hall pass. It’s a leaf.",
+      "Brian Gallant wants smaller classes. Someone ordered smaller desks.",
+      "Bernard Lord has 200 ways to fix the bus route. The bus just left.",
+      "The kids made a budget volcano. Sue gets to pour in the vinegar.",
+      "Frank McKenna got the class hamster a job at a call centre."
+    ],
+    [
+      "Susan Holt found a family doctor. He’s in the family photo.",
+      "Blaine Higgs wants a second opinion. The wait is shorter in the gift shop.",
+      "David Coon asked for a green hospital. The paint is here.",
+      "John Dornan prescribed a long walk. You still have to run back.",
+      "Sue Holt got a bed at Chalmers. It’s in the flower garden out front.",
+      "The Reversing Falls changed direction twice before John Dornan got a call back.",
+      "Dorothy Shephard sent a get-well card to the waiting room clock.",
+      "Victor Boudreau just cut the ribbon on a second line for the first line.",
+      "Frank McKenna booked you a bed. It’s at a call centre in Moncton.",
+      "The doctor told David Alward to cut back on salt. Route 2 is on its own."
+    ]
+  ]
+}
