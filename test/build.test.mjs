@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 
@@ -44,6 +45,22 @@ test('dist ships the Saint John River as water features (v0.28)', () => {
     assert.ok(f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon');
   }
   assert.equal(doc.meta.counts.water, doc.water.features.length);
+});
+
+test('dist radio.js adds MVTF after the saved presets and ships the full local rotation', () => {
+  const window = {};
+  runInNewContext(readFileSync(join(dist, 'radio.js'), 'utf8'), { window });
+  const { stations } = window.MVTRadio;
+  assert.equal(Array.from(stations.slice(0, 11), s => s.call).join(' '),
+    'CFOR CROC CHSR CFHA CFLO CFSE CKCH CXMS CHOP CTRP CBAS');
+  const station = stations[11];
+  assert.equal(station.call, 'MVTF');
+  assert.equal(station.freq, '99.9');
+  assert.deepEqual(Array.from(station.tracks, t => t[1]),
+    ['calls', 'river', 'queen', 'traffic'].map(name => '/audio/mvtf/' + name + '.mp3'));
+  for (const [, path] of station.tracks) {
+    assert.ok(statSync(join(dist, path)).size > 100_000, 'missing or short recording ' + path);
+  }
 });
 
 test('dist radio.js keeps the fresh autostart out of Maps/Models/3D', () => {
