@@ -59,8 +59,10 @@ function radioPlayer(seed, saved) {
     play() { this.paused = false; }
     pause() { this.paused = true; }
   }
+  const listeners = new Map();
   const window = {
-    addEventListener() {},
+    addEventListener: (event, fn) => listeners.set(event, fn),
+    removeEventListener: event => listeners.delete(event),
     sessionStorage: {
       getItem: () => JSON.stringify(saved),
       setItem: (_, value) => { saved = JSON.parse(value); },
@@ -70,7 +72,7 @@ function radioPlayer(seed, saved) {
   runInNewContext(readFileSync(join(dist, 'radio.js'), 'utf8'),
     { window, document, navigator: {}, Audio, Math: math });
   const radio = window.MVTRadio.init();
-  return { radio, state: () => saved };
+  return { radio, state: () => saved, listeners };
 }
 
 test('dist radio.js preserves existing presets and ships the full MVTF rotation', () => {
@@ -155,6 +157,22 @@ test('MVTF resumes a shuffled break by file and recognizes original four-clip sa
     assert.equal(old.track()[1], '/audio/mvtf/' + stem + '.mp3');
     assert.equal(old._resumeT, 7);
   }
+});
+
+test('the first Play click on a restored time signal is not double-handled by autostart', () => {
+  const saved = { si: 11, ti: 1, file: '/audio/mvtf/time-snooze.mp3', ts: Date.now(), t: 2 };
+  const { radio, listeners } = radioPlayer(8, saved);
+  // Simulate a browser that denies playback until the first gesture.
+  const play = radio.audio.play;
+  radio.audio.play = () => {};
+  radio.init({ autoplay: true });
+  radio.audio.play = play;
+  const target = { closest: selector => selector.includes('#hu-play') ? target : null };
+  for (const event of ['pointerdown', 'click']) listeners.get(event)({ target });
+  assert.equal(radio.playing(), false);
+  radio.toggle();
+  assert.equal(radio.playing(), true);
+  assert.equal(listeners.has('pointerdown'), false);
 });
 
 test('dist radio.js keeps the fresh autostart out of Maps/Models/3D', () => {

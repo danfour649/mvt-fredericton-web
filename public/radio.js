@@ -582,6 +582,10 @@
       }
       var start = function (ev) {
         if (R._userDrove || R.playing()) { R._disarmAutoplay(); return; }
+        // A first tap on Play must reach its own toggle while still paused.
+        // Starting here in capture would make the click immediately pause it.
+        if (ev.target && ev.target.closest &&
+            ev.target.closest('#hu-play, #hu-playlist button, #gr-play, .mr-play, #listen')) return;
         // Blocked view (Maps/Models/3D): skip this gesture, stay armed.
         if (fresh && R._autoplayBlocked(ev)) return;
         R._inAutoplay = true;
