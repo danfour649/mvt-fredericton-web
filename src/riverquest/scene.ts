@@ -8,6 +8,7 @@ import { tackle, wake } from './tackle';
 import { settings, waterHeight, wildlife } from './outdoors';
 import { offshore } from './offshore';
 import { clamp, type Fishing } from './fishing';
+import { attachEyes } from './eyes';
 
 export async function createScene(canvas: HTMLCanvasElement) {
   const renderer = new T.WebGLRenderer({
@@ -66,6 +67,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
     ['rob', 'salmon'].map((name) => loader.loadAsync('/riverquest/' + name + '.glb')),
   );
   const pose = angler(deck, model.scene);
+  const eyes = attachEyes(model.scene);
   const fishRoll = new T.Quaternion();
   const display = shoal(scene, catchModel.scene);
   const { float, thread, setRig } = tackle(scene);
@@ -318,6 +320,16 @@ export async function createScene(canvas: HTMLCanvasElement) {
     animals(game, t, fish, camera, photo, coaching);
     if (level === 4) marine ??= offshore(scene);
     marine?.(game, t, fish, camera, photo, water, reduced);
+    eyes.update({
+      t,
+      dt: Math.max(0, dt),
+      camera,
+      target: surface,
+      reduced,
+      photo,
+      night: night,
+      towardCamera: Math.max(intro, s, rest || game.dining ? 1 : 0),
+    });
     const orcaAttack = level === 4 && (phase === 'raid' || phase === 'stolen');
     if (orcaAttack) surface.set(fish.position.x, water, fish.position.z);
     splash(
