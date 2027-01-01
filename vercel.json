@@ -49,7 +49,7 @@
         },
         {
             "destination": "/3d/index.html",
-            "source": "/(.*)"
+            "source": "/((?!api/).*)"
         }
     ]
 }
