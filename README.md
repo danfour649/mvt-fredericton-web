@@ -43,22 +43,29 @@ npm run dev        # http://localhost:5173
 
 Open [the FM audition](http://localhost:5173/?fm=MVTF#radio) on the dev
 server and press **Play**. Switch to **2D** and use the header radio to
-skip ahead. The call-in show should continue through the tab change.
+skip ahead. The opening story, **The Jam Line**, should continue through
+the tab change.
 On touch screens you can also open the in-game radio above the E button.
 Ordinary visits keep the usual station and session behavior. Pick preset
 **12** to tune in from there.
 
-The four recordings loop in about 84 seconds. Listen for the end of each
-joke and check that **Fredericton Calls In** comes back after **The Courtesy
-Jam**. Each MP3 has one second of silence at the end because the web player
-can start the next track 0.4 seconds early.
+The station runs for about 5 minutes 49 seconds before repeating. Each
+rotation includes 14 stories, three breaking news reports, three forecasts
+and three time signals. One or two stories play between breaks. The breaks
+reshuffle as **Lost and Found** ends. The playlist shows the upcoming order.
+Each MP3 has a second of trailing silence for the player's early handoff.
+
+The tones are part of the jokes and play between stories, independent of
+the hour. The FM display shows the current time in Fredericton during each
+signal, using the device clock and Atlantic daylight saving rules.
 
 The show is a fictional news parody with stock Kokoro voices. The host
 uses `af_heart`. Vivienne (`af_bella`) and a neighbour (`am_michael`) read
 two verbatim Qwen2.5 0.5B replies from a controlled Godot playtest of
 [the in-game LLM spike](https://github.com/danfour649/GTAfredericton/pull/2164).
 The river, patios and bridge reports are the same three authored stories
-as the Godot audition. All four files play locally from `public/audio/mvtf/`.
+as the Godot audition. The extra sketches and breaks are scripted. The
+recordings play locally from `public/audio/mvtf/`.
 No live news, player chat collection or model server is involved.
 
 ## Polish pass (2026-11-23) — desktop, radio, 3D page, models
