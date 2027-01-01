@@ -1,8 +1,8 @@
 /* MVT Fredericton radio — one engine for the whole site.
  *
- * The seven stations (each a playlist of banked MVT Fredericton songs
- * streaming from the assets host) play through ONE Audio element that
- * lives as long as the page does, so the radio keeps playing while
+ * The music presets stream from the assets host. MVTF's fictional
+ * local reports live under /audio/mvtf/. The shared player lasts
+ * as long as the page does, so the radio keeps playing while
  * you drive the 2D game or browse Models / Maps / the 3D tab. Two
  * UIs drive it: the full head unit in the FM tab (index.html) and the
  * mini player in the site header (mountMini below, also used by the
@@ -16,7 +16,7 @@
  *
  * First load of the 2D game (Daniel, 2026-11-29): the page opts in
  * with init({ autoplay: true }) and the radio starts ITSELF on
- * the Christmas station instead of leaving the game's sounds in front.
+ * CFOR instead of leaving the game's sounds in front.
  * Browsers block sound before the first tap, so init tries to play
  * at once and, when that is refused, starts on the visitor's first
  * tap or keypress anywhere. Any deliberate radio control (pause,
@@ -211,6 +211,14 @@
       ['Grind With Me, Freddy', 'grind-with-me-freddy.ogg', 'Inspired by Pretty Ricky'],
       ['Fell in Love at the Club', 'fell-in-love-at-the-club.ogg', 'Inspired by T-Pain'],
       ['Bounce It Big on the South Side', 'bounce-it-big-on-the-south-side.ogg', 'Inspired by Magnolia Shorty']
+    ]},
+    // Append only: saved sessions use station indices. Each spoken clip
+    // has a second of trailing silence for the early handoff below.
+    { call: 'MVTF', freq: '99.9', name: 'Local Satire', tracks: [
+      ['Fredericton Calls In', '/audio/mvtf/calls.mp3', 'Vivienne & a neighbour'],
+      ['The Riverfront Office', '/audio/mvtf/river.mp3', 'City Hall'],
+      ['Three Patios, Four People', '/audio/mvtf/queen.mp3', 'Queen Street'],
+      ['The Courtesy Jam', '/audio/mvtf/traffic.mp3', 'Bridge traffic']
     ]}
   ];
 
