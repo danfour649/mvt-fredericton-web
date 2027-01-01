@@ -93,6 +93,22 @@ test('River Quest loads independently and stays off the public navigation and si
   }
 });
 
+function rewriteDestination(path) {
+  const { rewrites } = JSON.parse(readFileSync(join(dist, '..', 'vercel.json'), 'utf8'));
+  return rewrites.find(({ source }) => new RegExp('^' + source + '$').test(path))?.destination;
+}
+
+test('3D preview fallback leaves the Meta video URLs for the dynamic media function', () => {
+  const preview = readFileSync(join(dist, '3d/index.html'), 'utf8');
+  const sources = [...preview.matchAll(/<source src="\/videos\/([^"]+\.mp4)"/g)];
+  assert.ok(sources.length > 0);
+  for (const [, name] of sources) {
+    assert.equal(rewriteDestination('/api/media/' + name), undefined, name);
+  }
+  assert.equal(rewriteDestination('/riverquest'), '/riverquest/index.html');
+  assert.equal(rewriteDestination('/old-preview-link'), '/3d/index.html');
+});
+
 test('River Quest advertises one static catch image to social crawlers', () => {
   const html = readFileSync(join(dist, 'riverquest/index.html'), 'utf8');
   const head = html.split('</head>')[0].replace(/\s+/g, ' ');
@@ -141,10 +157,8 @@ test('Blitz ships independently and the main game does not preload it', () => {
   assert.ok(!main.includes(script));
   assert.doesNotMatch(main + readFileSync(join(dist, 'sitemap.xml'), 'utf8'), /\/(?:blitz|gnb)/);
   assert.ok(html.includes('rel="canonical" href="https://www.mvtfredericton.ca/gnb"'));
-  const { rewrites } = JSON.parse(readFileSync(join(dist, '..', 'vercel.json'), 'utf8'));
   for (const path of ['/gnb', '/gnb/', '/blitz', '/blitz/']) {
-    const rule = rewrites.find(({ source }) => source === path || source === '/(.*)');
-    assert.equal(rule?.destination, '/blitz/index.html');
+    assert.equal(rewriteDestination(path), '/blitz/index.html');
   }
   for (const f of [
     'sue.webp',
