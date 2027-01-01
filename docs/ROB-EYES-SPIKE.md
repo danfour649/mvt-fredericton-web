@@ -14,7 +14,7 @@ That is why they look bad up close: a still painted stare, JPEG compression on t
 
 ## What this spike changes
 
-The web renderer adds overlay eyes parented to `Head`: separate eyeballs that look toward the camera or the water, small saccades, and a blink. Blink timing follows the reference game formula (80 ms close, 50 ms hold, soft reopen, gaps of about 2 to 5 seconds). During a blink the eyeball steps back slightly and the lower lid slides toward the nose. Reduced motion keeps the eyes still and open.
+The web renderer adds overlay eyes parented to `Head`: separate eyeballs that look toward the camera or the water, small saccades, and a blink. Blink timing follows the reference game formula (80 ms close, 50 ms hold, soft reopen, gaps of about 2 to 5 seconds). During a blink the eyeball steps back slightly and the lower lid slides toward the nose. Overlay lids cover the painted sockets while the eyes are shut, because the face mesh has no lid shapes. Reduced motion keeps the eyes still and open.
 
 ## What the full model still needs
 
