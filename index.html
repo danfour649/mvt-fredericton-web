@@ -1038,11 +1038,11 @@
       // Leaving the tab no longer stops the music: the radio keeps
       // playing over the 2D game, Models, Maps and the 3D tab.
       (function () {
-        // A direct playtest link cues the call-in show and waits for Play.
+        // The direct link cues the opening story and waits for Play.
         // Ordinary visits keep CFOR autostart and existing session restore.
         var audition = location.hash === '#radio' && new URLSearchParams(location.search).get('fm') === 'MVTF';
         var R = window.MVTRadio.init(audition
-          ? { start: { call: 'MVTF', file: '/audio/mvtf/calls.mp3' } }
+          ? { start: { call: 'MVTF', file: '/audio/mvtf/market.mp3' } }
           : { autoplay: true });
         var STATIONS = R.stations;
         var BAND_MIN = 88, BAND_MAX = 108;
@@ -1068,10 +1068,24 @@
             el.trackWrap.classList.add('marquee');
           }
         }
-        var builtFor = -1;
+        var builtFor = null;
+        // The pips are prerecorded. Show actual Fredericton time alongside
+        // them, including daylight saving, even for listeners outside NB.
+        var atlanticClock;
+        function stationLabel(st) {
+          if (st.call !== 'MVTF' || R.track()[2] !== 'Time signal') return st.name;
+          if (atlanticClock === undefined) {
+            try {
+              atlanticClock = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'America/Moncton', hour: '2-digit', minute: '2-digit', second: '2-digit'
+              });
+            } catch (e) { atlanticClock = null; }
+          }
+          return atlanticClock ? 'Atlantic ' + atlanticClock.format() : 'Time signal';
+        }
         function buildPlaylist() {
           var st = R.station();
-          builtFor = R.si;
+          builtFor = st.tracks;
           el.playlist.innerHTML = '';
           el.listCall.textContent = st.call + ' ' + st.freq;
           el.listCount.textContent = st.tracks.length + (st.tracks.length === 1 ? ' track' : ' tracks');
@@ -1102,9 +1116,9 @@
         }
         function render() {
           var st = R.station(), a = R.audio, on = R.playing();
-          if (builtFor !== R.si) buildPlaylist();
+          if (builtFor !== st.tracks) buildPlaylist();
           el.freq.textContent = st.freq;
-          el.call.textContent = st.call; el.genre.textContent = st.name;
+          el.call.textContent = st.call; el.genre.textContent = stationLabel(st);
           var tkName = R.track() ? R.track()[0] : '— songs coming soon —';
           if (el.track.textContent !== tkName) { el.track.textContent = tkName; fitTrack(); }
           el.pos.textContent = st.tracks.length ? 'TRK ' + (R.ti + 1) + '/' + st.tracks.length : 'TRK 0/0';

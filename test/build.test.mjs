@@ -47,19 +47,113 @@ test('dist ships the Saint John River as water features (v0.28)', () => {
   assert.equal(doc.meta.counts.water, doc.water.features.length);
 });
 
-test('dist radio.js adds MVTF after the saved presets and ships the full local rotation', () => {
-  const window = {};
-  runInNewContext(readFileSync(join(dist, 'radio.js'), 'utf8'), { window });
-  const { stations } = window.MVTRadio;
+// Exercise the actual shipping player, with repeatable randomness and no
+// requests to the audio CDN. Audio decoding is checked in the browser.
+function radioPlayer(seed, saved) {
+  const math = Object.create(Math);
+  math.random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2 ** 32);
+  class Audio {
+    paused = true;
+    currentTime = 0;
+    addEventListener() {}
+    play() { this.paused = false; }
+    pause() { this.paused = true; }
+  }
+  const window = {
+    addEventListener() {},
+    sessionStorage: {
+      getItem: () => JSON.stringify(saved),
+      setItem: (_, value) => { saved = JSON.parse(value); },
+    },
+  };
+  const document = { documentElement: { classList: { toggle() {} } } };
+  runInNewContext(readFileSync(join(dist, 'radio.js'), 'utf8'),
+    { window, document, navigator: {}, Audio, Math: math });
+  const radio = window.MVTRadio.init();
+  return { radio, state: () => saved };
+}
+
+test('dist radio.js preserves existing presets and ships the full MVTF rotation', () => {
+  const { radio } = radioPlayer(1);
+  assert.equal(radio.station().call, 'CFOR');
+  const { stations } = radio;
   assert.equal(Array.from(stations.slice(0, 11), s => s.call).join(' '),
     'CFOR CROC CHSR CFHA CFLO CFSE CKCH CXMS CHOP CTRP CBAS');
   const station = stations[11];
   assert.equal(station.call, 'MVTF');
   assert.equal(station.freq, '99.9');
-  assert.deepEqual(Array.from(station.tracks, t => t[1]),
-    ['calls', 'river', 'queen', 'traffic'].map(name => '/audio/mvtf/' + name + '.mp3'));
-  for (const [, path] of station.tracks) {
-    assert.ok(statSync(join(dist, path)).size > 100_000, 'missing or short recording ' + path);
+  const files = Array.from(station.tracks, t => t[1]);
+  assert.equal(files.length, 23);
+  assert.equal(new Set(files).size, files.length);
+  const folder = 'audio/mvtf';
+  assert.deepEqual(files.sort(),
+    readdirSync(join(dist, folder)).filter(f => f.endsWith('.mp3')).map(f => '/' + folder + '/' + f).sort());
+  for (const file of files) {
+    const bytes = readFileSync(join(dist, file));
+    assert.equal(bytes.toString('ascii', 0, 3), 'ID3', file);
+    assert.ok(bytes.length > 50000, 'short recording ' + file);
+  }
+});
+
+test('MVTF mixes all nine breaks into each rotation and preloads the right opener', () => {
+  const { radio } = radioPlayer(42);
+  radio.tune(11, false);
+  const seen = new Set();
+  let previousKind;
+  for (let loop = 0; loop < 24; loop++) {
+    const tracks = radio.station().tracks;
+    const kinds = ['Breaking news', 'Weather', 'Time signal'];
+    const breaks = [];
+    let gap = 0;
+    for (const [, , label] of tracks) {
+      if (!kinds.includes(label)) { gap++; continue; }
+      assert.ok(gap === 1 || gap === 2);
+      assert.notEqual(label, previousKind);
+      previousKind = label;
+      gap = 0;
+      breaks.push(label);
+    }
+    assert.equal(gap, 1);
+    assert.equal(breaks.length, 9);
+    for (let i = 0; i < 9; i += 3) {
+      assert.deepEqual(new Set(breaks.slice(i, i + 3)), new Set(kinds));
+    }
+    seen.add(tracks.map(t => t[1]).join(','));
+    radio.select(tracks.length - 1, true);
+    assert.equal(radio._nextIndex(), 0);
+    if (loop % 2 === 0) {
+      radio.audio.currentTime = 5;
+      radio._tick();
+      assert.equal(radio._spare.src, '/audio/mvtf/market.mp3');
+      radio._spare.readyState = 3;
+      radio._onEnded();
+      radio._finishHandoff();
+    } else {
+      radio._spare.readyState = 0;
+      radio._onEnded();
+    }
+    assert.equal(radio.ti, 0);
+    assert.equal(radio.audio.src, radio.track()[1]);
+    assert.equal(radio.track()[1], '/audio/mvtf/market.mp3');
+    radio.step(-1);
+    assert.equal(radio.track()[1], '/audio/mvtf/lost.mp3');
+  }
+  assert.ok(seen.size > 1);
+});
+
+test('MVTF resumes a shuffled break by file and recognizes original four-clip saves', () => {
+  const { radio, state } = radioPlayer(2);
+  radio.tune(11, false);
+  radio.select(1, false);
+  radio.audio.currentTime = 3.5;
+  radio._saveState();
+  const restored = radioPlayer(23, state()).radio;
+  assert.equal(restored.track()[1], radio.track()[1]);
+  assert.equal(restored._resumeT, 3.5);
+  for (const [ti, stem] of ['calls', 'river', 'queen', 'traffic'].entries()) {
+    const old = radioPlayer(ti, { si: 11, ti, ts: Date.now(), t: 7 }).radio;
+    assert.equal(old.track()[1], '/audio/mvtf/' + stem + '.mp3');
+    assert.equal(old._resumeT, 7);
   }
 });
 
