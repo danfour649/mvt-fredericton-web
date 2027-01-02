@@ -88,7 +88,7 @@ body { font-family: system-ui, sans-serif; }
 
 /* --- pager -------------------------------------------------------------- */
 #pager {
-  position: fixed; left: 10px; bottom: 34px; z-index: 20;
+  position: fixed; left: 10px; top: var(--hud-pager-y, calc(var(--header-h) + 52px)); bottom: auto; z-index: 20;
   pointer-events: auto; cursor: pointer; /* v0.25 made it display-only so it
      could never eat a steer touch; in the FOLLOW era it is the mission
      button — tap it and the follow scheme takes you to the mission. */
@@ -127,7 +127,7 @@ body { font-family: system-ui, sans-serif; }
 }
 #pager-hide:hover { color: #d9f7c4; }
 #pager-show {
-  position: fixed; left: 10px; bottom: 34px; z-index: 20;
+  position: fixed; left: 10px; top: var(--hud-pager-y, calc(var(--header-h) + 52px)); bottom: auto; z-index: 20;
   background: rgba(16, 22, 14, 0.88); color: #b6f09a;
   border: 2px solid #3f6212; border-radius: 8px; padding: 7px 10px;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
@@ -135,6 +135,18 @@ body { font-family: system-ui, sans-serif; }
   box-shadow: 0 4px 14px rgba(0,0,0,0.35);
 }
 #pager-show[hidden] { display: none; }
+#pager-show.pager-nudge {
+  animation: pager-nudge 1.4s ease-in-out infinite;
+  border-color: #d9f7c4;
+  color: #f4ffe8;
+}
+@keyframes pager-nudge {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(182, 240, 154, 0.15), 0 4px 14px rgba(0,0,0,0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(182, 240, 154, 0.55), 0 0 16px rgba(182, 240, 154, 0.85); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pager-show.pager-nudge { animation: none; box-shadow: 0 0 0 4px rgba(182, 240, 154, 0.7); }
+}
 
 /* --- toast --------------------------------------------------------------- */
 #hud-toast {
@@ -355,7 +367,14 @@ body { font-family: system-ui, sans-serif; }
   opacity: 0.85; /* dim at rest; .pressed goes fully opaque */
 }
 #ctl-right button.round { width: 64px; height: 64px; border-radius: 50%; }
-#ctl-right button.e-btn { background: rgba(31, 170, 85, 0.55); }
+#ctl-right button.e-btn {
+  background: rgba(31, 170, 85, 0.55);
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px));
+  transform: translateX(-50%);
+  z-index: 23;
+}
 #ctl-right button.pedal {
   width: 76px; height: 100px; border-radius: 14px; font-size: calc(15px * var(--hud-k, 1));
 }
@@ -365,6 +384,7 @@ body { font-family: system-ui, sans-serif; }
   background: rgba(255, 210, 63, 0.75); color: #20180a; transform: translateY(2px);
   opacity: 1;
 }
+#ctl-right button.e-btn.pressed { transform: translateX(-50%) translateY(2px); }
 #ctl-right button.fire-btn {
   width: 80px; height: 80px; font-size: calc(15px * var(--hud-k, 1)); background: rgba(190, 40, 30, 0.55);
 }
@@ -475,15 +495,17 @@ body.tilt-driving #stick-zone { pointer-events: none; }
    game-sound mute button while body.follow-mode is set
    (applyScheme in main.ts). */
 #follow-hint {
-  position: absolute; left: 50%; bottom: 108px; transform: translateX(-50%);
+  position: absolute; left: max(10px, env(safe-area-inset-left)); right: auto;
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px)); transform: none;
   font: 700 calc(12px * var(--hud-k, 1)) system-ui, sans-serif; color: rgba(255,255,255,0.85);
   text-shadow: 0 1px 3px rgba(0,0,0,0.8); pointer-events: none;
+  text-align: left;
   /* v0.34: nowrap ran the line off both edges of a phone screen —
      wrap it, capped and centred. The width must be EXPLICIT: with
      left:50% and no width, shrink-to-fit caps the box at the half
      of the screen right of centre (195px on a phone), so the hint
      wrapped into a narrow column instead of the intended measure. */
-  width: min(92vw, 430px); text-align: center; line-height: 1.4;
+  width: min(42vw, calc(50vw - 46px)); line-height: 1.35;
 }
 #follow-target {
   position: fixed; left: 0; top: 0; width: 46px; height: 46px; z-index: 21;
@@ -521,8 +543,8 @@ body.car-burning #ctl-buttons [data-action="interact"] {
   animation: e-bail 0.45s ease-in-out infinite alternate;
 }
 @keyframes e-bail {
-  from { transform: scale(1); }
-  to { transform: scale(1.14); }
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.14); }
 }
 /* Gear line: weapon/ammo/armour/card, under the top bar. */
 #hud-gear {
@@ -674,11 +696,12 @@ body.car-burning #ctl-buttons [data-action="interact"] {
      corner, covering the ✕ hide button (Daniel's 2026-11-23 phone
      shots, twice). 120px leaves a clear gutter right of the pager
      for the whole ? column. */
-  #pager { bottom: auto; top: calc(var(--header-h) + 6px); max-width: min(330px, calc(100vw - 120px)); }
+  #pager { max-width: min(330px, calc(100vw - 120px)); }
   #credit { display: none; }
   /* The hints keep to the left of the buttons on narrow screens; centred,
      they ran across the E button. */
-  #follow-hint, #drag-hint { width: min(430px, calc(100vw - 376px)); white-space: normal; text-align: center; line-height: 1.4; }
+  #follow-hint, #drag-hint { white-space: normal; line-height: 1.35; }
+  #drag-hint { width: min(430px, calc(100vw - 376px)); text-align: center; }
   /* The ? stays top-right on touch too (base rule) — well clear of
      the bottom-right control cluster and the green E button it used
      to sit on (Daniel, 2026-11-21; moved top-right 2026-11-23). */
@@ -694,7 +717,8 @@ body.car-burning #ctl-buttons [data-action="interact"] {
   #ctl-right .mute-row { order: -1; margin-top: 0; flex-direction: column; }
   #stick-zone { width: calc(100% - 420px); }
   #stick-base { bottom: 16px; }
-  #follow-hint, #drag-hint { bottom: 26px; }
+  #follow-hint { bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); }
+  #drag-hint { bottom: 26px; }
   #pager .pager-head { display: none; }
   #gradio {
     right: min(calc(100% + 12px), calc(100vw - 254px)); bottom: 0; width: clamp(230px, calc(100vw - 100% - 32px), 304px);
@@ -702,11 +726,11 @@ body.car-burning #ctl-buttons [data-action="interact"] {
   }
 }
 @media (pointer: coarse) and (max-width: 860px) {
-  #follow-hint { left: 12px; right: 88px; width: auto; transform: none; }
+  #follow-hint { left: 12px; right: auto; width: min(42vw, calc(50vw - 46px)); transform: none; text-align: left; }
   #drag-hint { left: 12px; right: 188px; width: auto; transform: none; }
 }
 @media (pointer: coarse) and (max-width: 860px) and (max-height: 500px) and (orientation: landscape) {
-  #follow-hint { right: 156px; }
+  #follow-hint { width: min(36vw, calc(50vw - 52px)); }
   #drag-hint { right: 408px; }
 }
 /* Short upright phones: lower pedals (still over 56px) and the wheel in
@@ -728,7 +752,9 @@ body.car-burning #ctl-buttons [data-action="interact"] {
   #topbar { flex-wrap: wrap; gap: 0 8px; align-items: center; }
   #topbar .right { display: contents; }
   #hud-lives { margin-left: auto; }
-  #hud-speed { order: 1; flex: 0 0 100%; box-sizing: border-box; padding-right: 54px; }
+  /* Speed stays on the right under the hearts, so the pager can sit
+     tight under the cash on the left while driving. */
+  #hud-speed { order: 1; flex: 0 0 auto; margin-left: auto; max-width: min(58vw, 230px); box-sizing: border-box; padding-right: 54px; white-space: nowrap; }
   #hud-speed:empty { display: none; }
 }
 /* Narrow phones (360px and under): speed + lives + five stars ran
@@ -800,7 +826,7 @@ body.car-burning #ctl-buttons [data-action="interact"] {
 /* Game HUD offset by the header height. */
 #goalbar { top: var(--header-h); }
 #topbar { top: calc(var(--header-h) + 5px); }
-#hud-gear { top: calc(var(--header-h) + 46px); right: 64px; max-width: calc(100vw - 74px); text-align: right; }
+#hud-gear { top: var(--hud-gear-y, calc(var(--header-h) + 38px)); right: 64px; max-width: calc(100vw - 74px); text-align: right; }
 #input-readout { top: calc(var(--header-h) + 38px); }
 #car-banner { top: calc(var(--header-h) + 40px); }
 #hud-toast { top: calc(var(--header-h) + 96px); }
@@ -812,9 +838,9 @@ body.car-burning #ctl-buttons [data-action="interact"] {
 @media (pointer: coarse) {
   #help { top: var(--hud-help-y, calc(var(--header-h) + 46px)); }
   #help #help-full:not([hidden]) { max-height: calc(100dvh - var(--hud-help-y, 138px) - 92px); }
-  #hud-gear { top: var(--hud-gear-y, calc(var(--header-h) + 46px)); }
+  #hud-gear { top: var(--hud-gear-y, calc(var(--header-h) + 38px)); }
   #input-readout { top: var(--hud-readout-y, calc(var(--header-h) + 66px)); }
-  #pager, #pager-show { bottom: auto; top: var(--hud-pager-y, calc(var(--header-h) + 58px)); }
+  #pager, #pager-show { bottom: auto; top: var(--hud-pager-y, calc(var(--header-h) + 52px)); }
   #car-banner { top: var(--hud-banner-y, calc(var(--header-h) + 150px)); }
   #hud-toast {
     top: var(--hud-toast-y, calc(var(--header-h) + 196px));

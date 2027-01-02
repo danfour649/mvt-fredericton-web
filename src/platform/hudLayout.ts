@@ -89,6 +89,7 @@ export function createHudLayout(): HudLayout {
   const lives = el('hud-lives');
   const stars = el('hud-stars');
   const gear = el('hud-gear');
+  const speed = el('hud-speed');
   const readout = el('input-readout');
   const pager = el('pager');
   const pagerShow = el('pager-show');
@@ -141,7 +142,9 @@ export function createHudLayout(): HudLayout {
     const top = header.offsetHeight;
     const rowOne = Math.max(...rects([score, lives, stars]).map((r) => r.b), top);
     setPx('--hud-help-y', Math.max(top + 46, rowOne + 3));
-    const gearY = Math.max(top + 46, topbar.getBoundingClientRect().bottom - 3);
+    const heartsBottom = Math.max(...rects([lives, stars]).map((r) => r.b), top);
+    const speedBox = rect(speed);
+    const gearY = Math.max(heartsBottom, speedBox?.b ?? 0) + 2;
     setPx('--hud-gear-y', gearY);
     let y = gearY;
     if (!gear.hidden) y += gear.offsetHeight + GAP;
@@ -150,7 +153,9 @@ export function createHudLayout(): HudLayout {
     setPx('--hud-readout-y', leftY);
     if (!readout.hidden) leftY += readout.offsetHeight + GAP;
     const rowsEnd = sideways.matches ? y : leftY;
-    const pagerY = sideways.matches ? leftY : Math.max(top + 58, leftY);
+    // Sit the pager directly under the cash, even when a speed row
+    // makes the rest of the top strip taller.
+    const pagerY = score.getBoundingClientRect().bottom + 4;
     setPx('--hud-pager-y', pagerY);
 
     const blocks = rects([...buttons, ...hints, stick, radio]);
@@ -213,6 +218,12 @@ export function createHudLayout(): HudLayout {
       resized = false;
       measureText();
     }
+    // Pager sits under the cash on every screen. Touch screens also
+    // stack the banner, toast and controls around it.
+    setPx('--hud-pager-y', score.getBoundingClientRect().bottom + 4);
+    const heartsBottom = Math.max(...rects([lives, stars]).map((r) => r.b), header.offsetHeight);
+    const speedBox = rect(speed);
+    setPx('--hud-gear-y', Math.max(heartsBottom, speedBox?.b ?? 0) + 2);
     if (touch.matches) {
       stack();
       stepAside();
@@ -225,7 +236,7 @@ export function createHudLayout(): HudLayout {
 
   const watch = new ResizeObserver(() => { dirty = true; });
   for (const e of [
-    header, topbar, score, lives, stars, gear, readout, pager, pagerShow, banner, toast,
+    header, topbar, score, lives, stars, speed, gear, readout, pager, pagerShow, banner, toast,
     help, radio, stick, ...hints, ...buttons,
   ]) watch.observe(e);
   window.addEventListener('resize', () => { dirty = true; resized = true; });
