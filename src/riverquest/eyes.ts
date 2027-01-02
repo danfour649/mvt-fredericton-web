@@ -7,7 +7,6 @@ const CLOSE = 0.08;
 const HOLD = 0.05;
 const OPEN = 35;
 const RETRACT = 0.00079;
-const LOWER_SLIDE = 0.0012;
 
 export function blinkClosure(t: number) {
   if (t <= 0) return 0;
@@ -19,6 +18,11 @@ export function blinkClosure(t: number) {
   return (1 + u) * Math.exp(-u);
 }
 
+export function blinkWeights(closure: number) {
+  const blink = clamp(closure);
+  return { blink, half: 4 * blink * (1 - blink) };
+}
+
 export function nextBlinkGap(rand = Math.random) {
   return 2 + rand() * 3;
 }
@@ -26,17 +30,6 @@ export function nextBlinkGap(rand = Math.random) {
 export function pupilTarget(night: boolean) {
   return night ? 0.62 : 0.38;
 }
-
-type Eye = {
-  root: T.Group;
-  ball: T.Group;
-  pupil: T.Mesh;
-  upper: T.Mesh;
-  lower: T.Mesh;
-  crease: T.Mesh;
-  rest: T.Vector3;
-  side: number;
-};
 
 export type EyeLook = {
   t: number;
@@ -49,127 +42,78 @@ export type EyeLook = {
   towardCamera: number;
 };
 
-function skinMaterial() {
-  return new T.MeshStandardMaterial({
-    color: 0x9a6856,
-    roughness: 0.78,
-    metalness: 0,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
+type RigEye = {
+  pivot: T.Object3D;
+  ball: T.Object3D;
+  rest: T.Vector3;
+  restQuat: T.Quaternion;
+  restBall: T.Vector3;
+};
+
+function faceMeshes(rob: T.Object3D) {
+  const meshes: T.Mesh[] = [];
+  rob.traverse((obj) => {
+    const mesh = obj as T.Mesh;
+    if (mesh.morphTargetDictionary?.eyeBlinkRight !== undefined) meshes.push(mesh);
   });
+  return meshes;
 }
 
-function lid(radius: number, upper: boolean, skin: T.Material) {
-  const geo = new T.SphereGeometry(
-    radius,
-    18,
-    10,
-    0,
-    Math.PI * 2,
-    upper ? 0 : Math.PI * 0.58,
-    upper ? Math.PI * 0.46 : Math.PI * 0.42,
-  );
-  const mesh = new T.Mesh(geo, skin);
-  mesh.rotation.x = upper ? 0.18 : -0.08;
-  mesh.renderOrder = 3;
-  return mesh;
-}
-
-function makeEye(side: number, skin: T.Material): Eye {
-  const root = new T.Group();
-  const ball = new T.Group();
-  const sclera = new T.Mesh(
-    new T.SphereGeometry(0.0112, 20, 16),
-    new T.MeshStandardMaterial({
-      color: 0xd9d3c6,
-      roughness: 0.38,
-      metalness: 0,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-    }),
-  );
-  const iris = new T.Mesh(
-    new T.CircleGeometry(0.0056, 24),
-    new T.MeshStandardMaterial({ color: 0x3d6a58, roughness: 0.42, metalness: 0.04 }),
-  );
-  iris.position.z = 0.0115;
-  const pupil = new T.Mesh(
-    new T.CircleGeometry(0.0023, 18),
-    new T.MeshStandardMaterial({ color: 0x0b0d10, roughness: 0.3 }),
-  );
-  pupil.position.z = 0.0117;
-  const catchlight = new T.Mesh(
-    new T.CircleGeometry(0.0007, 10),
-    new T.MeshBasicMaterial({ color: 0xffffff }),
-  );
-  catchlight.position.set(0.0013, 0.0014, 0.0119);
-  const cornea = new T.Mesh(
-    new T.SphereGeometry(0.0116, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.42),
-    new T.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.08,
-      metalness: 0,
-      transparent: true,
-      opacity: 0.12,
-    }),
-  );
-  cornea.rotation.x = Math.PI / 2;
-  ball.add(sclera, iris, pupil, catchlight, cornea);
-  ball.traverse((o) => {
-    o.renderOrder = 2;
-  });
-  const upper = lid(0.0132, true, skin);
-  const lower = lid(0.0128, false, skin);
-  const crease = new T.Mesh(
-    new T.CircleGeometry(0.0072, 18),
-    new T.MeshBasicMaterial({ color: 0x4a2c22, transparent: true, opacity: 0.7 }),
-  );
-  crease.scale.set(1.15, 0.16, 1);
-  crease.position.z = 0.0124;
-  crease.renderOrder = 4;
-  crease.visible = false;
-  root.add(ball, upper, lower, crease);
-  return { root, ball, pupil, upper, lower, crease, rest: new T.Vector3(), side };
+function setBlink(meshes: T.Mesh[], closure: number) {
+  const { blink, half } = blinkWeights(closure);
+  for (const mesh of meshes) {
+    const dict = mesh.morphTargetDictionary;
+    const influences = mesh.morphTargetInfluences;
+    if (!dict || !influences) continue;
+    influences[dict.eyeBlinkRight] = blink;
+    influences[dict.eyeBlinkLeft] = blink;
+    influences[dict.eyeBlinkRightHalf] = half;
+    influences[dict.eyeBlinkLeftHalf] = half;
+  }
 }
 
 export function attachEyes(rob: T.Object3D) {
   const head = rob.getObjectByName('Head');
-  if (!head) return { update() {} };
-  const skin = skinMaterial();
-  const eyes = [makeEye(-1, skin), makeEye(1, skin)];
-  // Head is scaled up in the pose solver, so these sit in the painted sockets.
-  const places = [new T.Vector3(-0.026, 0.098, 0.104), new T.Vector3(0.025, 0.099, 0.103)];
-  eyes.forEach((eye, i) => {
-    eye.root.position.copy(places[i]);
-    eye.rest.copy(places[i]);
-    head.add(eye.root);
-  });
+  const lids = faceMeshes(rob);
+  const eyes: RigEye[] = [];
+  for (const side of ['Right', 'Left'] as const) {
+    const pivot = rob.getObjectByName('Eye' + side + 'Pivot');
+    const ball = rob.getObjectByName('Eye' + side);
+    if (!pivot || !ball) continue;
+    eyes.push({
+      pivot,
+      ball,
+      rest: pivot.position.clone(),
+      restQuat: pivot.quaternion.clone(),
+      restBall: ball.position.clone(),
+    });
+  }
+  if (!head || !lids.length || eyes.length !== 2) return { update() {} };
+
+  const eyeMats: T.MeshBasicMaterial[] = [];
+  for (const eye of eyes) {
+    eye.ball.traverse((obj) => {
+      const mesh = obj as T.Mesh;
+      const mat = mesh.material as T.MeshBasicMaterial | undefined;
+      if (mat && "color" in mat) eyeMats.push(mat);
+    });
+  }
 
   let blinkAt = 1.1 + Math.random() * 1.4;
   let blinking = -1;
   let nextSaccade = 0.4;
   let saccadeX = 0;
   let saccadeY = 0;
-  let pupil = 0.4;
-  let pupilGoal = 0.38;
-  let pupilWait = 0;
-  const localTarget = new T.Vector3();
+  const look = new T.Vector3();
   const camPos = new T.Vector3();
+  const local = new T.Vector3();
 
   return {
-    update({ t, dt, camera, target, reduced, photo, night, towardCamera }: EyeLook) {
+    update({ t, camera, target, reduced, photo, night, towardCamera }: EyeLook) {
+      const shade = night ? 0.42 : 1;
+      for (const mat of eyeMats) mat.color.setScalar(shade);
       camera.getWorldPosition(camPos);
-      const look = localTarget.copy(camPos).lerp(target, 1 - clamp(towardCamera));
-      head.worldToLocal(look);
-      pupilGoal = pupilTarget(night);
-      if (Math.abs(pupilGoal - pupil) > 0.01) pupilWait += dt;
-      else pupilWait = 0;
-      if (pupilWait > 0.2) {
-        const speed = pupilGoal < pupil ? 3.4 : 1.15;
-        pupil += (pupilGoal - pupil) * (1 - Math.exp(-dt * speed));
-      }
+      look.copy(camPos).lerp(target, 1 - clamp(towardCamera));
 
       let closure = 0;
       if (!reduced && !photo) {
@@ -190,30 +134,27 @@ export function attachEyes(rob: T.Object3D) {
         saccadeX = 0;
         saccadeY = 0;
       }
+      setBlink(lids, closure);
 
       for (const eye of eyes) {
-        const dx = look.x - eye.rest.x;
-        const dy = look.y - eye.rest.y;
-        const dz = look.z - eye.rest.z;
+        local.copy(look);
+        head.worldToLocal(local);
+        const rest = eye.rest;
+        const dx = local.x - rest.x;
+        const dy = local.y - rest.y;
+        const dz = local.z - rest.z;
         const yaw = clamp(Math.atan2(dx, dz) + (reduced ? 0 : saccadeX), -0.38, 0.38);
         const pitch = clamp(
           Math.atan2(dy, Math.hypot(dx, dz)) + (reduced ? 0 : saccadeY),
           -0.26,
           0.26,
         );
-        eye.ball.rotation.set(-pitch, yaw, 0);
-        eye.ball.position.set(0, 0, -RETRACT * closure);
-        eye.pupil.scale.setScalar(pupil / 0.4);
-        // The face already has sculpted lids. Overlay lids only appear for the blink.
-        const shut = closure > 0.04;
-        eye.upper.visible = shut;
-        eye.lower.visible = shut;
-        eye.ball.visible = closure < 0.88;
-        eye.upper.rotation.x = -0.72 + closure * 1.62;
-        eye.upper.position.y = 0.007 - closure * 0.012;
-        eye.lower.position.x = -eye.side * LOWER_SLIDE * closure;
-        eye.lower.position.y = -0.004 + closure * 0.004;
-        eye.crease.visible = closure > 0.82;
+        eye.pivot.quaternion.copy(eye.restQuat);
+        eye.pivot.rotateY(yaw);
+        eye.pivot.rotateX(-pitch);
+        eye.ball.position.copy(eye.restBall);
+        // Pivot local -Z points back into the head after the glTF Y-up conversion.
+        eye.ball.translateZ(-RETRACT * closure);
       }
     },
   };

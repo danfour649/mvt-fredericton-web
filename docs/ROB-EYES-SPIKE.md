@@ -1,31 +1,24 @@
 # Spike: Rob's eyes in River Quest
 
-This note records what Rob's eyes are today, what the web renderer can change without a new model, and what a full blink still needs.
+This note records what Rob's eyes were, and how River Quest now drives a rebuilt face.
 
-Reference motion: Hasan (dark13b), [eye-blink](https://github.com/dark13b/eye-blink), MIT licence. Timing, lid travel, eyeball retraction and pupil delay come from that work. No Blender scripts from the reference are copied into this repository.
+Reference motion: Hasan (dark13b), [eye-blink](https://github.com/dark13b/eye-blink), MIT licence. Timing, lid travel, eyeball retraction and the half-lid corrective come from that work. No Blender scripts from the reference are copied into this repository.
 
-## What his eyes are now
+## What his eyes were
 
-`public/riverquest/rob.glb` is one skinned mesh (`FishingRob`) with 31 material primitives and a 65-joint skeleton. The joints run from the root through the spine, arms, fingers, legs and `Head`. There are no eye bones, no eyelid bones, and no morph targets.
+`public/riverquest/rob.glb` was one skinned mesh (`FishingRob`) with a 65-joint skeleton. The face primitive had shallow sockets, but the eyeball surface was the same skin as the lids, and the iris was painted into the albedo. The painted iris could not turn, blink, or look aside.
 
-The face is the `Rob` primitive: 6,465 vertices, all weighted to `Head`. The eyes are painted into the 1024 JPEG albedo (`Rob0`). The mesh has shallow sockets, but the eyeball surface is part of the same skin as the lids, so the painted iris cannot turn. Sunglasses sit on the cap and do not cover the eyes.
+## What the rebuild changes
 
-That is why they look bad up close: a still painted stare, JPEG compression on the iris, no saccades, no look-at, and no blink.
+`tools/rebuild-rob-eyes.py` opens the original GLB and rebuilds the face:
 
-## What this spike changes
+- A tight mask of each painted opening is projected onto the face. Iris and sclera inside that opening are punched out of the albedo with alpha clip, so the sculpted lid rims stay intact.
+- Separate left and right eyeballs sit in skin sockets. Each eyeball hangs from a pivot parented to `Head` (`EyeRightPivot`, `EyeLeftPivot`).
+- Lid shape keys `eyeBlinkRight`, `eyeBlinkLeft`, `eyeBlinkRightHalf` and `eyeBlinkLeftHalf` roll the upper lid down over the ball. With closure `c` from 0 to 1, the runtime sets `blink = c` and `half = 4c(1-c)`.
 
-The web renderer adds overlay eyes parented to `Head`: separate eyeballs that look toward the camera or the water, small saccades, and a blink. Blink timing follows the reference game formula (80 ms close, 50 ms hold, soft reopen, gaps of about 2 to 5 seconds). During a blink the eyeball steps back slightly and the lower lid slides toward the nose. Overlay lids cover the painted sockets while the eyes are shut, because the face mesh has no lid shapes. Reduced motion keeps the eyes still and open.
+`tools/pack-rob-eyes.py` then packs the export under the 2 MB River Quest asset limit: the punched albedo ships as WebP, and the face material uses alpha mask.
 
-## What the full model still needs
-
-A production blink needs the face rebuilt:
-
-- Separate left and right eyeball meshes with pivots at the socket centres, plus iris and pupil that can turn.
-- Upper and lower lid geometry that can close, either as bones or as blend shapes (`eyeBlinkLeft`, `eyeBlinkRight`, and a half-way shape for each so the lid rolls over the ball).
-- Enough lid edge loops (about 1.2 mm) for a clean closing line.
-- A second skin map for the shut lids, because the open fold cannot also look right when the eye is shut.
-
-The MIT Blender scripts in `dark13b/eye-blink` can add the game blink (method A) once the open face has separate eyes, lashes and a named skin material. They expect Blender 5.2 and a prepared `.blend`. They do not run on the current web GLB as it stands: the eyes are painted, joined to the face, and have no lid shapes. Method B (clear cornea, reacting pupil) is for offline close-up films, not this real-time page.
+The web renderer finds those pivots and morph targets. The eyes look toward the camera or the water, make small saccades, and blink on the reference timing (80 ms close, 50 ms hold, soft reopen, gaps of about 2 to 5 seconds). During a blink the eyeball steps back slightly. Reduced motion and photo mode keep the eyes still and open.
 
 ## Licence
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blinkClosure, nextBlinkGap, pupilTarget } from './eyes';
+import { blinkClosure, blinkWeights, nextBlinkGap, pupilTarget } from './eyes';
 
 describe('Rob eye blink', () => {
   it('closes in 80 ms, holds, and reopens softly', () => {
@@ -19,5 +19,11 @@ describe('Rob eye blink', () => {
 
   it('opens the pupil at night and narrows it in daylight', () => {
     expect(pupilTarget(true)).toBeGreaterThan(pupilTarget(false));
+  });
+
+  it('adds the half-lid corrective so a half blink stays on the lid arc', () => {
+    expect(blinkWeights(0)).toEqual({ blink: 0, half: 0 });
+    expect(blinkWeights(1)).toEqual({ blink: 1, half: 0 });
+    expect(blinkWeights(0.5)).toEqual({ blink: 0.5, half: 1 });
   });
 });
