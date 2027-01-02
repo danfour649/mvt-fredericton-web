@@ -119,3 +119,12 @@ MapLibre and Canvas downloaded none of the street GLBs, before or after. On this
 - [Fighter, portrait](https://drive.google.com/file/d/1aoPlmXOuwKuBiOOhMOTSyq16Tl3dhqJl/view)
 - [Fighter, landscape](https://drive.google.com/file/d/18AFdfyFuV1cPWze94egGNgBWlnM64P0j/view)
 - [SHA-256 manifest](https://drive.google.com/file/d/1HGZyYshQYLClM9ptHYFKbaVp92G733W1/view)
+
+## Defect round clips (Google Drive)
+
+- [Street and fight from the default start](https://drive.google.com/file/d/12US_rJptFaYl5ptBhnbtbjgb5IlieP7r/view)
+- [Default start with gulls and eagle](https://drive.google.com/file/d/1mMx_X-PovqOSpPBSQqO_XRP0lo6siZVM/view)
+- [Bear](https://drive.google.com/file/d/16E3Tcn3CU-MdHUKllyukdFyMDXkV2Z2r/view)
+- [Fighter, portrait](https://drive.google.com/file/d/1MmY9o8mQCRIFtFgcw7TL2yuE7HjqpDZB/view)
+- [Fighter, landscape](https://drive.google.com/file/d/1DKDHMwtpT2BZAyFkeNkExnyfl4OgLyRu/view)
+- [SHA-256 manifest](https://drive.google.com/file/d/1d67iGSW6ebY5xO0dn1Ez7hDOBBUg2LqA/view)
