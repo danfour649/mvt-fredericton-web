@@ -49,3 +49,11 @@ An unattended break and the toast after a tap each play three sips of beer or th
 
 - Full break clip (42 s, 960x720, 30 fps, 16,472,791 bytes): https://drive.google.com/file/d/1X4CDQSq3CKpDqeWm4NsOWPS4vdD00jNH/view
 - Updated SHA-256 manifest: https://drive.google.com/file/d/1R3YhaPIhXbMAsupJbrsT3qKhlUYMTKG4/view
+
+### Three sips or puffs, eyes shut at the mouth
+
+In commit bcad7ac, both the tapped toast, which used to lift the can or cigarette once in 2.45 s, and the unattended break now play three drinks or three puffs before fishing resumes. Rob's lids stay shut while the can or cigarette is at his mouth. Skip still ends a break early.
+
+- Three drinks in normal play (31.4 s, 12,627,362 bytes): https://drive.google.com/file/d/1oeeGF2Pjr-Az8-qLP8at3qqwhZf4zt8K/view
+- Three puffs in normal play (32.4 s, 11,531,323 bytes): https://drive.google.com/file/d/10XWfNpON8PpIQqBkiWhHKXaZioOtX43U/view
+- Updated SHA-256 manifest: https://drive.google.com/file/d/1v2gZAEJT-BXf8rWMkqaQobGCMfIGcSOB/view
