@@ -38,3 +38,7 @@ The shipped model is about 1.98 MB and roughly 45k triangles across 24 meshes, 2
 - [15 s downtown walk as mini Rob](https://drive.google.com/file/d/1UfANs45aGL-xzxf78RWS86JZeA_noLIo/view)
 - [Close still](https://drive.google.com/file/d/1gw98J-YhmzuRswC2vAKWJe2p1yBMyuOO/view)
 - [SHA-256 manifest](https://drive.google.com/file/d/1z9xZpduUMfF2ARCJAqPCoZXvBcLNqQHH/view)
+- [HUD, phone portrait, after compacting and centring E](https://drive.google.com/file/d/1qY9c6UsG4NBUQK39XzszQVyzZIVoS0Ct/view)
+- [Pager minimized under the cash](https://drive.google.com/file/d/169fi1HkJnLerSzmz0xUT7dTn-1saEF9s/view)
+- [Pager glowing while idle](https://drive.google.com/file/d/1pJYjENgwx41KM4ujWgeLbcq_b4-lrKxv/view)
+- [SHA-256 manifest, version 2](https://drive.google.com/file/d/1m1vMSmjqZ7v_9-dmpQi1qmNGAAGvUtfY/view)
