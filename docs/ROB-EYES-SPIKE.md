@@ -23,3 +23,13 @@ The web renderer finds those pivots and morph targets. The eyes look toward the 
 ## Licence
 
 Blink timing and the motion rules used here follow Hasan's MIT-licensed eye-blink notes. The MIT notice is in `public/riverquest/notices.txt`.
+
+## Rebuild captures on Google Drive
+
+Drive folder: https://drive.google.com/drive/folders/1y7bjyVIyStgVHYjXRy1aIFLLDN1z53oX
+
+- Face close-up with blinks, rebuilt eyeballs and lids (12 s, 1280x800, 2,590,150 bytes): https://drive.google.com/file/d/1ZCecVEgGaRYGkovhNTLnTJDuLEboqWXY/view
+- Rebuild, eyes open: https://drive.google.com/file/d/1fYi0CTFtqlKd0cdRD8jCT0LsFw7Coxb6/view
+- Rebuild, blink closed: https://drive.google.com/file/d/1De5XFzrIFzdZbp85u0pXiBnXV60tiFD2/view
+- Earlier overlay stand-in, for comparison: https://drive.google.com/file/d/1OJ2T7aIkFK8gFlN1lLz1ztDGpkqbfHkh/view
+- SHA-256 manifest: https://drive.google.com/file/d/13pWqxK0VaZDYqXDxyPtPDvccMoeC55iC/view
