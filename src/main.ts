@@ -9,8 +9,9 @@
  * the touch controls.
  */
 import './style.css';
-import './fight/fighter.css';
 import { loadWorld, collideWorld } from './core/world';
+import { gapTo, PUNCH_REACH_M, type Animal } from './core/wildlife';
+import { Fights } from './fight/launch';
 import { Game, DRIVE_HINT, type CarEntity } from './core/game';
 import { CAR_CLASSES } from './core/physics';
 import type { Renderer, RenderFrame, RenderMarker } from './core/renderer';
@@ -20,6 +21,7 @@ import type { CopCar } from './core/cops';
 import type { StorageAdapter } from './core/save';
 import { MapLibreRenderer } from './render/maplibre/MapLibreRenderer';
 import { CanvasRenderer } from './render/canvas/CanvasRenderer';
+import type { ThreeStreet } from './render/three/ThreeStreet';
 import { Haptics } from './platform/haptics';
 import { GameAudio, stationForClass, STATIONS, type AudioStateSnapshot } from './platform/audio';
 import { shapeSteer, stickDeflection } from './platform/stickMath';
@@ -154,11 +156,14 @@ async function boot(): Promise<void> {
   const syncViewport = (): void => game.setViewportSize(window.innerWidth, window.innerHeight);
   syncViewport();
   window.addEventListener('resize', syncViewport);
-  if (params.get('scenario') === 'demo') game.applyDemoScenario();
+  const scenario = params.get('scenario');
+  if (scenario === 'demo') game.applyDemoScenario();
+  if (scenario === 'moose' || scenario === 'bear') game.applyBeastScenario(scenario);
   // Screenshot/testing hook: harmless, exposes the running game.
   (window as unknown as { __game?: Game }).__game = game;
 
   let renderer: Renderer;
+  let street: ThreeStreet | null = null;
   const rendererName = el('renderer-name');
   if (rendererParam === 'maplibre') {
     renderer = new MapLibreRenderer(container);
@@ -172,11 +177,12 @@ async function boot(): Promise<void> {
     const far = overview(world);
     try {
       const { ThreeStreet } = await import('./render/three/ThreeStreet');
-      const layer = new ThreeStreet();
-      renderer = new CanvasRenderer(container, layer, far);
+      street = new ThreeStreet();
+      renderer = new CanvasRenderer(container, street, far);
       rendererName.textContent = 'Three.js street view';
     } catch (error) {
       console.warn('Three.js unavailable, using Canvas 2D', error);
+      street = null;
       renderer = new CanvasRenderer(container, undefined, far);
       rendererName.textContent = 'Canvas 2D (WebGL fallback)';
     }
@@ -464,7 +470,9 @@ async function boot(): Promise<void> {
   type FollowTarget =
     | { kind: 'point'; pos: Vec2 }
     | { kind: 'car'; car: CarEntity }
-    | { kind: 'phone'; pos: Vec2 };
+    | { kind: 'phone'; pos: Vec2 }
+    /** Somebody to square up to: walk over, stop at arm's length. */
+    | { kind: 'foe'; foe: Opponent };
   let followTarget: FollowTarget | null = null;
   /** Iteration 5: the active route plan for the target (road-graph
    *  waypoints for a far pick, a single point for a near one). */
@@ -586,7 +594,8 @@ async function boot(): Promise<void> {
   );
   function followTargetPos(): Vec2 | null {
     if (!followTarget) return null;
-    return followTarget.kind === 'car' ? followTarget.car.pos : followTarget.pos;
+    if (followTarget.kind === 'car') return followTarget.car.pos;
+    return followTarget.kind === 'foe' ? followTarget.foe.pos() : followTarget.pos;
   }
   /**
    * Iteration 5: make sure a route plan exists for the live
@@ -660,6 +669,7 @@ async function boot(): Promise<void> {
   /** What lives under a tap, if anything (screen-space, generous). */
   type FollowHit =
     | { kind: 'ped'; x: number; y: number; r: number; ped: Ped }
+    | { kind: 'beast'; x: number; y: number; r: number; beast: Animal }
     | { kind: 'cop'; x: number; y: number; r: number; cop: CopCar }
     | { kind: 'car'; x: number; y: number; r: number; car: CarEntity }
     | { kind: 'phone'; x: number; y: number; r: number; pos: Vec2 };
@@ -674,6 +684,12 @@ async function boot(): Promise<void> {
       if (ped.state === 'down') continue;
       const s = at(ped.pos);
       hits.push({ kind: 'ped', x: s.x, y: s.y, r: 38, ped });
+    }
+    for (const beast of game.wildlife.animals) {
+      if (beast.kind !== 'moose' && beast.kind !== 'bear') continue;
+      // He is drawn standing up from his feet, so aim at the middle of him.
+      const s = at(beast.pos);
+      hits.push({ kind: 'beast', x: s.x, y: s.y - 1.4 * pxPerM, r: Math.max(52, 2.4 * pxPerM), beast });
     }
     for (const cop of game.cops) {
       if (cop.health <= 0) continue;
@@ -699,6 +715,19 @@ async function boot(): Promise<void> {
     }
     return nearestScreenHit(hits, clientX, clientY);
   }
+  interface Opponent {
+    pos: () => Vec2;
+    /** Within arm's length. */
+    near: () => boolean;
+  }
+  const personFoe = (ped: Ped): Opponent => ({
+    pos: () => ped.pos,
+    near: () => ped.state !== 'down' && dist(game.playerPos, ped.pos) < 1.5,
+  });
+  const beastFoe = (beast: Animal): Opponent => ({
+    pos: () => beast.pos,
+    near: () => gapTo(beast, game.playerPos) < PUNCH_REACH_M - 0.1,
+  });
   function startFollowFire(ref: { pos: () => Vec2; live: () => boolean }): void {
     followCarHold = null;
     followFire = ref;
@@ -741,6 +770,18 @@ async function boot(): Promise<void> {
     }
     // On foot: entities first, bare ground second.
     const hit = pickFollowHit(clientX, clientY);
+    if (game.loadout.def.id === 'fists' && (hit?.kind === 'ped' || hit?.kind === 'beast')) {
+      // Bare hands: the first tap walks over, a tap in reach throws one.
+      const foe = hit.kind === 'ped' ? personFoe(hit.ped) : beastFoe(hit.beast);
+      if (foe.near()) startFollowFire({ pos: foe.pos, live: foe.near });
+      else followTarget = { kind: 'foe', foe };
+      return;
+    }
+    if (hit?.kind === 'beast') {
+      const { beast } = hit;
+      startFollowFire({ pos: () => beast.pos, live: () => true });
+      return;
+    }
     if (hit?.kind === 'ped') {
       const ped = hit.ped;
       startFollowFire({ pos: () => ped.pos, live: () => ped.state !== 'down' });
@@ -1412,6 +1453,9 @@ async function boot(): Promise<void> {
                 dist(game.playerPos, targetPos) <= FOLLOW_CAR_ENTER_M
               ) {
                 arrived = true; // close enough — the door's right there
+              } else if (followTarget.kind === 'foe' && followTarget.foe.near()) {
+                arrived = true;
+                game.showToast('Tap again to throw the first punch.');
               } else {
                 // Point targets arrive at the PLAN's final point,
                 // which routableDestination may have parked at the
@@ -1669,38 +1713,17 @@ async function boot(): Promise<void> {
   // whose frame rate differs from real time. Harmless in production.
   let gameTimeS = 0;
   (window as unknown as { __mvtTime?: number }).__mvtTime = 0;
-  let fightBusy = false;
-  const maybeStartFight = () => {
-    if (fightBusy || game.fightLock) return;
-    const herd = (window as unknown as { __mvtHeroAssets?: () => { herd?: { id: string; x: number; z: number }[] } }).__mvtHeroAssets?.().herd ?? [];
-    if (!game.drivenCar && game.loadout.weapon === 'fists' && game.fireHeld) {
-      const beast = herd.find((a) => Math.hypot(a.x - game.playerPos.x, a.z - game.playerPos.z) < 2.4);
-      if (beast) game.fightRequest = { foe: beast.id };
-    }
-    const req = game.fightRequest;
-    if (!req) return;
-    fightBusy = true;
-    game.fightLock = true;
-    game.fightRequest = null;
-    const flash = document.createElement('div');
-    flash.id = 'fight-flash';
-    flash.textContent = 'FIGHT!';
-    document.body.append(flash);
-    window.setTimeout(() => flash.remove(), 700);
-    const foe = req.foe === 'moose' || req.foe === 'bear' ? req.foe : undefined;
-    void import('./fight/fighter').then(async ({ startFight, foeForPed }) => {
-      const won = await startFight(foe ?? foeForPed(req.pedId ?? req.foe));
-      game.finishFight(won);
-      fightBusy = false;
-    }).catch(() => {
-      game.fightLock = false;
-      fightBusy = false;
-    });
-  };
+  const fights = new Fights({ game, world, street, audio, haptics });
   function frame(now: number) {
     // Paused under a showcase panel (after the first frame, which
     // must run so boot completes and the loading screen clears).
     if (showcasePaused && bootedFlag) {
+      last = now;
+      requestAnimationFrame(frame);
+      return;
+    }
+    // A fight has the screen and the street's camera. Nothing moves here.
+    if (fights.open) {
       last = now;
       requestAnimationFrame(frame);
       return;
@@ -1714,7 +1737,7 @@ async function boot(): Promise<void> {
 
     gatherInputs();
     game.update(dt);
-    maybeStartFight();
+    fights.check();
     const frameState: RenderFrame = game.buildFrame();
     renderer.sync(frameState);
     // Follow (preview): taps convert through the frame camera, and

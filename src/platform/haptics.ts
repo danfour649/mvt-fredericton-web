@@ -49,6 +49,11 @@ export class Haptics {
     this.fire(ms);
   }
 
+  /** The fight times its own pulses. */
+  brawl(pattern: number | number[]): void {
+    this.fire(pattern);
+  }
+
   /** Mission complete. */
   missionComplete(): void {
     this.fire([40, 60, 40]);
