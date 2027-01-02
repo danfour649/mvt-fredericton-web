@@ -10,6 +10,8 @@ function arcades(server: ViteDevServer | PreviewServer) {
 }
 
 export default defineConfig({
+  // MapLibre finds its worker beside its own file, so leave it where it is in dev.
+  optimizeDeps: { exclude: ['maplibre-gl'] },
   plugins: [
     { name: 'arcade-routes', configureServer: arcades, configurePreviewServer: arcades },
   ],

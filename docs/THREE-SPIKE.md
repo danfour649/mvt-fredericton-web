@@ -1,5 +1,7 @@
 # Three.js street rendering spike
 
+> Superseded by [STREET-3D.md](STREET-3D.md). Kept as the record of the first spike.
+
 **Recommendation** — continue with an optional street renderer. The existing simulation can drive real meshes. Keep MapLibre as the default until phone testing establishes a performance budget and the street visuals justify the extra download.
 
 ## Try it
