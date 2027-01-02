@@ -37,7 +37,7 @@ async function run() {
         };
       }, mode);
       const url = new URL(base);
-      if (mode !== 'maplibre') url.searchParams.set('renderer', mode === 'fallback' ? 'three' : mode);
+      url.searchParams.set('renderer', mode === 'fallback' ? 'three' : mode);
       if (mode !== 'fallback') url.searchParams.set('scenario', 'demo');
       await page.goto(url.href, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.__mvtBooted && !document.querySelector('#loading'));
