@@ -1113,10 +1113,9 @@ export class Game {
   fightLock = false;
   fightRequest: { foe: string; pedId?: string } | null = null;
 
-  wildlifeHit(amount: number, who: string): void {
-    if (this.fightLock || this.phase !== 'play') return;
-    this.hurtPlayer(amount);
-    this.showToast(`${who === 'moose' ? 'Moose' : 'Bear'} hit you!`);
+  beginWildlifeFight(who: string): void {
+    if (this.fightLock || this.phase !== 'play' || this.drivenCar) return;
+    this.fightRequest = { foe: who };
   }
 
   wildlifeCarHit(amount: number): void {

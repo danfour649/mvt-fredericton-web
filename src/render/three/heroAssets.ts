@@ -35,9 +35,9 @@ export function heroCarFor(e: RenderEntity): HeroId | null {
   if (e.kind !== 'car-parked' && e.kind !== 'car-traffic' && e.kind !== 'car-driven') return null;
   if (e.bodyType === 'pickup') return 'truck';
   if (e.id === 'demo-hero') return 'peugeot';
-  const slot = hashId(e.id) % 5;
+  const slot = hashId(e.id) % 8;
   if (slot === 0) return 'motorcycle';
-  if (slot === 1 || slot === 2 || slot === 3) return 'peugeot';
+  if (slot === 1) return 'peugeot';
   return null;
 }
 
@@ -67,16 +67,11 @@ function cheap(root: T.Object3D) {
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     const next = mats.map((material) => {
       const lambert = material as T.MeshLambertMaterial;
-      // Street paint is authored dark. Unlit colour keeps the car readable
-      // from the tilted top-down camera.
-      if ((mesh as T.SkinnedMesh).isSkinnedMesh) return lambert;
-      const basic = new T.MeshBasicMaterial({
-        color: lambert.color?.clone() ?? new T.Color(0xffffff),
-        map: lambert.map ?? null,
-        vertexColors: !!mesh.geometry?.getAttribute('color'),
-      });
-      lambert.dispose();
-      return basic;
+      // Keep Lambert so the tilted street camera lights the sides the
+      // same way it lights the box cars.
+      if (lambert.color && lambert.color.getHex() < 0x202020) return lambert;
+      lambert.color?.multiplyScalar(1.15);
+      return lambert;
     });
     mesh.material = Array.isArray(mesh.material) ? next : next[0];
   });
@@ -104,8 +99,8 @@ export class HeroAssets {
   pedsShown = 0;
   animalsShown = 0;
   private models = new Map<HeroId, Loaded>();
-  private carPool: Actor[] = [];
-  private pedPool: Actor[] = [];
+  private carPool = new Map<string, Actor>();
+  private pedPool = new Map<string, Actor>();
   private wildlife: Actor[] = [];
   private loading: Promise<void> | null = null;
   private disposed = false;
@@ -161,7 +156,7 @@ export class HeroAssets {
     this.placePool(this.carPool, cars, CAR_CAP, (e) => heroCarFor(e)!, ppm, timeSec, false, hidden);
     this.placePool(this.pedPool, peds, PED_CAP, (e) => heroPedFor(e)!, ppm, timeSec, true, hidden);
     this.stepWildlife(timeSec, dt, entities);
-    for (const actor of [...this.carPool, ...this.pedPool, ...this.wildlife]) {
+    for (const actor of [...this.carPool.values(), ...this.pedPool.values(), ...this.wildlife]) {
       actor.mixer?.update(dt);
     }
     return hidden;
@@ -173,13 +168,13 @@ export class HeroAssets {
     this.group.clear();
     this.scene.remove(this.group);
     this.models.clear();
-    this.carPool = [];
-    this.pedPool = [];
+    this.carPool.clear();
+    this.pedPool.clear();
     this.wildlife = [];
   }
 
   private placePool(
-    pool: Actor[],
+    pool: Map<string, Actor>,
     entities: RenderEntity[],
     cap: number,
     pick: (e: RenderEntity) => HeroId,
@@ -188,24 +183,27 @@ export class HeroAssets {
     person: boolean,
     hidden: Set<string>,
   ) {
-    const used = Math.min(cap, entities.length);
-    while (pool.length < used) pool.push(this.makeActor(pick(entities[pool.length])));
-    for (let i = 0; i < pool.length; i++) {
-      const actor = pool[i];
-      if (i >= used) {
-        actor.root.visible = false;
-        continue;
-      }
-      const e = entities[i];
+    const chosen = entities.slice(0, cap);
+    const keep = new Set(chosen.map((e) => e.id));
+    for (const [id, actor] of pool) {
+      if (keep.has(id)) continue;
+      actor.root.visible = false;
+    }
+    for (const e of chosen) {
       const want = pick(e);
-      if (actor.id !== want) {
-        this.group.remove(actor.root);
-        pool[i] = this.makeActor(want);
+      let live = pool.get(e.id);
+      if (!live || live.id !== want) {
+        if (live) this.group.remove(live.root);
+        live = this.makeActor(want);
+        if (!person) tintCar(live.root, e.color);
+        pool.set(e.id, live);
       }
-      const live = pool[i];
-      const scale = person ? Math.max(1.15, 11 / (Math.max(ppm, 0.001) * 1.35)) : 1.4;
+      const scale = person ? Math.max(1.15, 11 / (Math.max(ppm, 0.001) * 1.35)) : 1.15;
       live.root.position.set(e.pos.x, 0, e.pos.z);
-      live.root.rotation.set(0, heroYaw(e.heading), 0);
+      const yaw = heroYaw(e.heading);
+      const prev = (live.root.userData.yaw as number | undefined) ?? yaw;
+      live.root.userData.yaw = turnToward(prev, yaw, 0.35);
+      live.root.rotation.set(0, live.root.userData.yaw as number, 0);
       live.root.scale.setScalar(scale);
       live.root.visible = true;
       this.pose(live, e, timeSec);
@@ -234,7 +232,7 @@ export class HeroAssets {
     let idle: T.AnimationAction | null = null;
     if (loaded.clips.length) {
       mixer = new T.AnimationMixer(root);
-      const walkClip = loaded.clips.find((c) => c.name === 'walk');
+      const walkClip = loaded.clips.find((c) => c.name === 'walk' || c.name === 'Take 001') ?? loaded.clips[0];
       const idleClip = loaded.clips.find((c) => c.name === 'idle' || c.name === 'run');
       if (walkClip) {
         walk = mixer.clipAction(walkClip);
@@ -280,7 +278,6 @@ export class HeroAssets {
   }
 
   private homes: { moose: { x: number; z: number }; bear: { x: number; z: number }; water: { x: number; z: number }; eagle: { x: number; z: number } } | null = null;
-  private hitCool = 0;
   private swoopCool = 8;
 
   private spawnWildlife() {
@@ -295,9 +292,9 @@ export class HeroAssets {
       this.wildlife.push(actor);
     };
     add('moose', this.homes.moose, 3.1, false);
-    add('bear', this.homes.bear, 2.3, false);
-    add('eagle', this.homes.eagle, 2.6, true);
-    for (let i = 0; i < 5; i++) add('gull', this.homes.water, 1.15, true);
+    add('bear', this.homes.bear, 2.4, false);
+    add('eagle', this.homes.eagle, 3.4, true);
+    for (let i = 0; i < 5; i++) add('gull', this.homes.water, 1.6, true);
   }
 
   private stepWildlife(timeSec: number, dt: number, entities: RenderEntity[]) {
@@ -306,61 +303,93 @@ export class HeroAssets {
     const player = entities.find((e) => e.kind === 'player');
     const car = entities.find((e) => e.kind === 'car-driven');
     const focus = player?.pos ?? car?.pos;
-    this.hitCool = Math.max(0, this.hitCool - dt);
+    const onFoot = !!player && !car;
     this.swoopCool = Math.max(0, this.swoopCool - dt);
     let gullIndex = 0;
     for (const actor of this.wildlife) {
       const home = actor.root.userData.home as { x: number; z: number };
       const fly = !!actor.root.userData.fly;
-      actor.root.userData.stun = Math.max(0, ((actor.root.userData.stun as number) || 0) - dt);
-      const stunned = (actor.root.userData.stun as number) > 0;
-      let x = actor.root.position.x || home.x;
-      let z = actor.root.position.z || home.z;
-      let heading = actor.root.rotation.y;
-      const charging =
-        !stunned &&
-        (actor.id === 'moose' || actor.id === 'bear') &&
-        !!player &&
-        Math.hypot(player.pos.x - x, player.pos.z - z) < 8;
-      if (charging && player) {
+      const data = actor.root.userData;
+      data.stun = Math.max(0, ((data.stun as number) || 0) - dt);
+      data.cool = Math.max(0, ((data.cool as number) || 0) - dt);
+      data.chaseT = (data.chaseT as number) || 0;
+      data.mode = (data.mode as string) || 'wander';
+      const stunned = (data.stun as number) > 0;
+      let x = Number.isFinite(actor.root.position.x) && actor.root.visible ? actor.root.position.x : home.x;
+      let z = Number.isFinite(actor.root.position.z) && (actor.root.position.x !== 0 || actor.root.position.z !== 0) ? actor.root.position.z : home.z;
+      if (!actor.root.userData.placed) {
+        x = home.x;
+        z = home.z;
+        actor.root.userData.placed = true;
+      }
+      let heading = (data.heading as number) ?? 0;
+      const beast = actor.id === 'moose' || actor.id === 'bear';
+      const distPlayer = player ? Math.hypot(player.pos.x - x, player.pos.z - z) : 99;
+      const distHome = Math.hypot(x - home.x, z - home.z);
+      if (beast && !stunned && onFoot && player && data.mode === 'wander' && (data.cool as number) === 0 && distPlayer < 7.5) {
+        data.mode = 'chase';
+        data.chaseT = 0;
+      }
+      if (beast && data.mode === 'chase' && player && !stunned) {
+        data.chaseT = (data.chaseT as number) + dt;
         const dx = player.pos.x - x;
         const dz = player.pos.z - z;
         const d = Math.hypot(dx, dz) || 1;
-        x += (dx / d) * (actor.id === 'moose' ? 4.2 : 3.4) * dt;
-        z += (dz / d) * (actor.id === 'moose' ? 4.2 : 3.4) * dt;
+        x += (dx / d) * (actor.id === 'moose' ? 3.6 : 3.1) * dt;
+        z += (dz / d) * (actor.id === 'moose' ? 3.6 : 3.1) * dt;
         heading = Math.atan2(dz, dx);
-        if (d < 1.7 && this.hitCool === 0) {
-          this.hitCool = 1.6;
-          streetGame()?.wildlifeHit(actor.id === 'moose' ? 12 : 10, actor.id);
+        if (d < 2.05) {
+          data.mode = 'return';
+          data.cool = 8;
+          streetGame()?.beginWildlifeFight(actor.id);
+        } else if ((data.chaseT as number) > 3.2 || distHome > 11 || !onFoot) {
+          data.mode = 'return';
+          data.cool = 6;
+        }
+      } else if (beast && data.mode === 'return' && !stunned) {
+        const dx = home.x - x;
+        const dz = home.z - z;
+        const d = Math.hypot(dx, dz);
+        if (d < 0.6) data.mode = 'wander';
+        else {
+          x += (dx / d) * 2.4 * dt;
+          z += (dz / d) * 2.4 * dt;
+          heading = Math.atan2(dz, dx);
         }
       } else if (!stunned) {
-        const t = timeSec * (fly ? 0.28 : 0.16) + (actor.id === 'gull' ? gullIndex : 0);
-        const radius = actor.id === 'gull' ? 16 + gullIndex * 1.4 : fly ? 22 : 7;
+        const t = timeSec * (fly ? 0.35 : 0.16) + (actor.id === 'gull' ? gullIndex * 0.7 : 0);
+        const radius = actor.id === 'gull' ? 5 + gullIndex * 0.8 : fly ? 7 : 5;
         const scatter =
-          actor.id === 'gull' && focus && Math.hypot(focus.x - home.x, focus.z - home.z) < 10 ? 1.8 : 1;
-        x = home.x + Math.cos(t + gullIndex) * radius * scatter;
-        z = home.z + Math.sin(t * 0.9 + gullIndex) * radius * 0.7 * scatter;
-        heading = Math.atan2(Math.cos(t * 0.9), -Math.sin(t));
+          actor.id === 'gull' && focus && Math.hypot(focus.x - home.x, focus.z - home.z) < 8 ? 1.7 : 1;
+        const nx = home.x + Math.cos(t + gullIndex) * radius * scatter;
+        const nz = home.z + Math.sin(t * 0.9 + gullIndex) * radius * 0.65 * scatter;
+        heading = Math.atan2(nz - z, nx - x);
+        x = nx;
+        z = nz;
       }
-      if (car && (actor.id === 'moose' || actor.id === 'bear') && !stunned) {
+      if (car && beast && !stunned) {
         const d = Math.hypot(car.pos.x - x, car.pos.z - z);
         if (d < 2.6 && (car.speedMps ?? 0) > 3) {
-          actor.root.userData.stun = 3.5;
+          data.stun = 3.5;
+          data.mode = 'return';
           streetGame()?.wildlifeCarHit(16);
         }
       }
-      const y = fly ? (actor.id === 'eagle' ? 14 : 7) + Math.sin(timeSec * 1.6 + gullIndex) * 0.5 : 0;
-      if (actor.id === 'eagle' && player && this.swoopCool === 0 && Math.hypot(player.pos.x - x, player.pos.z - z) < 16) {
+      const y = fly ? (actor.id === 'eagle' ? 5.2 : 3.4) + Math.sin(timeSec * 1.6 + gullIndex) * 0.35 : 0;
+      if (actor.id === 'eagle' && player && this.swoopCool === 0 && Math.hypot(player.pos.x - x, player.pos.z - z) < 14) {
         this.swoopCool = 16;
         streetGame()?.eagleSwoop();
       }
+      const yaw = turnToward((data.yaw as number) ?? heroYaw(heading), heroYaw(heading), dt * 6);
+      data.yaw = yaw;
+      data.heading = heading;
       actor.root.position.set(x, y, z);
-      actor.root.rotation.set(0, heroYaw(heading), 0);
+      actor.root.rotation.set(0, yaw, 0);
       actor.root.scale.setScalar(actor.root.userData.scale as number);
       actor.root.visible = true;
       if (actor.walk) {
         actor.walk.setEffectiveWeight(1);
-        actor.walk.timeScale = stunned ? 0.2 : charging ? 1.4 : 1;
+        actor.walk.timeScale = stunned ? 0.2 : data.mode === 'chase' ? 1.35 : 1;
       }
       if (actor.id === 'gull') gullIndex++;
       this.animalsShown++;
@@ -368,10 +397,33 @@ export class HeroAssets {
   }
 }
 
+function turnToward(current: number, target: number, maxStep: number) {
+  let delta = target - current;
+  while (delta > Math.PI) delta -= Math.PI * 2;
+  while (delta < -Math.PI) delta += Math.PI * 2;
+  return current + Math.max(-maxStep, Math.min(maxStep, delta));
+}
+
+function tintCar(root: T.Object3D, color: string) {
+  const paint = new T.Color(color);
+  root.traverse((obj) => {
+    const mesh = obj as T.Mesh;
+    if (!mesh.isMesh) return;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const next = mats.map((material) => {
+      const lambert = (material as T.MeshLambertMaterial).clone();
+      if (lambert.color && lambert.color.getHex() > 0x303030) lambert.color.copy(paint);
+      return lambert;
+    });
+    mesh.material = Array.isArray(mesh.material) ? next : next[0];
+  });
+}
+
 function streetGame() {
   return (window as unknown as { __game?: {
-    wildlifeHit: (amount: number, who: string) => void;
+    beginWildlifeFight: (who: string) => void;
     wildlifeCarHit: (amount: number) => void;
     eagleSwoop: () => void;
+    drivenCar: unknown;
   } }).__game;
 }

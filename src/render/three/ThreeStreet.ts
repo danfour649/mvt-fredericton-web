@@ -157,19 +157,29 @@ export class ThreeStreet implements StreetLayer {
 }
 
 function wildlifeHomes(world: WorldModel) {
-  const river = world.water.find((w) => w.name === 'Saint John River') ?? world.water[0];
-  const water = river
-    ? { x: (river.minX + river.maxX) / 2, z: (river.minZ + river.maxZ) / 2 }
-    : { x: SPAWN_POS.x - 80, z: SPAWN_POS.z + 40 };
   const park = (dx: number, dz: number) => {
     const p = { x: SPAWN_POS.x + dx, z: SPAWN_POS.z + dz };
     if (!pointInWater(world, p)) return p;
     return { x: SPAWN_POS.x + dx * 0.4, z: SPAWN_POS.z + dz * 0.4 };
   };
+  let water = { x: SPAWN_POS.x + 8, z: SPAWN_POS.z - 16 };
+  let best = 28;
+  for (const body of world.water) {
+    for (let x = body.minX; x <= body.maxX; x += 12) {
+      for (let z = body.minZ; z <= body.maxZ; z += 12) {
+        if (!pointInWater(world, { x, z })) continue;
+        const d = Math.hypot(x - SPAWN_POS.x, z - SPAWN_POS.z);
+        if (d < best && d > 8) {
+          best = d;
+          water = { x, z };
+        }
+      }
+    }
+  }
   return {
-    moose: park(14, -10),
-    bear: park(-12, 12),
+    moose: park(12, -8),
+    bear: park(-9, 7),
     water,
-    eagle: { x: SPAWN_POS.x + 10, z: SPAWN_POS.z - 30 },
+    eagle: { x: SPAWN_POS.x + 4, z: SPAWN_POS.z - 6 },
   };
 }

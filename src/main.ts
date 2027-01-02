@@ -1682,6 +1682,11 @@ async function boot(): Promise<void> {
     fightBusy = true;
     game.fightLock = true;
     game.fightRequest = null;
+    const flash = document.createElement('div');
+    flash.id = 'fight-flash';
+    flash.textContent = 'FIGHT!';
+    document.body.append(flash);
+    window.setTimeout(() => flash.remove(), 700);
     const foe = req.foe === 'moose' || req.foe === 'bear' ? req.foe : undefined;
     void import('./fight/fighter').then(async ({ startFight, foeForPed }) => {
       const won = await startFight(foe ?? foeForPed(req.pedId ?? req.foe));

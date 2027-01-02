@@ -1,3 +1,15 @@
+#fight-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: #ffe27a;
+  font: 900 64px/1 sans-serif;
+  text-shadow: 0 4px 0 #5a1208, 0 0 24px #000;
+  background: rgba(20, 0, 0, 0.28);
+}
 #fight-screen {
   position: fixed;
   inset: 0;
