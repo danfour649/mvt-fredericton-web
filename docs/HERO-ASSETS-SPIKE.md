@@ -102,3 +102,11 @@ MapLibre and Canvas downloaded none of the street GLBs, before or after. On this
 - [Walk still](https://drive.google.com/file/d/1Jlb-Vm5rwdIk55x4fH_Y8gDDinHHwr2W/view)
 - [Later still](https://drive.google.com/file/d/1L5-6qd-rvnyneKCXLwDxM4Nc-xvGwnXQ/view)
 - [SHA-256 manifest](https://drive.google.com/file/d/1GeDS-RN4fxvUjGWKTdLzt3lLbE5Q6lyG/view)
+
+## Epic round clips (Google Drive)
+
+- [Wildlife and a fight, phone portrait](https://drive.google.com/file/d/1hhUlwN7GvG7j1oU84srEKS3Z_CCeuB_j/view)
+- [Wildlife still](https://drive.google.com/file/d/1oiIRgFt80qtVxE7sueag6Bs5iFoc4qj3/view)
+- [Fighter, portrait](https://drive.google.com/file/d/1aoPlmXOuwKuBiOOhMOTSyq16Tl3dhqJl/view)
+- [Fighter, landscape](https://drive.google.com/file/d/18AFdfyFuV1cPWze94egGNgBWlnM64P0j/view)
+- [SHA-256 manifest](https://drive.google.com/file/d/1HGZyYshQYLClM9ptHYFKbaVp92G733W1/view)
