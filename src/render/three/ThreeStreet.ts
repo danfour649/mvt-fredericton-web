@@ -167,8 +167,8 @@ function wildlifeHomes(world: WorldModel) {
     return { x: SPAWN_POS.x + dx * 0.4, z: SPAWN_POS.z + dz * 0.4 };
   };
   return {
-    moose: park(28, -18),
-    bear: park(-24, 22),
+    moose: park(14, -10),
+    bear: park(-12, 12),
     water,
     eagle: { x: SPAWN_POS.x + 10, z: SPAWN_POS.z - 30 },
   };

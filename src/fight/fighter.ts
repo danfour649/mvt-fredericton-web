@@ -20,6 +20,14 @@ export function foeForPed(pedId: string): FightFoe {
   return looks[(h >>> 0) % looks.length];
 }
 
+function fitHeight(root: T.Object3D, height: number) {
+  const box = new T.Box3().setFromObject(root);
+  const size = box.getSize(new T.Vector3());
+  const scale = height / Math.max(size.y, 0.2);
+  root.scale.setScalar(scale);
+  root.userData.foot = -box.min.y * scale;
+}
+
 export async function startFight(foe: FightFoe): Promise<boolean> {
   const root = document.createElement('div');
   root.id = 'fight-screen';
@@ -65,12 +73,12 @@ export async function startFight(foe: FightFoe): Promise<boolean> {
   };
   const hero = await load('/riverquest/rob.glb', 0xffd23f);
   const enemy = await load(FOE_URL[foe], 0xc45c4a);
-  hero.position.set(-1.3, 0, 0);
-  enemy.position.set(1.3, 0, 0);
+  fitHeight(hero, 1.7);
+  fitHeight(enemy, foe === 'moose' ? 2.3 : foe === 'bear' ? 1.9 : 1.7);
+  hero.position.set(-1.3, hero.userData.foot ?? 0, 0);
+  enemy.position.set(1.3, enemy.userData.foot ?? 0, 0);
   hero.rotation.y = Math.PI / 2;
   enemy.rotation.y = -Math.PI / 2;
-  const foeScale = foe === 'moose' ? 1.3 : foe === 'bear' ? 1.15 : 1;
-  enemy.scale.setScalar(foeScale);
   scene.add(hero, enemy);
 
   let you = 100;
