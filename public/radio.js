@@ -234,6 +234,10 @@
       ['The Long Way Home', '/audio/mvtf/pedway.mp3', 'Walking bridge'],
       ['The Courtesy Jam', '/audio/mvtf/traffic.mp3', 'Bridge traffic'],
       ['Standing Guard', '/audio/mvtf/garrison.mp3', 'Officers’ Square'],
+      ['The Garden Line: Aphids', '/audio/mvtf/garden-aphids.mp3', 'The Garden Line'],
+      ['The Garden Line: Squirrels', '/audio/mvtf/garden-squirrels.mp3', 'The Garden Line'],
+      ['The Garden Line: Drunk Waxwings', '/audio/mvtf/garden-waxwings.mp3', 'The Garden Line'],
+      ['The Garden Line: The Odell Caller', '/audio/mvtf/garden-sasquatch.mp3', 'The Garden Line'],
       ['Lost and Found', '/audio/mvtf/lost.mp3', 'The Green']
     ];
     var groups = [
