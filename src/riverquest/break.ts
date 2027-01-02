@@ -3,9 +3,9 @@ import { forms } from './outdoors';
 import { BREAK_BEATS, BREAK_SECONDS, clamp, type Fishing } from './fishing';
 import { packaging } from './packaging';
 
-// Unattended breaks used to last 9 s and only lifted the can or cigarette
-// during the 2.45 s toast. A full break now runs long enough for several
-// sips or drags, with a pause between them.
+// The toast after a tap used to lift the can or cigarette once for 2.45 s.
+// Both that toast and an unattended break now play three sips or puffs,
+// with a pause between them, then fishing resumes.
 const CYCLE = BREAK_SECONDS / BREAK_BEATS;
 
 const smooth = (n: number) => {
@@ -14,11 +14,7 @@ const smooth = (n: number) => {
 };
 
 export function breakMotion(game: Fishing) {
-  if (game.phase === 'toast') {
-    const lift = Math.sin(clamp(game.age / 2.33) * Math.PI) ** 0.74;
-    return { lift, exhale: 0, towardCamera: 1, glance: 0, beat: -1 };
-  }
-  if (game.phase !== 'break') {
+  if (game.phase !== 'break' && game.phase !== 'toast') {
     return { lift: 0, exhale: 0, towardCamera: 0, glance: 0, beat: -1 };
   }
   const beat = Math.min(BREAK_BEATS - 1, Math.floor(game.age / CYCLE));
@@ -116,7 +112,7 @@ export function intermission(scene: T.Object3D) {
     stick.position.lerpVectors(v(-0.109, 1.34, 0.374), mouth, lift);
     stick.rotation.set(-0.24 * (1 - lift) + 0.14 * lift, -0.69, 0);
     const ember = stick.localToWorld(v(0, 0, 0.115));
-    const smoking = stick.visible && (lift > 0.45 || motion.exhale > 0.05 || game.phase === 'toast');
+    const smoking = stick.visible && (lift > 0.45 || motion.exhale > 0.05);
     haze.forEach((m, i) => {
       m.visible = smoking;
       if (!m.visible) return;

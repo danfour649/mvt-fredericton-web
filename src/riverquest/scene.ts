@@ -16,7 +16,9 @@ export async function createScene(canvas: HTMLCanvasElement) {
   const eyeCapture = params.has('eyeCapture');
   // Face framing for a break recording. Blink gaps stay on the shipped timing.
   const breakCapture = params.has('breakCapture');
-  const recordCapture = eyeCapture || breakCapture;
+  // Close camera only. Normal play timing and the shipped blink gaps stay put.
+  const faceCam = params.has('faceCam');
+  const recordCapture = eyeCapture || breakCapture || faceCam;
   const captureHead = new T.Vector3();
   const captureForward = new T.Vector3();
   const captureQuat = new T.Quaternion();
@@ -343,6 +345,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
       night: night,
       towardCamera: pause ? pause.towardCamera : Math.max(intro, s, rest ? 1 : 0),
       squint: pause ? pause.exhale * 0.34 : 0,
+      shut: pause ? pause.lift : 0,
     });
     const orcaAttack = level === 4 && (phase === 'raid' || phase === 'stolen');
     if (orcaAttack) surface.set(fish.position.x, water, fish.position.z);

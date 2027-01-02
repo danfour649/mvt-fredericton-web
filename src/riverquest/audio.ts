@@ -198,9 +198,8 @@ export function setupAudio() {
       if (game.phase === 'raid') play(game.level === 4 ? 'splash' : game.level === 2 ? 'bear' : 'eagle');
       if (game.phase === 'land') play('splash');
       if (game.phase === 'lost' && game.tension >= 1) play('snap');
-      if (game.phase === 'toast') play(game.beer ? 'drink' : 'inhale');
     }
-    if (game.phase === 'break' && breakSipStarted(age, game.age)) {
+    if ((game.phase === 'break' || game.phase === 'toast') && breakSipStarted(age, game.age)) {
       play(game.beer ? 'drink' : 'inhale');
     }
     if (game.phase === 'cast' && crossed(game.releaseTime * 0.58))

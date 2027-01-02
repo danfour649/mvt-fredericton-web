@@ -45,7 +45,7 @@ Recorded with `?eyeCapture=1`, which shortens the blink gap to 2 to 4 seconds fo
 
 ### Longer breaks with live eyes
 
-Commit 9646691 makes an unattended break last 40 seconds, up from 9 seconds, with four sips of beer or four drags of the cigarette. Between them Rob glances at the water or the camera, and blinks on the shipped timing. A cigarette exhale adds a slight squint.
+An unattended break and the toast after a tap each play three sips of beer or three puffs, then fishing resumes. Skip still ends either one. While the can or cigarette is at his mouth, the eyeBlink shapes stay fully shut and open again as it comes down. Between them Rob glances at the water or the camera, and blinks on the shipped timing. A cigarette exhale adds a slight squint.
 
 - Full break clip (42 s, 960x720, 30 fps, 16,472,791 bytes): https://drive.google.com/file/d/1X4CDQSq3CKpDqeWm4NsOWPS4vdD00jNH/view
 - Updated SHA-256 manifest: https://drive.google.com/file/d/1R3YhaPIhXbMAsupJbrsT3qKhlUYMTKG4/view

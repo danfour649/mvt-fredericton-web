@@ -44,6 +44,8 @@ export type EyeLook = {
   night: boolean;
   towardCamera: number;
   squint?: number;
+  // 1 while the can or cigarette is held at his mouth.
+  shut?: number;
 };
 
 type RigEye = {
@@ -120,7 +122,7 @@ export function attachEyes(rob: T.Object3D) {
   const local = new T.Vector3();
 
   return {
-    update({ t, camera, target, reduced, photo, night, towardCamera, squint = 0 }: EyeLook) {
+    update({ t, camera, target, reduced, photo, night, towardCamera, squint = 0, shut = 0 }: EyeLook) {
       const shade = night ? 0.42 : 1;
       for (const mat of eyeMats) mat.color.setScalar(shade);
       camera.getWorldPosition(camPos);
@@ -148,10 +150,12 @@ export function attachEyes(rob: T.Object3D) {
         saccadeX = 0;
         saccadeY = 0;
       }
-      if (captureLog) captureLog.closure = closure;
-      // A small exhale squint rides on top of the normal blink. It does not
-      // change when the next blink starts.
-      setBlink(lids, Math.max(closure, reduced || photo ? 0 : clamp(squint)));
+      // Eyes stay shut for the sip or drag, and open again as the prop comes down.
+      // Natural blinks and the small exhale squint still run in the pauses.
+      const lidsShut = photo ? 0 : Math.max(clamp(shut), reduced ? 0 : clamp(squint));
+      const lid = Math.max(closure, lidsShut);
+      if (captureLog) captureLog.closure = lid;
+      setBlink(lids, lid);
 
       for (const eye of eyes) {
         local.copy(look);
@@ -171,7 +175,7 @@ export function attachEyes(rob: T.Object3D) {
         eye.pivot.rotateX(-pitch);
         eye.ball.position.copy(eye.restBall);
         // Pivot local -Z points back into the head after the glTF Y-up conversion.
-        eye.ball.translateZ(-RETRACT * closure);
+        eye.ball.translateZ(-RETRACT * lid);
       }
     },
   };

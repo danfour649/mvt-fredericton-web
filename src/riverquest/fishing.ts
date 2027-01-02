@@ -16,9 +16,10 @@ export type Phase =
   | 'break'
   | 'toast';
 
-// Unattended 19+ breaks. The toast that follows a timed tap stays 2.45 s.
-export const BREAK_SECONDS = 40;
-export const BREAK_BEATS = 4;
+// Both the unattended break and the toast after a tap play three sips or puffs.
+export const BREAK_BEATS = 3;
+export const BREAK_BEAT_SECONDS = 10;
+export const BREAK_SECONDS = BREAK_BEATS * BREAK_BEAT_SECONDS;
 
 export const levels = [
   {
@@ -377,10 +378,8 @@ export class Fishing {
         if (this.age >= 1.35) this.fail(this.predator + ' stole the catch!');
         break;
       case 'break':
-        if (this.age > BREAK_SECONDS) this.advance();
-        break;
       case 'toast':
-        if (this.age >= 2.45) this.advance();
+        if (this.age >= BREAK_SECONDS) this.advance();
         break;
       case 'fight': {
         this.fightTime += dt;
