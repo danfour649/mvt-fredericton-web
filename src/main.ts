@@ -1,7 +1,7 @@
 /**
  * Boot + wiring only: fetch the world data, build the core Game, pick a
- * renderer (Route A MapLibre by default; Route C canvas with
- * ?renderer=canvas; experimental street view with ?renderer=three), translate keyboard/touch input into core inputs,
+ * renderer (Three.js street view by default; Route A MapLibre with
+ * ?renderer=maplibre; Route C canvas with ?renderer=canvas), translate keyboard/touch input into core inputs,
  * and copy the core HUD state into the DOM each frame.
  *
  * All game logic is in src/core — this file only paints chrome:
@@ -157,26 +157,26 @@ async function boot(): Promise<void> {
 
   let renderer: Renderer;
   const rendererName = el('renderer-name');
-  if (rendererParam === 'three') {
-    // Keep Three.js out of the normal game boot, including on mobile.
+  if (rendererParam === 'maplibre') {
+    renderer = new MapLibreRenderer(container);
+    rendererName.textContent = 'MapLibre (Route A)';
+  } else if (rendererParam === 'canvas') {
+    renderer = new CanvasRenderer(container);
+    rendererName.textContent = 'Canvas 2D (Route C)';
+  } else {
+    // Default: Three.js street view, loaded as a separate chunk.
     const { overview } = await import('./render/three/overview');
     const far = overview(world);
     try {
       const { ThreeStreet } = await import('./render/three/ThreeStreet');
       const layer = new ThreeStreet();
       renderer = new CanvasRenderer(container, layer, far);
-      rendererName.textContent = 'Three.js street view (spike)';
+      rendererName.textContent = 'Three.js street view';
     } catch (error) {
       console.warn('Three.js unavailable, using Canvas 2D', error);
       renderer = new CanvasRenderer(container, undefined, far);
       rendererName.textContent = 'Canvas 2D (WebGL fallback)';
     }
-  } else if (rendererParam === 'canvas') {
-    renderer = new CanvasRenderer(container);
-    rendererName.textContent = 'Canvas 2D (Route C)';
-  } else {
-    renderer = new MapLibreRenderer(container);
-    rendererName.textContent = 'MapLibre (Route A)';
   }
   setLoading(0.9, 'ROLLING OUT THE MAP…');
   await renderer.init(world);
