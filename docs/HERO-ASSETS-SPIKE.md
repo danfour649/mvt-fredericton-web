@@ -90,7 +90,7 @@ MapLibre and Canvas downloaded none of the street GLBs, before or after. On this
 1. No fight, and the moose could waste the player. A moose or bear that reaches you now flashes FIGHT and opens the bout. A punch does the same. Street hits no longer drain health.
 2. Charges had no leash. A chase lasts about 4.5 seconds or 14 metres, then the animal walks home and waits before it can charge again.
 3. Models jittered. Hero cars and pedestrians now keep one model per entity, and turning is eased. The moose uses its walk clip.
-4. Gulls, the eagle and the bear were easy to miss. They now start near spawn, and the eagle flies low enough to read at street zoom.
+4. Gulls, the eagle and the bear were easy to miss. They now start near spawn, and the eagle flies low enough to read at street zoom. The flock uses the Bird Mode herring gull. Each bird flaps at 3 Hz with the hand-wing folded on the upstroke, glides between bursts, and starts on its own phase. Gull and eagle scale was brought down so they stay readable without covering the top HUD.
 5. Too many maroon Peugeots, and hero cars looked flat. Peugeot is a smaller share of traffic, each hero car takes the same paint colour as its box car, and the cars use lit materials under the tilted street camera.
 6. The fight was a flat side view. It is now a night riverbank bout with lights, fog, shadows, posed fighters, hit sparks, round text, a timer, and a special button. It still loads only when a fight starts.
 

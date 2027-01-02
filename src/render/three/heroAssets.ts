@@ -294,7 +294,7 @@ export class HeroAssets {
     add('moose', this.homes.moose, 3.1, false);
     add('bear', this.homes.bear, 2.4, false);
     add('eagle', this.homes.eagle, 2.3, true);
-    for (let i = 0; i < 5; i++) add('gull', this.homes.water, 1.25, true);
+    for (let i = 0; i < 5; i++) add('gull', this.homes.water, 2.05, true);
   }
 
   private stepWildlife(timeSec: number, dt: number, entities: RenderEntity[]) {
