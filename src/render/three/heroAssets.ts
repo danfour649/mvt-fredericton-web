@@ -58,13 +58,26 @@ export function heroYaw(heading: number) {
 function cheap(root: T.Object3D) {
   prepareMiniRob(root);
   root.traverse((obj) => {
+    if (obj.type === 'Bone' || obj.name === 'Armature' || obj.name === 'rig') {
+      if (obj.scale.x > 0 && obj.scale.x < 0.05) obj.scale.setScalar(1);
+    }
     const mesh = obj as T.Mesh;
     if (!mesh.isMesh) return;
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    for (const material of mats) {
+    const next = mats.map((material) => {
       const lambert = material as T.MeshLambertMaterial;
-      if (mesh.geometry?.getAttribute('color')) lambert.vertexColors = true;
-    }
+      // Street paint is authored dark. Unlit colour keeps the car readable
+      // from the tilted top-down camera.
+      if ((mesh as T.SkinnedMesh).isSkinnedMesh) return lambert;
+      const basic = new T.MeshBasicMaterial({
+        color: lambert.color?.clone() ?? new T.Color(0xffffff),
+        map: lambert.map ?? null,
+        vertexColors: !!mesh.geometry?.getAttribute('color'),
+      });
+      lambert.dispose();
+      return basic;
+    });
+    mesh.material = Array.isArray(mesh.material) ? next : next[0];
   });
 }
 
@@ -205,6 +218,15 @@ export class HeroAssets {
     const loaded = this.models.get(id);
     if (!loaded) throw new Error('hero model missing ' + id);
     const root = cloneSkinned(loaded.scene);
+    root.traverse((obj) => {
+      const mesh = obj as T.SkinnedMesh;
+      if (!mesh.isSkinnedMesh) return;
+      const bones = mesh.skeleton.bones;
+      if (bones.some((bone) => !bone)) {
+        console.warn('hero clone lost bones', id);
+      }
+      mesh.frustumCulled = false;
+    });
     this.group.add(root);
     let mixer: T.AnimationMixer | null = null;
     let walk: T.AnimationAction | null = null;
@@ -271,7 +293,7 @@ export class HeroAssets {
       const heading = Math.atan2(Math.cos(t * 0.85), -Math.sin(t));
       actor.root.position.set(x, y, z);
       actor.root.rotation.set(0, heroYaw(heading), 0);
-      actor.root.scale.setScalar(home.fly ? 1.6 : 1.15);
+      actor.root.scale.setScalar(home.fly ? 2.4 : 1.8);
       actor.root.visible = true;
       if (actor.walk) {
         actor.walk.setEffectiveWeight(1);

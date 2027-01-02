@@ -124,42 +124,6 @@ def drop_extra_actions(keep):
                 obj.animation_data_clear()
 
 
-def paint_vertex_colors():
-    """Collapse vehicle materials to one vertex-colour mesh so a car is one draw."""
-    for obj in bpy.context.scene.objects:
-        if obj.type != 'MESH':
-            continue
-        mesh = obj.data
-        if not mesh.vertex_colors:
-            mesh.vertex_colors.new(name='Col')
-        layer = mesh.vertex_colors.active
-        colors = []
-        for poly in mesh.polygons:
-            mat = obj.material_slots[poly.material_index].material if obj.material_slots else None
-            color = (0.7, 0.7, 0.7, 1.0)
-            if mat and mat.use_nodes:
-                principled = next((n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
-                if principled:
-                    color = tuple(principled.inputs['Base Color'].default_value)
-            elif mat:
-                color = tuple(mat.diffuse_color)
-            colors.extend([color] * len(poly.loop_indices))
-        for i, color in enumerate(colors):
-            layer.data[i].color = color
-        mesh.materials.clear()
-    mat = bpy.data.materials.new('street_paint')
-    mat.use_nodes = True
-    nodes = mat.node_tree.nodes
-    links = mat.node_tree.links
-    principled = next(n for n in nodes if n.type == 'BSDF_PRINCIPLED')
-    attr = nodes.new('ShaderNodeVertexColor')
-    attr.layer_name = 'Col'
-    links.new(attr.outputs['Color'], principled.inputs['Base Color'])
-    for obj in bpy.context.scene.objects:
-        if obj.type == 'MESH':
-            obj.data.materials.append(mat)
-
-
 def join_static_meshes():
     meshes = [obj for obj in bpy.context.scene.objects if obj.type == 'MESH']
     if len(meshes) < 2:
@@ -193,12 +157,27 @@ def export_glb(path):
     )
 
 
+def normalize_armature_scale():
+    """Meshy locals ship a 0.01 armature. Three's clone path leaves that
+    scale in place and the walker collapses to a speck, so bake it to 1."""
+    for obj in list(bpy.context.scene.objects):
+        if obj.type != 'ARMATURE':
+            continue
+        if max(obj.scale) >= 0.5:
+            continue
+        bpy.ops.object.select_all(action='DESELECT')
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+
+
 def bake(name, rel, budget, clips):
     src = os.path.join(GTA, rel)
     if not os.path.isfile(src):
         raise SystemExit('missing source ' + src)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=src)
+    normalize_armature_scale()
     before = tri_count()
     keep_base_color_only()
     shrink_images(512)
