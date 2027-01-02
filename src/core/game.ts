@@ -1109,7 +1109,42 @@ export class Game {
 
   // --- main update --------------------------------------------------------------
 
+  /** Set while the cut-away fighter owns the screen. */
+  fightLock = false;
+  fightRequest: { foe: string; pedId?: string } | null = null;
+
+  wildlifeHit(amount: number, who: string): void {
+    if (this.fightLock || this.phase !== 'play') return;
+    this.hurtPlayer(amount);
+    this.showToast(`${who === 'moose' ? 'Moose' : 'Bear'} hit you!`);
+  }
+
+  wildlifeCarHit(amount: number): void {
+    if (!this.drivenCar || this.fightLock) return;
+    this.damageCar(this.drivenCar, amount, true);
+    this.showToast('Hit an animal — the car took damage');
+  }
+
+  eagleSwoop(): void {
+    if (this.fightLock || this.phase !== 'play') return;
+    const stolen = this.wallet.spend(20);
+    this.showToast(stolen > 0 ? `An eagle snatched $${stolen}!` : 'An eagle swooped past!');
+  }
+
+  finishFight(won: boolean): void {
+    this.fightLock = false;
+    this.fightRequest = null;
+    if (won) {
+      const gained = this.wallet.earn(120);
+      this.showToast(`You won the fight! +$${gained.toLocaleString()}`);
+    } else {
+      this.hurtPlayer(28);
+      this.showToast('You lost the fight.');
+    }
+  }
+
   update(dt: number): void {
+    if (this.fightLock) return;
     dt = Math.max(0, Math.min(dt, 0.05)); // time never runs backwards
     this.time += dt;
     this.toastTtl = Math.max(0, this.toastTtl - dt);
@@ -2090,7 +2125,7 @@ export class Game {
         bestD = d;
         best = ped;
       }
-      if (best) this.pedDowned(best, 'fist');
+      if (best) this.fightRequest = { foe: best.id, pedId: best.id };
       return;
     }
 
@@ -2606,6 +2641,7 @@ export class Game {
       car.heading = 0.63; // along Queen in the core frame
       car.speed = 9;
       car.vel = { x: Math.cos(car.heading) * 9, z: Math.sin(car.heading) * 9 };
+      car.id = 'demo-hero';
       this.enterCarSilent(car);
     }
     this.wanted.heat = 2.2;

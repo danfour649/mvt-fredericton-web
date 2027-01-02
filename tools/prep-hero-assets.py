@@ -30,10 +30,10 @@ ASSETS = [
     ('elder', 'assets/characters/locals/local_elder_woman.glb', 9000, ['walk', 'run']),
     ('goth-woman', 'assets/characters/beach_goths/goth_woman_corset.glb', 9000, ['walk', 'run']),
     ('goth-man', 'assets/characters/beach_goths/goth_man_hat_chains.glb', 9000, ['walk', 'run']),
-    ('crow', 'assets/wildlife/crow_tripo_rigged.glb', 3500, ['idle', 'walk']),
-    ('songbird', 'assets/wildlife/songbird_brown_tripo_rigged.glb', 3000, ['idle', 'walk']),
-    ('dog', 'assets/wildlife/stray_dog_tripo_rigged.glb', 2800, ['idle', 'walk']),
-    ('cat', 'assets/wildlife/stray_cat_tripo_rigged.glb', 2800, ['idle', 'walk']),
+    ('moose', 'assets/wildlife/moose.glb', 4000, ['Take 001']),
+    ('bear', 'assets/wildlife/black_bear_tripo_rigged.glb', 4500, ['idle', 'walk']),
+    ('eagle', 'assets/wildlife/bald_eagle_player_tripo.glb', 5000, []),
+    ('gull', 'assets/wildlife/gull_adult_meshy.glb', 2500, []),
 ]
 
 

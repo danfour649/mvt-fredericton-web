@@ -1,7 +1,8 @@
 import * as T from 'three';
 import type { StreetLayer } from '../canvas/CanvasRenderer';
 import type { RenderFrame } from '../../core/renderer';
-import { colliderCandidates, type WorldModel, type Building } from '../../core/world';
+import { colliderCandidates, pointInWater, type WorldModel, type Building } from '../../core/world';
+import { SPAWN_POS } from '../../core/missions';
 import type { ClutterItem, TreeSpot } from '../dressing';
 import { blocksView, buildingGeometry, roofMap, SLOPE } from './blocks';
 import { Actors } from './actors';
@@ -46,6 +47,7 @@ export class ThreeStreet implements StreetLayer {
     this.scene.add(sun, new T.HemisphereLight(0xf8fcff, 0xb2acdc, 1.74));
     void this.miniRob.load();
     void this.heroes.load();
+    this.heroes.setHomes(wildlifeHomes(world));
     (window as unknown as { __mvtMiniRob?: () => unknown }).__mvtMiniRob = () => ({
       ready: this.miniRob.ready,
       failed: this.miniRob.failed,
@@ -57,6 +59,7 @@ export class ThreeStreet implements StreetLayer {
       cars: this.heroes.carsShown,
       peds: this.heroes.pedsShown,
       animals: this.heroes.animalsShown,
+      herd: this.heroes.animals(),
     });
     (window as unknown as { __mvtStreetInfo?: () => unknown }).__mvtStreetInfo = () => ({
       calls: this.renderer.info.render.calls,
@@ -151,4 +154,22 @@ export class ThreeStreet implements StreetLayer {
     this.heroes.dispose();
     this.renderer.dispose();
   }
+}
+
+function wildlifeHomes(world: WorldModel) {
+  const river = world.water.find((w) => w.name === 'Saint John River') ?? world.water[0];
+  const water = river
+    ? { x: (river.minX + river.maxX) / 2, z: (river.minZ + river.maxZ) / 2 }
+    : { x: SPAWN_POS.x - 80, z: SPAWN_POS.z + 40 };
+  const park = (dx: number, dz: number) => {
+    const p = { x: SPAWN_POS.x + dx, z: SPAWN_POS.z + dz };
+    if (!pointInWater(world, p)) return p;
+    return { x: SPAWN_POS.x + dx * 0.4, z: SPAWN_POS.z + dz * 0.4 };
+  };
+  return {
+    moose: park(28, -18),
+    bear: park(-24, 22),
+    water,
+    eagle: { x: SPAWN_POS.x + 10, z: SPAWN_POS.z - 30 },
+  };
 }

@@ -9,6 +9,7 @@
  * the touch controls.
  */
 import './style.css';
+import './fight/fighter.css';
 import { loadWorld, collideWorld } from './core/world';
 import { Game, DRIVE_HINT, type CarEntity } from './core/game';
 import { CAR_CLASSES } from './core/physics';
@@ -1668,6 +1669,29 @@ async function boot(): Promise<void> {
   // whose frame rate differs from real time. Harmless in production.
   let gameTimeS = 0;
   (window as unknown as { __mvtTime?: number }).__mvtTime = 0;
+  let fightBusy = false;
+  const maybeStartFight = () => {
+    if (fightBusy || game.fightLock) return;
+    const herd = (window as unknown as { __mvtHeroAssets?: () => { herd?: { id: string; x: number; z: number }[] } }).__mvtHeroAssets?.().herd ?? [];
+    if (!game.drivenCar && game.loadout.weapon === 'fists' && game.fireHeld) {
+      const beast = herd.find((a) => Math.hypot(a.x - game.playerPos.x, a.z - game.playerPos.z) < 2.4);
+      if (beast) game.fightRequest = { foe: beast.id };
+    }
+    const req = game.fightRequest;
+    if (!req) return;
+    fightBusy = true;
+    game.fightLock = true;
+    game.fightRequest = null;
+    const foe = req.foe === 'moose' || req.foe === 'bear' ? req.foe : undefined;
+    void import('./fight/fighter').then(async ({ startFight, foeForPed }) => {
+      const won = await startFight(foe ?? foeForPed(req.pedId ?? req.foe));
+      game.finishFight(won);
+      fightBusy = false;
+    }).catch(() => {
+      game.fightLock = false;
+      fightBusy = false;
+    });
+  };
   function frame(now: number) {
     // Paused under a showcase panel (after the first frame, which
     // must run so boot completes and the loading screen clears).
@@ -1685,6 +1709,7 @@ async function boot(): Promise<void> {
 
     gatherInputs();
     game.update(dt);
+    maybeStartFight();
     const frameState: RenderFrame = game.buildFrame();
     renderer.sync(frameState);
     // Follow (preview): taps convert through the frame camera, and

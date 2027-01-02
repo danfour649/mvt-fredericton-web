@@ -22,6 +22,7 @@ describe('hero street slots', () => {
     const id = 'traffic-0';
     expect(heroCarFor(car(id))).toBe(heroCarFor(car(id)));
     expect(['peugeot', 'motorcycle', null]).toContain(heroCarFor(car(id)));
+    expect(heroCarFor(car('demo-hero'))).toBe('peugeot');
     const ped: RenderEntity = { id: 'ped-3', kind: 'ped', pos: { x: 1, z: 1 }, heading: 0, color: '#ccc' };
     expect(heroPedFor(ped)).toBe(heroPedFor(ped));
     expect(heroPedFor({ ...ped, down: true })).toBeNull();

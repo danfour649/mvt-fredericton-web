@@ -13,10 +13,10 @@ export const HERO_URLS = {
   elder: '/street/elder.glb',
   'goth-woman': '/street/goth-woman.glb',
   'goth-man': '/street/goth-man.glb',
-  crow: '/street/crow.glb',
-  songbird: '/street/songbird.glb',
-  dog: '/street/dog.glb',
-  cat: '/street/cat.glb',
+  moose: '/street/moose.glb',
+  bear: '/street/bear.glb',
+  eagle: '/street/eagle.glb',
+  gull: '/street/gull.glb',
 } as const;
 
 export type HeroId = keyof typeof HERO_URLS;
@@ -34,9 +34,10 @@ export function heroCarFor(e: RenderEntity): HeroId | null {
   if (e.wrecked || e.kind === 'car-cop') return null;
   if (e.kind !== 'car-parked' && e.kind !== 'car-traffic' && e.kind !== 'car-driven') return null;
   if (e.bodyType === 'pickup') return 'truck';
-  const slot = hashId(e.id) % 11;
+  if (e.id === 'demo-hero') return 'peugeot';
+  const slot = hashId(e.id) % 5;
   if (slot === 0) return 'motorcycle';
-  if (slot === 1 || slot === 2) return 'peugeot';
+  if (slot === 1 || slot === 2 || slot === 3) return 'peugeot';
   return null;
 }
 
@@ -202,7 +203,7 @@ export class HeroAssets {
         pool[i] = this.makeActor(want);
       }
       const live = pool[i];
-      const scale = person ? Math.max(1, 9 / (Math.max(ppm, 0.001) * 1.35)) : 1;
+      const scale = person ? Math.max(1.15, 11 / (Math.max(ppm, 0.001) * 1.35)) : 1.4;
       live.root.position.set(e.pos.x, 0, e.pos.z);
       live.root.rotation.set(0, heroYaw(e.heading), 0);
       live.root.scale.setScalar(scale);
@@ -260,46 +261,117 @@ export class HeroAssets {
     const moving = (e.speedMps ?? 0) > 0.25;
     if (actor.ruby) poseMiniRob(actor.ruby, e.walkPhase ?? 0, e.speedMps ?? 0, timeSec);
     if (actor.walk) {
-      actor.walk.setEffectiveWeight(moving || actor.id === 'crow' || actor.id === 'songbird' ? 1 : 0.15);
+      actor.walk.setEffectiveWeight(moving || actor.id === 'moose' || actor.id === 'bear' ? 1 : 0.15);
       actor.walk.timeScale = moving ? 1 : 0.35;
     }
     if (actor.idle) actor.idle.setEffectiveWeight(moving ? 0 : 1);
   }
 
-  private spawnWildlife() {
-    const spots: { id: HeroId; x: number; z: number; fly: boolean }[] = [
-      { id: 'crow', x: 8, z: -6, fly: true },
-      { id: 'songbird', x: -10, z: 4, fly: false },
-      { id: 'dog', x: 6, z: 9, fly: false },
-      { id: 'cat', x: -7, z: -8, fly: false },
-    ];
-    for (const spot of spots) {
-      if (!this.models.has(spot.id)) continue;
-      const actor = this.makeActor(spot.id);
-      actor.root.userData.home = spot;
-      this.wildlife.push(actor);
-    }
+  /** Fixed homes. Wildlife keeps to these and does not follow the player. */
+  setHomes(homes: { moose: { x: number; z: number }; bear: { x: number; z: number }; water: { x: number; z: number }; eagle: { x: number; z: number } }) {
+    this.homes = homes;
+    if (this.ready) this.spawnWildlife();
   }
 
-  private stepWildlife(timeSec: number, _dt: number, entities: RenderEntity[]) {
-    const focus = entities.find((e) => e.kind === 'player' || e.kind === 'car-driven')?.pos ?? { x: 0, z: 0 };
+  animals(): { id: HeroId; x: number; z: number; stun: number }[] {
+    return this.wildlife
+      .filter((a) => a.id === 'moose' || a.id === 'bear')
+      .map((a) => ({ id: a.id, x: a.root.position.x, z: a.root.position.z, stun: (a.root.userData.stun as number) || 0 }));
+  }
+
+  private homes: { moose: { x: number; z: number }; bear: { x: number; z: number }; water: { x: number; z: number }; eagle: { x: number; z: number } } | null = null;
+  private hitCool = 0;
+  private swoopCool = 8;
+
+  private spawnWildlife() {
+    if (!this.homes || this.wildlife.length) return;
+    const add = (id: HeroId, home: { x: number; z: number }, scale: number, fly: boolean) => {
+      if (!this.models.has(id)) return;
+      const actor = this.makeActor(id);
+      actor.root.userData.home = home;
+      actor.root.userData.scale = scale;
+      actor.root.userData.fly = fly;
+      actor.root.userData.stun = 0;
+      this.wildlife.push(actor);
+    };
+    add('moose', this.homes.moose, 3.1, false);
+    add('bear', this.homes.bear, 2.3, false);
+    add('eagle', this.homes.eagle, 2.6, true);
+    for (let i = 0; i < 5; i++) add('gull', this.homes.water, 1.15, true);
+  }
+
+  private stepWildlife(timeSec: number, dt: number, entities: RenderEntity[]) {
+    if (!this.homes) return;
+    if (!this.wildlife.length) this.spawnWildlife();
+    const player = entities.find((e) => e.kind === 'player');
+    const car = entities.find((e) => e.kind === 'car-driven');
+    const focus = player?.pos ?? car?.pos;
+    this.hitCool = Math.max(0, this.hitCool - dt);
+    this.swoopCool = Math.max(0, this.swoopCool - dt);
+    let gullIndex = 0;
     for (const actor of this.wildlife) {
-      const home = actor.root.userData.home as { x: number; z: number; fly: boolean };
-      const t = timeSec * (home.fly ? 0.35 : 0.22);
-      const radius = home.fly ? 11 : 5.5;
-      const x = focus.x + home.x + Math.cos(t + home.x) * radius;
-      const z = focus.z + home.z + Math.sin(t * 0.85 + home.z) * radius;
-      const y = home.fly ? 6.5 + Math.sin(timeSec * 1.7) * 0.6 : 0;
-      const heading = Math.atan2(Math.cos(t * 0.85), -Math.sin(t));
+      const home = actor.root.userData.home as { x: number; z: number };
+      const fly = !!actor.root.userData.fly;
+      actor.root.userData.stun = Math.max(0, ((actor.root.userData.stun as number) || 0) - dt);
+      const stunned = (actor.root.userData.stun as number) > 0;
+      let x = actor.root.position.x || home.x;
+      let z = actor.root.position.z || home.z;
+      let heading = actor.root.rotation.y;
+      const charging =
+        !stunned &&
+        (actor.id === 'moose' || actor.id === 'bear') &&
+        !!player &&
+        Math.hypot(player.pos.x - x, player.pos.z - z) < 8;
+      if (charging && player) {
+        const dx = player.pos.x - x;
+        const dz = player.pos.z - z;
+        const d = Math.hypot(dx, dz) || 1;
+        x += (dx / d) * (actor.id === 'moose' ? 4.2 : 3.4) * dt;
+        z += (dz / d) * (actor.id === 'moose' ? 4.2 : 3.4) * dt;
+        heading = Math.atan2(dz, dx);
+        if (d < 1.7 && this.hitCool === 0) {
+          this.hitCool = 1.6;
+          streetGame()?.wildlifeHit(actor.id === 'moose' ? 12 : 10, actor.id);
+        }
+      } else if (!stunned) {
+        const t = timeSec * (fly ? 0.28 : 0.16) + (actor.id === 'gull' ? gullIndex : 0);
+        const radius = actor.id === 'gull' ? 16 + gullIndex * 1.4 : fly ? 22 : 7;
+        const scatter =
+          actor.id === 'gull' && focus && Math.hypot(focus.x - home.x, focus.z - home.z) < 10 ? 1.8 : 1;
+        x = home.x + Math.cos(t + gullIndex) * radius * scatter;
+        z = home.z + Math.sin(t * 0.9 + gullIndex) * radius * 0.7 * scatter;
+        heading = Math.atan2(Math.cos(t * 0.9), -Math.sin(t));
+      }
+      if (car && (actor.id === 'moose' || actor.id === 'bear') && !stunned) {
+        const d = Math.hypot(car.pos.x - x, car.pos.z - z);
+        if (d < 2.6 && (car.speedMps ?? 0) > 3) {
+          actor.root.userData.stun = 3.5;
+          streetGame()?.wildlifeCarHit(16);
+        }
+      }
+      const y = fly ? (actor.id === 'eagle' ? 14 : 7) + Math.sin(timeSec * 1.6 + gullIndex) * 0.5 : 0;
+      if (actor.id === 'eagle' && player && this.swoopCool === 0 && Math.hypot(player.pos.x - x, player.pos.z - z) < 16) {
+        this.swoopCool = 16;
+        streetGame()?.eagleSwoop();
+      }
       actor.root.position.set(x, y, z);
       actor.root.rotation.set(0, heroYaw(heading), 0);
-      actor.root.scale.setScalar(home.fly ? 2.4 : 1.8);
+      actor.root.scale.setScalar(actor.root.userData.scale as number);
       actor.root.visible = true;
       if (actor.walk) {
         actor.walk.setEffectiveWeight(1);
-        actor.walk.timeScale = home.fly ? 1.8 : 1;
+        actor.walk.timeScale = stunned ? 0.2 : charging ? 1.4 : 1;
       }
+      if (actor.id === 'gull') gullIndex++;
       this.animalsShown++;
     }
   }
+}
+
+function streetGame() {
+  return (window as unknown as { __game?: {
+    wildlifeHit: (amount: number, who: string) => void;
+    wildlifeCarHit: (amount: number) => void;
+    eagleSwoop: () => void;
+  } }).__game;
 }
