@@ -10,7 +10,8 @@ import { blocksView, buildingGeometry } from './blocks';
 import { Crowd, personScale } from './crowd';
 import { Decals } from './decals';
 import { Fleet } from './fleet';
-import { Ground, type Planting } from './ground';
+import { CHUNK_M, Ground, type Planting } from './ground';
+import type { Box } from './plan';
 import { Lamps } from './lamps';
 import { Daylight, opaqueRenderer, skyReflection, tone } from './light';
 import { Quality } from './quality';
@@ -179,6 +180,16 @@ export class ThreeStreet implements StreetLayer {
       this.animals.sync(frame.animals, near, timeSec);
     }
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** The trees in a stretch of town, for the map to draw. Null until the street has loaded. */
+  treesIn({ x0, z0, x1, z1 }: Box): Planting[] | null {
+    if (!this.ground) return null;
+    const out: Planting[] = [];
+    for (let ix = Math.floor(x0 / CHUNK_M); ix < x1 / CHUNK_M; ix++) {
+      for (let iz = Math.floor(z0 / CHUNK_M); iz < z1 / CHUNK_M; iz++) out.push(...this.ground.growing(ix, iz));
+    }
+    return out;
   }
 
   /** Draw the same street from ground level. Ends with the next render(). */

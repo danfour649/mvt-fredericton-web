@@ -174,7 +174,7 @@ async function boot(): Promise<void> {
   } else {
     // Default: Three.js street view, loaded as a separate chunk.
     const { overview } = await import('./render/three/overview');
-    const far = overview(world);
+    const far = overview(world, (box) => street ? street.treesIn(box) : []);
     try {
       const { ThreeStreet } = await import('./render/three/ThreeStreet');
       street = new ThreeStreet();

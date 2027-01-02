@@ -44,6 +44,7 @@ import type { WorldModel } from '../../core/world';
 import { buildRoadGraph } from '../../core/routing';
 import type { Renderer, RenderFrame, RenderMarker } from '../../core/renderer';
 import { carSprite, personSprite, drawSprite, drawAnchorRing, walkFrame, hairFor, PLAYER_HAIR } from '../sprites';
+import { drawAnimals } from '../animalSprites';
 import { drawScorches, drawEffects, drawPickup } from '../effects';
 import { SkidTracks, ribbonPolygon, expandedPolygon } from '../groundwork';
 import { segmentRoof, shadeHex, polygonArea } from '../segment';
@@ -720,6 +721,8 @@ export class MapLibreRenderer implements Renderer {
     this.skids.update(frame.entities, t);
     this.skids.draw(ctx, (p) => this.projectPx(p), 0.3 * this.ppmAt(frame.camera), t);
 
+    drawAnimals(ctx, frame.animals, (p) => this.projectPx(p), this.ppmAt(frame.camera), false);
+
     // Entities: peds under cars, player on top.
     const ordered = [...frame.entities].sort((a, b) => {
       const rank = (k: string) => (k === 'ped' ? 0 : k === 'player' ? 2 : 1);
@@ -758,6 +761,8 @@ export class MapLibreRenderer implements Renderer {
         drawSprite(ctx, carSprite(e.color, { wrecked: e.wrecked, reverseLights: !!e.reversing, body: e.bodyType }), p.x, p.y, ppm, e.heading);
       }
     }
+
+    drawAnimals(ctx, frame.animals, (p) => this.projectPx(p), this.ppmAt(frame.camera), true);
 
     // v0.30: transient effects over the entities.
     drawEffects(ctx, frame.effects, (p) => this.projectPx(p), this.ppmAt(frame.camera), t);

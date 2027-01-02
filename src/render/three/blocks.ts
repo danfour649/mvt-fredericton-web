@@ -79,6 +79,13 @@ const DECKS: [Layer, string][] = [['concrete', '#a5a39b'], ['asphalt', '#56585c'
 const SIGNS = ['#23463f', '#5c231f', '#23324d', '#2d2a28', '#6a5320', '#3d2b4a'];
 const AWNINGS = ['#8f2f26', '#27513f', '#2b456b', '#b0862f', '#4b4b4b'];
 
+/** What a building is made of, by its number: wall and roof. */
+export function coatOf(b: Building, id: number) {
+  return isHouse(b)
+    ? { wall: CLAPBOARD[(id * 7) % CLAPBOARD.length], roof: SHINGLES[(id * 5) % SHINGLES.length] }
+    : { wall: MASONRY[(id * 5 + 2) % MASONRY.length][1], roof: DECKS[(id * 3) % DECKS.length][1] };
+}
+
 const paint = new T.Color();
 type Corner = [x: number, y: number, z: number];
 

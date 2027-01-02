@@ -16,7 +16,10 @@ const STREET_MIX: CarModel[] = ['car', 'hatch', 'wagon', 'peugeot', 'car', 'spor
 export function idHash(id: string) {
   let h = 2166136261;
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
-  return (h >>> 0) / 4294967296;
+  // Stir the last digit all the way through, or ped-10 to ped-19 are twins.
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
 /** Which body a street car wears. Stable for the life of the car. */

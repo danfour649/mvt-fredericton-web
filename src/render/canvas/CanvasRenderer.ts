@@ -31,6 +31,7 @@ import type { WorldModel } from '../../core/world';
 import { buildRoadGraph } from '../../core/routing';
 import type { Renderer, RenderFrame } from '../../core/renderer';
 import { carSprite, personSprite, drawSprite, drawAnchorRing, walkFrame, hairFor, PLAYER_HAIR } from '../sprites';
+import { drawAnimals } from '../animalSprites';
 import { drawScorches, drawEffects, drawPickup } from '../effects';
 import { SkidTracks, expandedPolygon, offsetPath, laneCentreOffsets } from '../groundwork';
 import { segmentRoof, shadeHex, polygonArea, type RoofPiece } from '../segment';
@@ -500,6 +501,7 @@ export class CanvasRenderer implements Renderer {
       // Skid marks under the cars.
       this.skids.update(frame.entities, t);
       this.skids.draw(ctx, (p) => ({ x: sx(p.x), y: sy(p.z) }), 0.3 * scale, t);
+      drawAnimals(ctx, frame.animals, (p) => ({ x: sx(p.x), y: sy(p.z) }), scale, false);
     }
     // Entities via shared sprites (with v0.23 drop shadows).
     const ordered = [...frame.entities].sort((a, b) => {
@@ -538,6 +540,8 @@ export class CanvasRenderer implements Renderer {
       else if (e.kind === 'car-cop') drawSprite(ctx, carSprite(e.color, { police: true, lightPhase }), px, py, scale, e.heading);
       else drawSprite(ctx, carSprite(e.color, { wrecked: e.wrecked, reverseLights: !!e.reversing, body: e.bodyType }), px, py, scale, e.heading);
     }
+
+    if (!modelled) drawAnimals(ctx, frame.animals, (p) => ({ x: sx(p.x), y: sy(p.z) }), scale, true);
 
     // v0.30: transient effects over the entities.
     drawEffects(ctx, frame.effects, (p) => ({ x: sx(p.x), y: sy(p.z) }), scale, t);

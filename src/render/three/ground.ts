@@ -177,13 +177,24 @@ export class Ground {
     }
   }
 
+  /** What grows on one sheet, painted or not. */
+  growing(ix: number, iz: number): Planting[] {
+    const k = key(ix, iz), x0 = ix * CHUNK_M, z0 = iz * CHUNK_M;
+    return this.chunks.get(k)?.trees
+      ?? this.plant(k, this.roads.get(k) ?? [], this.around(x0, z0), mulberry((ix * 73856093) ^ (iz * 19349663)), x0, z0);
+  }
+
+  /** Buildings on or near the sheet with this corner. */
+  private around(x0: number, z0: number) {
+    const { colliderGrid, colliders } = this.world;
+    return colliderCandidates(colliderGrid, colliders, { x: x0 + CHUNK_M / 2, z: z0 + CHUNK_M / 2 }, CHUNK_M / 2 + 32)
+      .filter((b) => this.solid.has(b)); // the grid also holds bridge rails
+  }
+
   private paint(ix: number, iz: number): Chunk {
     const k = key(ix, iz), x0 = ix * CHUNK_M, z0 = iz * CHUNK_M;
-    const mid = { x: x0 + CHUNK_M / 2, z: z0 + CHUNK_M / 2 };
     const rng = mulberry((ix * 73856093) ^ (iz * 19349663));
-    const { world } = this;
-    const near = colliderCandidates(world.colliderGrid, world.colliders, mid, CHUNK_M / 2 + 32)
-      .filter((b) => this.solid.has(b)); // the grid also holds bridge rails
+    const near = this.around(x0, z0);
     const roads = this.roads.get(k) ?? [];
     const base = new Sheet(x0, z0, CHUNK_M), top = new Sheet(x0, z0, CHUNK_M);
 
