@@ -330,7 +330,7 @@ export class HeroAssets {
         data.mode = 'chase';
         data.chaseT = 0;
       }
-      if (beast && onFoot && player && !stunned && (data.cool as number) === 0 && distPlayer < 2.8) {
+      if (beast && onFoot && player && !stunned && (data.cool as number) === 0 && distPlayer < 3.2) {
         data.mode = 'return';
         data.cool = 8;
         streetGame()?.beginWildlifeFight(actor.id);
@@ -339,14 +339,14 @@ export class HeroAssets {
         const dx = player.pos.x - x;
         const dz = player.pos.z - z;
         const d = Math.hypot(dx, dz) || 1;
-        x += (dx / d) * (actor.id === 'moose' ? 3.6 : 3.1) * dt;
-        z += (dz / d) * (actor.id === 'moose' ? 3.6 : 3.1) * dt;
+        x += (dx / d) * (actor.id === 'moose' ? 6.4 : 5.8) * dt;
+        z += (dz / d) * (actor.id === 'moose' ? 6.4 : 5.8) * dt;
         heading = Math.atan2(dz, dx);
         if (d < 2.05) {
           data.mode = 'return';
           data.cool = 8;
           streetGame()?.beginWildlifeFight(actor.id);
-        } else if ((data.chaseT as number) > 3.2 || distHome > 11 || !onFoot) {
+        } else if ((data.chaseT as number) > 4.5 || distHome > 14 || !onFoot) {
           data.mode = 'return';
           data.cool = 6;
         }
