@@ -1,0 +1,33 @@
+# Spike: mini Rob in the street game
+
+This note records a first pass at drawing River Quest's Rob as the on-foot player in the default Three.js street view.
+
+## What was done
+
+- The Three.js street layer now lazy-loads `public/riverquest/rob.glb` after that view starts. MapLibre (`?renderer=maplibre`) and Canvas (`?renderer=canvas`) never import this path, so they do not download the model.
+- When the player is on foot and the model is ready, mini Rob replaces the yellow box character. Pedestrians stay as boxes.
+- If the GLB fails to load, the box player stays in place.
+- Rob is scaled with the same readability rule the box player used, faces the direction of travel, and keeps the existing ground shadow.
+- `rob.glb` has no animation clips. Idle is a standing pose with arms lowered from the bind T-pose and a small breath. Walking and running use a procedural swing on the existing thigh, calf, arm and spine bones, driven by the game's walk phase and speed.
+
+## Street scale
+
+Rob's mesh is about 1.82 m tall. At street zoom that sits naturally beside the placeholder cars. The same zoomed-out scale boost as the old box keeps him readable when the camera pulls back.
+
+## Performance notes
+
+The shipped model is about 1.98 MB and roughly 45k triangles across 24 meshes, 20 of them skinned. Street materials are switched to Lambert to match the rest of the Three.js layer. Only one skinned character is drawn. Phone frame cost still needs a device check; this spike does not add pedestrians as Robs.
+
+## Limits
+
+- No authored walk or idle clips exist in the GLB, so the gait is procedural.
+- Eyes stay in the bind pose. River Quest's blink and look-at code is not run on the street.
+- Entering a car hides Rob because the player entity is absent while driving.
+- The overview atlas still uses the old sprites.
+
+## Next steps
+
+1. Check idle, walk and car entry on a phone in the Facebook app and in Safari or Chrome.
+2. If the skinned mesh is too costly, bake a cheaper street LOD from the same model.
+3. Reuse one cloned Rob for nearby pedestrians only if the phone budget holds.
+4. Author a short walk clip later if the procedural swing reads poorly from the tilted camera.

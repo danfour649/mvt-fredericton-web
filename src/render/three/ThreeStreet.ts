@@ -5,6 +5,7 @@ import { colliderCandidates, type WorldModel, type Building } from '../../core/w
 import type { ClutterItem, TreeSpot } from '../dressing';
 import { blocksView, buildingGeometry, roofMap, SLOPE } from './blocks';
 import { Actors } from './actors';
+import { MiniRob } from './miniRob';
 
 // Compensate the tilted view's foreshortening on Z. The ground maps to
 // exactly the same pixels as core input, follow markers and Canvas roads.
@@ -25,6 +26,7 @@ export class ThreeStreet implements StreetLayer {
   private camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 800);
   private scene = new T.Scene();
   private actors = new Actors(this.scene);
+  private miniRob = new MiniRob(this.scene);
   private material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, map: roofMap() });
   private blocks = new Map<Building, T.Mesh>();
   private ids = new Map<Building, number>();
@@ -40,6 +42,12 @@ export class ThreeStreet implements StreetLayer {
     const sun = new T.DirectionalLight(0xffedcc, 2.12);
     sun.position.set(-4, 8, 5);
     this.scene.add(sun, new T.HemisphereLight(0xf8fcff, 0xb2acdc, 1.74));
+    void this.miniRob.load();
+    (window as unknown as { __mvtMiniRob?: () => unknown }).__mvtMiniRob = () => ({
+      ready: this.miniRob.ready,
+      failed: this.miniRob.failed,
+      showing: this.miniRob.showing,
+    });
   }
 
   render(frame: RenderFrame, w: number, h: number) {
@@ -102,8 +110,11 @@ export class ThreeStreet implements StreetLayer {
         if (focus && Math.hypot(p.x - focus.x, p.z - 2.5 - focus.z) < tree.r + 1.4) continue;
         this.actors.tree(tree);
       }
+      const player = frame.entities.find((e) => e.kind === 'player');
+      this.miniRob.sync(player, w / width, frame.timeSec);
       for (const e of frame.entities) {
-        if (e.kind !== 'pickup' && near(e.pos.x, e.pos.z)) this.actors.draw(e, frame.timeSec, w / width);
+        if (e.kind !== 'pickup' && near(e.pos.x, e.pos.z))
+          this.actors.draw(e, frame.timeSec, w / width, this.miniRob.showing);
       }
       this.actors.finish();
       this.renderer.render(this.scene, this.camera);
@@ -121,6 +132,7 @@ export class ThreeStreet implements StreetLayer {
     this.material.map?.dispose();
     this.material.dispose();
     this.actors.dispose();
+    this.miniRob.dispose();
     this.renderer.dispose();
   }
 }

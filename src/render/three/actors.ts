@@ -98,7 +98,7 @@ export class Actors {
     this.crowns.put(x, 2.8, z, r, r * 0.93, r, variant, TREE_FILLS[variant]);
     this.crowns.put(x - 0.24 * r, 3.6, z - 0.15 * r, r * 0.74, r * 0.82, r * 0.74, variant, '#68ac3c');
   }
-  draw(e: RenderEntity, time: number, ppm: number) {
+  draw(e: RenderEntity, time: number, ppm: number, hidePlayer = false) {
     const { x, z } = e.pos,
       a = e.heading,
       c = Math.cos(a),
@@ -133,6 +133,7 @@ export class Actors {
       skin = '#ebaa77';
     if (person) {
       this.shadows.put(x + 0.13, 0.01, z + 0.14, 0.53 * scale, 1, 0.36 * scale, a, '#1c1524');
+      if (player && hidePlayer) return;
       const hair = player ? PLAYER_HAIR : hairFor(e.id);
       if (e.down) {
         part(-0.38, 0.16, 0, 0.8, 0.28, 0.46, dark);
