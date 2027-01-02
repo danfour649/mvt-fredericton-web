@@ -6,6 +6,7 @@ import type { ClutterItem, TreeSpot } from '../dressing';
 import { blocksView, buildingGeometry, roofMap, SLOPE } from './blocks';
 import { Actors } from './actors';
 import { MiniRob } from './miniRob';
+import { HeroAssets } from './heroAssets';
 
 // Compensate the tilted view's foreshortening on Z. The ground maps to
 // exactly the same pixels as core input, follow markers and Canvas roads.
@@ -27,6 +28,7 @@ export class ThreeStreet implements StreetLayer {
   private scene = new T.Scene();
   private actors = new Actors(this.scene);
   private miniRob = new MiniRob(this.scene);
+  private heroes = new HeroAssets(this.scene);
   private material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, map: roofMap() });
   private blocks = new Map<Building, T.Mesh>();
   private ids = new Map<Building, number>();
@@ -43,10 +45,22 @@ export class ThreeStreet implements StreetLayer {
     sun.position.set(-4, 8, 5);
     this.scene.add(sun, new T.HemisphereLight(0xf8fcff, 0xb2acdc, 1.74));
     void this.miniRob.load();
+    void this.heroes.load();
     (window as unknown as { __mvtMiniRob?: () => unknown }).__mvtMiniRob = () => ({
       ready: this.miniRob.ready,
       failed: this.miniRob.failed,
       showing: this.miniRob.showing,
+    });
+    (window as unknown as { __mvtHeroAssets?: () => unknown }).__mvtHeroAssets = () => ({
+      ready: this.heroes.ready,
+      failed: this.heroes.failed,
+      cars: this.heroes.carsShown,
+      peds: this.heroes.pedsShown,
+      animals: this.heroes.animalsShown,
+    });
+    (window as unknown as { __mvtStreetInfo?: () => unknown }).__mvtStreetInfo = () => ({
+      calls: this.renderer.info.render.calls,
+      triangles: this.renderer.info.render.triangles,
     });
   }
 
@@ -112,9 +126,10 @@ export class ThreeStreet implements StreetLayer {
       }
       const player = frame.entities.find((e) => e.kind === 'player');
       this.miniRob.sync(player, w / width, frame.timeSec);
+      const hidden = this.heroes.sync(frame.entities, w / width, frame.timeSec, near);
       for (const e of frame.entities) {
         if (e.kind !== 'pickup' && near(e.pos.x, e.pos.z))
-          this.actors.draw(e, frame.timeSec, w / width, this.miniRob.showing);
+          this.actors.draw(e, frame.timeSec, w / width, this.miniRob.showing, hidden.has(e.id));
       }
       this.actors.finish();
       this.renderer.render(this.scene, this.camera);
@@ -133,6 +148,7 @@ export class ThreeStreet implements StreetLayer {
     this.material.dispose();
     this.actors.dispose();
     this.miniRob.dispose();
+    this.heroes.dispose();
     this.renderer.dispose();
   }
 }

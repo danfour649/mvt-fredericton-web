@@ -98,7 +98,7 @@ export class Actors {
     this.crowns.put(x, 2.8, z, r, r * 0.93, r, variant, TREE_FILLS[variant]);
     this.crowns.put(x - 0.24 * r, 3.6, z - 0.15 * r, r * 0.74, r * 0.82, r * 0.74, variant, '#68ac3c');
   }
-  draw(e: RenderEntity, time: number, ppm: number, hidePlayer = false) {
+  draw(e: RenderEntity, time: number, ppm: number, hidePlayer = false, hideBody = false) {
     const { x, z } = e.pos,
       a = e.heading,
       c = Math.cos(a),
@@ -133,7 +133,7 @@ export class Actors {
       skin = '#ebaa77';
     if (person) {
       this.shadows.put(x + 0.13, 0.01, z + 0.14, 0.53 * scale, 1, 0.36 * scale, a, '#1c1524');
-      if (player && hidePlayer) return;
+      if ((player && hidePlayer) || hideBody) return;
       const hair = player ? PLAYER_HAIR : hairFor(e.id);
       if (e.down) {
         part(-0.38, 0.16, 0, 0.8, 0.28, 0.46, dark);
@@ -167,6 +167,7 @@ export class Actors {
     const glass = e.wrecked ? '#28242a' : '#33526b';
     const roofY = van ? 2.06 : 1.49;
     this.shadows.put(x + 0.21, 0.01, z + 0.27, length * 0.57, 1, width * 0.64, a, '#0c1022');
+    if (hideBody) return;
     part(0, 0.4, 0, length, 0.38, width * 0.96, dark);
     part(0, 0.73, 0, length - 0.08, 0.58, width, paint);
     for (const side of [-1, 1]) {
