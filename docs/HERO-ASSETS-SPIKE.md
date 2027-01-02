@@ -90,3 +90,13 @@ MapLibre and Canvas downloaded none of the street GLBs, before or after. On this
 3. Add a walk clip for Ruby if the procedural stride reads poorly.
 4. If the phone budget holds, raise the hero share. If it does not, drop the pool caps or bake cheaper LODs.
 5. Merge materials on the Peugeot and the truck so each car is one draw. They currently keep several material groups.
+
+## Clips (Google Drive)
+
+- [Folder](https://drive.google.com/drive/folders/1AlwXj5SXVma1l7EftsN1z_yT_Hp2faCn)
+- [Downtown clip, phone portrait](https://drive.google.com/file/d/1H_Uwk76CuYhIsIKhg1A4DfnY8U3D0fqI/view)
+- [NPCs and animals still](https://drive.google.com/file/d/1K0S4YKxBjEllTIONA5pwtHTbQCcSOgzf/view)
+- [Downtown still](https://drive.google.com/file/d/183NsEkHQilq_Hf39UGzVq8ps0PlBwIEg/view)
+- [Walk still](https://drive.google.com/file/d/1Jlb-Vm5rwdIk55x4fH_Y8gDDinHHwr2W/view)
+- [Later still](https://drive.google.com/file/d/1L5-6qd-rvnyneKCXLwDxM4Nc-xvGwnXQ/view)
+- [SHA-256 manifest](https://drive.google.com/file/d/1GeDS-RN4fxvUjGWKTdLzt3lLbE5Q6lyG/view)
