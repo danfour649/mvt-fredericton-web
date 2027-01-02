@@ -49,6 +49,16 @@ describe('the fight', () => {
     }
   });
 
+  it("giv'er: a full meter makes the swipe up hit far harder and leaves him open", () => {
+    const b = new Bout(MOOSE, ROLL);
+    b.meter = 100;
+    b.swipe('up');
+    const hit = run(b, () => b.theirHealth < MOOSE.health).find((e) => e.kind === 'land');
+    expect(hit).toMatchObject({ punch: 'haymaker', finisher: true, damage: Math.round(PUNCHES.haymaker.damage * 2.5) });
+    expect(b.meter).toBe(0);
+    expect(b.them.act).toBe('open');
+  });
+
   it('a raised guard takes most of the sting', () => {
     const b = new Bout(only('rake-right'), ROLL);
     toTell(b);

@@ -4,6 +4,7 @@ import type { Game } from '../core/game';
 import type { WorldModel } from '../core/world';
 import type { GameAudio } from '../platform/audio';
 import type { Haptics } from '../platform/haptics';
+import { scatterTrees } from '../render/dressing';
 import type { ThreeStreet } from '../render/three/ThreeStreet';
 
 interface Parts {
@@ -60,7 +61,7 @@ export class Fights {
 
   /** The Canvas and MapLibre views have no 3D street, so make one to fight in. */
   private async build() {
-    const [{ ThreeStreet }, { scatterTrees }] = await Promise.all([import('../render/three/ThreeStreet'), import('../render/dressing')]);
+    const { ThreeStreet } = await import('../render/three/ThreeStreet');
     const { world } = this.parts, street = new ThreeStreet();
     street.init(world, scatterTrees(world), world.buildings.map(() => []));
     return street;
