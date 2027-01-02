@@ -13,9 +13,12 @@ const ARM_DOWN_R = 1.28;
 const WALK_SPEED = 0.25;
 const RUN_SPEED = 7.2;
 
+// Daniel asked for Rob a little bigger than life size on the street.
+export const MINI_ROB_SIZE = 1.4;
+
 export function miniRobScale(ppm: number) {
   // Match the old box player's readability scale at wide street zooms.
-  return Math.max(1, 16 / (Math.max(ppm, 0.001) * 1.35));
+  return MINI_ROB_SIZE * Math.max(1, 16 / (Math.max(ppm, 0.001) * 1.35));
 }
 
 // The model faces +Z. Street heading 0 is +X, clockwise toward +Z.

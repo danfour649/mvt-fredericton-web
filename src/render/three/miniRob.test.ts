@@ -35,9 +35,9 @@ describe('mini Rob street avatar', () => {
     expect(south.z).toBeCloseTo(1);
   });
 
-  it('keeps the same readability scale as the old box player', () => {
-    expect(miniRobScale(20)).toBe(1);
-    expect(miniRobScale(4)).toBeCloseTo(16 / (4 * 1.35));
+  it('draws Rob 1.4 times the old box player readability scale', () => {
+    expect(miniRobScale(20)).toBeCloseTo(1.4);
+    expect(miniRobScale(4)).toBeCloseTo(1.4 * 16 / (4 * 1.35));
   });
 
   it('holds an idle pose when standing and swings a thigh when walking', () => {
