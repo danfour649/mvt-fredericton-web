@@ -128,3 +128,9 @@ MapLibre and Canvas downloaded none of the street GLBs, before or after. On this
 - [Fighter, portrait](https://drive.google.com/file/d/1MmY9o8mQCRIFtFgcw7TL2yuE7HjqpDZB/view)
 - [Fighter, landscape](https://drive.google.com/file/d/1DKDHMwtpT2BZAyFkeNkExnyfl4OgLyRu/view)
 - [SHA-256 manifest](https://drive.google.com/file/d/1d67iGSW6ebY5xO0dn1Ez7hDOBBUg2LqA/view)
+
+## Bird Mode gull swap clips (Jan 2, 2027)
+
+- Flock flapping clip: https://drive.google.com/file/d/1YwRZO2ze3GfpRzbTAp_7j75lXlwVZT5k/view (sha256 8d3e9fca2ad27881ba6e69595ee7e41f47a89ac4f478aa074291cf4aa94540d7, 526,426 bytes)
+- Close still: https://drive.google.com/file/d/1wkrGVimGWaEUApriCLkxjzQ0e5p3oLWi/view (sha256 fddade4f55375dfb55f8825afa4a282d2ebda6a15328f95231409aaafb2ad9c7, 417,980 bytes)
+- Checksums: https://drive.google.com/file/d/1AfU_4aMUecE9vDzrpqRIxRiiHjRBeW2n/view
