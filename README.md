@@ -49,11 +49,20 @@ On touch screens you can also open the in-game radio above the E button.
 Ordinary visits keep the usual station and session behavior. Pick preset
 **12** to tune in from there.
 
-The station runs for about 5 minutes 49 seconds before repeating. Each
-rotation includes 14 stories, three breaking news reports, three forecasts
+The station runs for about 13 minutes 51 seconds before repeating. Each
+rotation includes 18 stories, three breaking news reports, three forecasts
 and three time signals. One or two stories play between breaks. The breaks
 reshuffle as **Lost and Found** ends. The playlist shows the upcoming order.
 Each MP3 has a second of trailing silence for the player's early handoff.
+
+Four of the stories are **The Garden Line**, a gardening call-in with
+Garden Society expert Marjorie Bell: aphids on a caller's cannabis plant,
+squirrels versus tulip bulbs, drunk waxwings on a mountain ash, and a
+very large caller from Odell Park. They were produced with ElevenLabs
+voices through fal.ai (host Sarah, Marjorie Lily, a new caller voice per
+episode) rather than the Kokoro stock voices below; the squirrel episode's
+rant turn is a Google Gemini voice via fal, after two other checkers
+declined it.
 
 The tones are part of the jokes and play between stories, independent of
 the hour. The FM display shows the current time in Fredericton during each

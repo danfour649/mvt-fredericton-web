@@ -85,7 +85,7 @@ test('dist radio.js preserves existing presets and ships the full MVTF rotation'
   assert.equal(station.call, 'MVTF');
   assert.equal(station.freq, '99.9');
   const files = Array.from(station.tracks, t => t[1]);
-  assert.equal(files.length, 23);
+  assert.equal(files.length, 27);
   assert.equal(new Set(files).size, files.length);
   const folder = 'audio/mvtf';
   assert.deepEqual(files.sort(),
