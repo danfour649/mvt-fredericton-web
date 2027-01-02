@@ -92,14 +92,17 @@ export async function startFight(foe: FightFoe): Promise<boolean> {
   const keys = new Set<string>();
 
   const resize = () => {
-    const w = root.clientWidth || window.innerWidth;
-    const h = root.clientHeight || window.innerHeight;
+    const w = Math.max(1, window.innerWidth);
+    const h = Math.max(1, Math.round(window.innerHeight * 0.62));
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
     renderer.setSize(w, h, false);
-    camera.aspect = w / Math.max(1, h);
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
   };
   resize();
   window.addEventListener('resize', resize);
+  resize();
 
   const paint = () => {
     (document.getElementById('fight-you-hp') as HTMLElement).style.width = `${you}%`;
