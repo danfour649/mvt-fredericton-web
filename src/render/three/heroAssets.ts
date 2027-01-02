@@ -330,7 +330,11 @@ export class HeroAssets {
         data.mode = 'chase';
         data.chaseT = 0;
       }
-      if (beast && data.mode === 'chase' && player && !stunned) {
+      if (beast && onFoot && player && !stunned && (data.cool as number) === 0 && distPlayer < 2.8) {
+        data.mode = 'return';
+        data.cool = 8;
+        streetGame()?.beginWildlifeFight(actor.id);
+      } else if (beast && data.mode === 'chase' && player && !stunned) {
         data.chaseT = (data.chaseT as number) + dt;
         const dx = player.pos.x - x;
         const dz = player.pos.z - z;
