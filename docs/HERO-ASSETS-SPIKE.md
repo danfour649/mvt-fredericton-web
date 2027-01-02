@@ -85,10 +85,19 @@ MapLibre and Canvas downloaded none of the street GLBs, before or after. On this
 - Ruby, the elder, the goths, and the wildlife: project models made with Meshy or Tripo for MVT Fredericton. Same confirmation before a public deploy.
 - The pickup is in-house coachwork from the 3D game.
 
+## Phone defects and fixes
+
+1. No fight, and the moose could waste the player. A moose or bear that reaches you now flashes FIGHT and opens the bout. A punch does the same. Street hits no longer drain health.
+2. Charges had no leash. A chase lasts about 4.5 seconds or 14 metres, then the animal walks home and waits before it can charge again.
+3. Models jittered. Hero cars and pedestrians now keep one model per entity, and turning is eased. The moose uses its walk clip.
+4. Gulls, the eagle and the bear were easy to miss. They now start near spawn, and the eagle flies low enough to read at street zoom.
+5. Too many maroon Peugeots, and hero cars looked flat. Peugeot is a smaller share of traffic, each hero car takes the same paint colour as its box car, and the cars use lit materials under the tilted street camera.
+6. The fight was a flat side view. It is now a night riverbank bout with lights, fog, shadows, posed fighters, hit sparks, round text, a timer, and a special button. It still loads only when a fight starts.
+
 ## Next steps
 
-1. Phone play of the charge, the car hit, and a fight started by an actual punch, not only the debug trigger used for the clip.
-2. Fight camera still crops a large moose in portrait. Pull the camera back.
+1. Phone play on Daniel's Android, including a punch and a charge.
+2. Fight poses are procedural bone turns. Authored fight clips would read better.
 3. Give the motorcycle its own handling, or keep it as a visual stand-in.
 4. Add a walk clip for Ruby if the procedural stride reads poorly.
 5. Merge materials on the Peugeot and the truck so each car is one draw.
