@@ -30,7 +30,7 @@ All sources were read from `danfour649/GTAfredericton`. `danfour649/mvtf-model-p
 | `moose.glb` | `assets/wildlife/moose.glb` | Moose |
 | `bear.glb` | `assets/wildlife/black_bear_tripo_rigged.glb` | Black bear with idle and walk clips |
 | `eagle.glb` | `assets/wildlife/bald_eagle_player_tripo.glb` | Bald eagle |
-| `gull.glb` | `assets/wildlife/gull_adult_meshy.glb` | Adult gull, cloned for the flock |
+| `gull.glb` | `assets/wildlife/herring_gull_player.glb` | Bird Mode herring gull, cloned for the flock. Shoulder, hand and primary bones stay so the wings can flap |
 
 The goth dancers come from the Beach Goth Party models. The River Quest fishing video is a separate film and does not contain those dancers.
 

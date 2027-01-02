@@ -33,7 +33,8 @@ ASSETS = [
     ('moose', 'assets/wildlife/moose.glb', 4000, ['Take 001']),
     ('bear', 'assets/wildlife/black_bear_tripo_rigged.glb', 4500, ['idle', 'walk']),
     ('eagle', 'assets/wildlife/bald_eagle_player_tripo.glb', 5000, []),
-    ('gull', 'assets/wildlife/gull_adult_meshy.glb', 2500, []),
+    # Bird Mode flock gull. Keep Shoulder/Hand/Primaries bones for the wingbeat.
+    ('gull', 'assets/wildlife/herring_gull_player.glb', 7000, []),
 ]
 
 
@@ -185,6 +186,12 @@ def bake(name, rel, budget, clips):
     after = decimate_to(budget)
     if not any(obj.type == 'ARMATURE' for obj in bpy.context.scene.objects):
         join_static_meshes()
+    if name == 'gull':
+        needed = {'ShoulderL', 'ShoulderR', 'HandL', 'HandR', 'PrimariesL', 'PrimariesR'}
+        found = {bone.name for arm in bpy.context.scene.objects if arm.type == 'ARMATURE' for bone in arm.data.bones}
+        missing = needed - found
+        if missing:
+            raise SystemExit('gull bake lost wing bones: ' + ', '.join(sorted(missing)))
     os.makedirs(OUT, exist_ok=True)
     dest = os.path.join(OUT, name + '.glb')
     export_glb(dest)

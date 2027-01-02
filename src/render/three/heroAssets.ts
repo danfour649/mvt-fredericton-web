@@ -293,8 +293,8 @@ export class HeroAssets {
     };
     add('moose', this.homes.moose, 3.1, false);
     add('bear', this.homes.bear, 2.4, false);
-    add('eagle', this.homes.eagle, 3.4, true);
-    for (let i = 0; i < 5; i++) add('gull', this.homes.water, 1.6, true);
+    add('eagle', this.homes.eagle, 2.3, true);
+    for (let i = 0; i < 5; i++) add('gull', this.homes.water, 1.25, true);
   }
 
   private stepWildlife(timeSec: number, dt: number, entities: RenderEntity[]) {
@@ -379,7 +379,8 @@ export class HeroAssets {
           streetGame()?.wildlifeCarHit(16);
         }
       }
-      const y = fly ? (actor.id === 'eagle' ? 5.2 : 3.4) + Math.sin(timeSec * 1.6 + gullIndex) * 0.35 : 0;
+      const y = fly ? (actor.id === 'eagle' ? 4.4 : 2.5) + Math.sin(timeSec * 1.6 + gullIndex) * 0.25 : 0;
+      if (actor.id === 'gull') flapGull(actor.root, timeSec, gullIndex);
       if (actor.id === 'eagle' && player && this.swoopCool === 0 && Math.hypot(player.pos.x - x, player.pos.z - z) < 14) {
         this.swoopCool = 16;
         streetGame()?.eagleSwoop();
@@ -399,6 +400,41 @@ export class HeroAssets {
       this.animalsShown++;
     }
   }
+}
+
+// Herring gull wingbeat from Bird Mode: 3 Hz, longer downstroke, hand-wing
+// folded on the quicker upstroke. Each bird has its own phase, and glides
+// between flap bursts so the flock does not beat in sync.
+function gullStroke(phase: number) {
+  const f = phase - Math.floor(phase);
+  if (f < 0.58) {
+    const t = f / 0.58;
+    const e = t * t * (3 - 2 * t);
+    return { x: 0.95 + (-0.62 - 0.95) * e, y: 0, z: 0 };
+  }
+  const t = (f - 0.58) / 0.42;
+  const e = t * t * (3 - 2 * t);
+  const arc = Math.sin(Math.PI * t);
+  return { x: -0.62 + (0.95 + 0.62) * e, y: arc, z: 0.6 * arc };
+}
+
+function flapGull(root: T.Object3D, timeSec: number, index: number) {
+  const wingL = root.getObjectByName('ShoulderL');
+  const wingR = root.getObjectByName('ShoulderR');
+  const handL = root.getObjectByName('HandL');
+  const handR = root.getObjectByName('HandR');
+  if (!wingL || !wingR || !handL || !handR) return;
+  const phase = index * 0.47;
+  const local = timeSec + phase * 1.7;
+  const gliding = local % 3.8 > 2.5;
+  const stroke = gliding ? { x: 0.06, y: 0, z: 0 } : gullStroke(local * 3);
+  const flap = stroke.x * 0.8;
+  wingL.rotation.z = -flap;
+  wingR.rotation.z = flap;
+  handL.rotation.y = 0.22 + (0.9 * stroke.z + 0.35 * stroke.y);
+  handR.rotation.y = -0.22 - (0.9 * stroke.z + 0.35 * stroke.y);
+  handL.rotation.z = 0.75 * stroke.y;
+  handR.rotation.z = -0.75 * stroke.y;
 }
 
 function turnToward(current: number, target: number, maxStep: number) {
