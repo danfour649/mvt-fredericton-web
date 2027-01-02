@@ -42,3 +42,6 @@ The shipped model is about 1.98 MB and roughly 45k triangles across 24 meshes, 2
 - [Pager minimized under the cash](https://drive.google.com/file/d/169fi1HkJnLerSzmz0xUT7dTn-1saEF9s/view)
 - [Pager glowing while idle](https://drive.google.com/file/d/1pJYjENgwx41KM4ujWgeLbcq_b4-lrKxv/view)
 - [SHA-256 manifest, version 2](https://drive.google.com/file/d/1m1vMSmjqZ7v_9-dmpQi1qmNGAAGvUtfY/view)
+- [HUD fix 2 on foot](https://drive.google.com/file/d/13rjqI1pPuOj8JS8HAvUDFI139AwVmir3/view)
+- [HUD fix 2 driving](https://drive.google.com/file/d/1NMp0MYKi4DJrTA0PSim_Lj4CWeqM-rqO/view)
+- [SHA-256 manifest, version 3](https://drive.google.com/file/d/1FFkcJdZ2KJmMl6yh-eg3XD9Ar7tYqBG1/view)
