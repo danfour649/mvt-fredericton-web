@@ -434,7 +434,13 @@ createScene(canvas)
       };
       void document.fonts.ready.then(openShared);
     }
-    const captureStep = new URLSearchParams(location.search).has('eyeCapture') ? 1 / 30 : 0;
+    const captureParams = new URLSearchParams(location.search);
+    if (captureParams.has('breakCapture')) {
+      // Recording hook only. Shipped blink gaps stay 2 to 5 seconds.
+      game.beginBreak(1);
+    }
+    const captureStep =
+      captureParams.has('eyeCapture') || captureParams.has('breakCapture') ? 1 / 30 : 0;
     function frame(now: number) {
       // Capture recordings advance one 30 fps frame at a time, even if the
       // machine draws slowly. Normal play still follows the wall clock.

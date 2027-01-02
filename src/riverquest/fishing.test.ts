@@ -301,6 +301,17 @@ describe('River Quest', () => {
     ])
       expect(readSnapshot(bad)).toBeUndefined();
   });
+  it('holds an unattended break long enough for several sips or drags', () => {
+    const f = new Fishing();
+    f.beginBreak(0);
+    f.step(9.1);
+    expect(f.phase).toBe('break');
+    f.step(30);
+    expect(f.phase).toBe('break');
+    f.step(1.1);
+    expect(f.phase).toBe('ready');
+    expect(f.level).toBe(1);
+  });
   it('breaks are opt-in, skippable and never affect fishing scores', () => {
     for (const skip of [true, false]) {
       const f = new Fishing();

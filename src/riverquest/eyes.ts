@@ -43,6 +43,7 @@ export type EyeLook = {
   photo: boolean;
   night: boolean;
   towardCamera: number;
+  squint?: number;
 };
 
 type RigEye = {
@@ -119,7 +120,7 @@ export function attachEyes(rob: T.Object3D) {
   const local = new T.Vector3();
 
   return {
-    update({ t, camera, target, reduced, photo, night, towardCamera }: EyeLook) {
+    update({ t, camera, target, reduced, photo, night, towardCamera, squint = 0 }: EyeLook) {
       const shade = night ? 0.42 : 1;
       for (const mat of eyeMats) mat.color.setScalar(shade);
       camera.getWorldPosition(camPos);
@@ -148,7 +149,9 @@ export function attachEyes(rob: T.Object3D) {
         saccadeY = 0;
       }
       if (captureLog) captureLog.closure = closure;
-      setBlink(lids, closure);
+      // A small exhale squint rides on top of the normal blink. It does not
+      // change when the next blink starts.
+      setBlink(lids, Math.max(closure, reduced || photo ? 0 : clamp(squint)));
 
       for (const eye of eyes) {
         local.copy(look);

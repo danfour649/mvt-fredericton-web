@@ -9,9 +9,14 @@ import { settings, waterHeight, wildlife } from './outdoors';
 import { offshore } from './offshore';
 import { clamp, type Fishing } from './fishing';
 import { attachEyes } from './eyes';
+import { breakMotion } from './break';
 
 export async function createScene(canvas: HTMLCanvasElement) {
-  const eyeCapture = new URLSearchParams(location.search).has('eyeCapture');
+  const params = new URLSearchParams(location.search);
+  const eyeCapture = params.has('eyeCapture');
+  // Face framing for a break recording. Blink gaps stay on the shipped timing.
+  const breakCapture = params.has('breakCapture');
+  const recordCapture = eyeCapture || breakCapture;
   const captureHead = new T.Vector3();
   const captureForward = new T.Vector3();
   const captureQuat = new T.Quaternion();
@@ -20,7 +25,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
     antialias: true,
     alpha: false,
     powerPreference: 'high-performance',
-    preserveDrawingBuffer: eyeCapture,
+    preserveDrawingBuffer: recordCapture,
   });
   // Hide submerged parts behind the same water plane used by the wake.
   renderer.clippingPlanes = [new T.Plane(new T.Vector3(0, 1, 0), 0.31)];
@@ -62,7 +67,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
     camera.rotation.x = pitch;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(
-      eyeCapture ? 1 : Math.min(devicePixelRatio, 1.65, Math.sqrt(budget / (w * h))),
+      recordCapture ? 1 : Math.min(devicePixelRatio, 1.65, Math.sqrt(budget / (w * h))),
     );
     renderer.setSize(w, h, false);
   }
@@ -327,6 +332,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
     animals(game, t, fish, camera, photo, coaching);
     if (level === 4) marine ??= offshore(scene);
     marine?.(game, t, fish, camera, photo, water, reduced);
+    const pause = phase === 'break' || phase === 'toast' ? breakMotion(game) : null;
     eyes.update({
       t,
       dt: Math.max(0, dt),
@@ -335,7 +341,8 @@ export async function createScene(canvas: HTMLCanvasElement) {
       reduced,
       photo,
       night: night,
-      towardCamera: Math.max(intro, s, rest || game.dining ? 1 : 0),
+      towardCamera: pause ? pause.towardCamera : Math.max(intro, s, rest ? 1 : 0),
+      squint: pause ? pause.exhale * 0.34 : 0,
     });
     const orcaAttack = level === 4 && (phase === 'raid' || phase === 'stolen');
     if (orcaAttack) surface.set(fish.position.x, water, fish.position.z);
@@ -352,7 +359,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
             : 1 - smooth((age - (release ? 0.92 : 0.28)) / 0.38),
       fight,
     );
-    if (eyeCapture) {
+    if (recordCapture) {
       const head = model.scene.getObjectByName('Head');
       if (head) {
         head.getWorldPosition(captureHead);
