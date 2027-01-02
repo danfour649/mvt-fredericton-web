@@ -7,6 +7,8 @@ const CLOSE = 0.08;
 const HOLD = 0.05;
 const OPEN = 35;
 const RETRACT = 0.00079;
+const eyeCapture =
+  typeof location !== 'undefined' && new URLSearchParams(location.search).has('eyeCapture');
 
 export function blinkClosure(t: number) {
   if (t <= 0) return 0;
@@ -24,7 +26,8 @@ export function blinkWeights(closure: number) {
 }
 
 export function nextBlinkGap(rand = Math.random) {
-  return 2 + rand() * 3;
+  // Shipped gaps stay 2 to 5 seconds. ?eyeCapture shortens them for a recording.
+  return eyeCapture ? 2 + rand() * 2 : 2 + rand() * 3;
 }
 
 export function pupilTarget(night: boolean) {
@@ -99,8 +102,15 @@ export function attachEyes(rob: T.Object3D) {
     });
   }
 
-  let blinkAt = 1.1 + Math.random() * 1.4;
+  let blinkAt = eyeCapture ? 0.6 : 1.1 + Math.random() * 1.4;
   let blinking = -1;
+  const captureLog: { times: number[]; closure: number } | null =
+    eyeCapture && typeof window !== 'undefined'
+      ? ((window as unknown as { __eyeBlink?: { times: number[]; closure: number } }).__eyeBlink = {
+          times: [],
+          closure: 0,
+        })
+      : null;
   let nextSaccade = 0.4;
   let saccadeX = 0;
   let saccadeY = 0;
@@ -117,7 +127,10 @@ export function attachEyes(rob: T.Object3D) {
 
       let closure = 0;
       if (!reduced && !photo) {
-        if (blinking < 0 && t >= blinkAt) blinking = t;
+        if (blinking < 0 && t >= blinkAt) {
+          blinking = t;
+          captureLog?.times.push(t);
+        }
         if (blinking >= 0) {
           closure = blinkClosure(t - blinking);
           if (t - blinking > 0.42) {
@@ -134,6 +147,7 @@ export function attachEyes(rob: T.Object3D) {
         saccadeX = 0;
         saccadeY = 0;
       }
+      if (captureLog) captureLog.closure = closure;
       setBlink(lids, closure);
 
       for (const eye of eyes) {

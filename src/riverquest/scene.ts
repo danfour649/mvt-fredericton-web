@@ -11,11 +11,16 @@ import { clamp, type Fishing } from './fishing';
 import { attachEyes } from './eyes';
 
 export async function createScene(canvas: HTMLCanvasElement) {
+  const eyeCapture = new URLSearchParams(location.search).has('eyeCapture');
+  const captureHead = new T.Vector3();
+  const captureForward = new T.Vector3();
+  const captureQuat = new T.Quaternion();
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
     alpha: false,
     powerPreference: 'high-performance',
+    preserveDrawingBuffer: eyeCapture,
   });
   // Hide submerged parts behind the same water plane used by the wake.
   renderer.clippingPlanes = [new T.Plane(new T.Vector3(0, 1, 0), 0.31)];
@@ -56,7 +61,9 @@ export async function createScene(canvas: HTMLCanvasElement) {
     camera.position.copy(view);
     camera.rotation.x = pitch;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65, Math.sqrt(budget / (w * h))));
+    renderer.setPixelRatio(
+      eyeCapture ? 1 : Math.min(devicePixelRatio, 1.65, Math.sqrt(budget / (w * h))),
+    );
     renderer.setSize(w, h, false);
   }
   resize();
@@ -345,6 +352,19 @@ export async function createScene(canvas: HTMLCanvasElement) {
             : 1 - smooth((age - (release ? 0.92 : 0.28)) / 0.38),
       fight,
     );
+    if (eyeCapture) {
+      const head = model.scene.getObjectByName('Head');
+      if (head) {
+        head.getWorldPosition(captureHead);
+        head.getWorldQuaternion(captureQuat);
+        // Head local +Z points out through the face on this rig.
+        captureForward.set(0, 0, 1).applyQuaternion(captureQuat);
+        camera.position.copy(captureHead).addScaledVector(captureForward, 0.92);
+        camera.position.y += 0.06;
+        camera.lookAt(captureHead.x, captureHead.y + 0.02, captureHead.z);
+        camera.updateMatrixWorld();
+      }
+    }
     renderer.render(scene, camera);
   }
   // Render a fresh portrait in the same WebGL context. Copy the buffer before

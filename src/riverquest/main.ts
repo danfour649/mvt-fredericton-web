@@ -434,14 +434,37 @@ createScene(canvas)
       };
       void document.fonts.ready.then(openShared);
     }
+    const captureStep = new URLSearchParams(location.search).has('eyeCapture') ? 1 / 30 : 0;
     function frame(now: number) {
-      const dt = clamp((now - last) / 1000, 0, 0.12);
+      // Capture recordings advance one 30 fps frame at a time, even if the
+      // machine draws slowly. Normal play still follows the wall clock.
+      const dt = captureStep || clamp((now - last) / 1000, 0, 0.12);
       last = now;
       if (!blocked() && !document.hidden) {
         time += dt;
         game.step(dt);
         updateHud();
         draw(game, time);
+        if (captureStep) {
+          const w = window as unknown as {
+            __eyeFrame?: number;
+            __eyeFrames?: string[];
+            __eyeGrab?: boolean;
+            __eyeSamples?: { frame: number; t: number; closure: number }[];
+            __eyeBlink?: { times: number[]; closure: number };
+          };
+          w.__eyeFrame = (w.__eyeFrame || 0) + 1;
+          if (w.__eyeGrab) {
+            w.__eyeFrames ??= [];
+            w.__eyeFrames.push(canvas.toDataURL('image/jpeg', 0.82));
+            w.__eyeSamples ??= [];
+            w.__eyeSamples.push({
+              frame: w.__eyeFrame,
+              t: time,
+              closure: w.__eyeBlink?.closure ?? 0,
+            });
+          }
+        }
         audio.update(game, reduced.matches);
       } else audio.stop();
       requestAnimationFrame(frame);
