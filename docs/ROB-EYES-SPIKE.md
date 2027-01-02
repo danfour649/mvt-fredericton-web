@@ -33,3 +33,12 @@ Drive folder: https://drive.google.com/drive/folders/1y7bjyVIyStgVHYjXRy1aIFLLDN
 - Rebuild, blink closed: https://drive.google.com/file/d/1De5XFzrIFzdZbp85u0pXiBnXV60tiFD2/view
 - Earlier overlay stand-in, for comparison: https://drive.google.com/file/d/1OJ2T7aIkFK8gFlN1lLz1ztDGpkqbfHkh/view
 - SHA-256 manifest: https://drive.google.com/file/d/13pWqxK0VaZDYqXDxyPtPDvccMoeC55iC/view
+
+### Longer blink clips (capture mode)
+
+Recorded with `?eyeCapture=1`, which shortens the blink gap to 2 to 4 seconds for capture only. The shipped timing is unchanged. The lids close fully on camera. At 30 fps each blink stays fully shut for 2 frames (about 67 ms) and at least half closed for 4 frames, which is why blinks are easy to miss at full speed.
+
+- 30-second close-up with a timestamp (14,453,170 bytes): https://drive.google.com/file/d/1ODPTsiriATELVu6kEK6Ac1jhn41Ez9Nh/view
+- The same close-up at quarter speed, 120 seconds, with the clock showing the original time (25,208,556 bytes): https://drive.google.com/file/d/1UfD0l5UDodE59WHx_g2RwMpq0tdN6ZNA/view
+- Blinks fully closed at 0:00.6, 0:04.7, 0:07.9, 0:11.6, 0:15.2, 0:19.4, 0:23.8, 0:27.0 and 0:29.9
+- Updated SHA-256 manifest: https://drive.google.com/file/d/1sGGrCkAr_xHCQ84sTbN_PoTR2slc_Bc5/view
