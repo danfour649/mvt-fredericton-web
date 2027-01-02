@@ -109,6 +109,11 @@ export class SkidTracks {
     }
   }
 
+  /** Every mark still on the road, with its strength 0..1. */
+  forEach(now: number, visit: (a: Vec2, b: Vec2, strength: number) => void): void {
+    for (const s of this.segs) visit(s.a, s.b, 1 - (now - s.born) / SKID_LIFE);
+  }
+
   /** Draw with the adapter's projector; widthPx = pixels per 0.3 m tyre. */
   draw(
     ctx: CanvasRenderingContext2D,

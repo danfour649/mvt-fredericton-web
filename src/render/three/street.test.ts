@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { OrthographicCamera, Vector3 } from 'three';
 import type { Building } from '../../core/world';
-import { aim } from './ThreeStreet';
+import { aim } from './view';
 import { blocksView, buildingGeometry, roofHeight } from './blocks';
 import { streetView } from './overview';
 import { extrudeM } from '../oblique';
@@ -39,7 +39,7 @@ describe('Three.js street spike', () => {
     expect(roof.x).toBeCloseTo(ground.x);
     expect(((roof.y - ground.y) * h) / 2).toBeCloseTo(extrudeM(block) * ppm);
   });
-  it('cuts away only a footprint that intersects the view toward the actor', () => {
+  it('opens the walls only for a footprint that intersects the view toward the actor', () => {
     expect(blocksView(block, { x: 4, z: -3 })).toBe(true);
     expect(blocksView(block, { x: 4, z: -8 })).toBe(false);
     expect(blocksView(block, { x: 8, z: 8 })).toBe(false);
@@ -50,7 +50,7 @@ describe('Three.js street spike', () => {
       const mesh = buildingGeometry({ ...block, polygon }, 12, []);
       const positions = mesh.getAttribute('position');
       expect(Array.from(positions.array).every(Number.isFinite)).toBe(true);
-      expect(mesh.getAttribute('uv').count).toBe(positions.count);
+      expect(mesh.getAttribute('tile').count).toBe(positions.count);
       const index = mesh.getIndex()!;
       let area = 0;
       for (let i = 0; i < index.count; i += 3) {
