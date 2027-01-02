@@ -31,3 +31,10 @@ The shipped model is about 1.98 MB and roughly 45k triangles across 24 meshes, 2
 2. If the skinned mesh is too costly, bake a cheaper street LOD from the same model.
 3. Reuse one cloned Rob for nearby pedestrians only if the phone budget holds.
 4. Author a short walk clip later if the procedural swing reads poorly from the tilted camera.
+
+## Clips (Google Drive)
+
+- [Folder](https://drive.google.com/drive/folders/1OKr0xYWg6_zGqpkurL9drp4bHYR5xkGf)
+- [15 s downtown walk as mini Rob](https://drive.google.com/file/d/1UfANs45aGL-xzxf78RWS86JZeA_noLIo/view)
+- [Close still](https://drive.google.com/file/d/1gw98J-YhmzuRswC2vAKWJe2p1yBMyuOO/view)
+- [SHA-256 manifest](https://drive.google.com/file/d/1z9xZpduUMfF2ARCJAqPCoZXvBcLNqQHH/view)
