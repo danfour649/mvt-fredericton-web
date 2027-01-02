@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type { Motion } from './motion';
 import { kitchen } from './kitchen';
-import { intermission } from './break';
+import { breakMotion, intermission } from './break';
 import { clamp, type Fishing } from './fishing';
 
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -303,6 +303,11 @@ export function angler(scene: T.Object3D, rob: T.Group) {
     head.rotateX(0.48 * look + 0.32 * point - 0.22 * bounce - 0.7 * lean);
     head.rotateY(-0.48 * twist + 0.24 * point - 0.14 * sway);
     if (game.dining) head.rotateX(phase === 'cook' ? 0.45 : 0.09 + 0.08 * Math.cos(age * 4));
+    if (phase === 'break' || phase === 'toast') {
+      const pause = breakMotion(game);
+      head.rotateY(pause.glance);
+      head.rotateX(pause.glance * 0.35);
+    }
     rob.updateMatrixWorld(true);
     const pause = takeBreak(game, t, head);
     const pitch =

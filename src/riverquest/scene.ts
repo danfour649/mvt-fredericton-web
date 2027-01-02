@@ -8,13 +8,26 @@ import { tackle, wake } from './tackle';
 import { settings, waterHeight, wildlife } from './outdoors';
 import { offshore } from './offshore';
 import { clamp, type Fishing } from './fishing';
+import { attachEyes } from './eyes';
+import { breakMotion } from './break';
 
 export async function createScene(canvas: HTMLCanvasElement) {
+  const params = new URLSearchParams(location.search);
+  const eyeCapture = params.has('eyeCapture');
+  // Face framing for a break recording. Blink gaps stay on the shipped timing.
+  const breakCapture = params.has('breakCapture');
+  // Close camera only. Normal play timing and the shipped blink gaps stay put.
+  const faceCam = params.has('faceCam');
+  const recordCapture = eyeCapture || breakCapture || faceCam;
+  const captureHead = new T.Vector3();
+  const captureForward = new T.Vector3();
+  const captureQuat = new T.Quaternion();
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
     alpha: false,
     powerPreference: 'high-performance',
+    preserveDrawingBuffer: recordCapture,
   });
   // Hide submerged parts behind the same water plane used by the wake.
   renderer.clippingPlanes = [new T.Plane(new T.Vector3(0, 1, 0), 0.31)];
@@ -55,7 +68,9 @@ export async function createScene(canvas: HTMLCanvasElement) {
     camera.position.copy(view);
     camera.rotation.x = pitch;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65, Math.sqrt(budget / (w * h))));
+    renderer.setPixelRatio(
+      recordCapture ? 1 : Math.min(devicePixelRatio, 1.65, Math.sqrt(budget / (w * h))),
+    );
     renderer.setSize(w, h, false);
   }
   resize();
@@ -66,6 +81,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
     ['rob', 'salmon'].map((name) => loader.loadAsync('/riverquest/' + name + '.glb')),
   );
   const pose = angler(deck, model.scene);
+  const eyes = attachEyes(model.scene);
   const fishRoll = new T.Quaternion();
   const display = shoal(scene, catchModel.scene);
   const { float, thread, setRig } = tackle(scene);
@@ -318,6 +334,19 @@ export async function createScene(canvas: HTMLCanvasElement) {
     animals(game, t, fish, camera, photo, coaching);
     if (level === 4) marine ??= offshore(scene);
     marine?.(game, t, fish, camera, photo, water, reduced);
+    const pause = phase === 'break' || phase === 'toast' ? breakMotion(game) : null;
+    eyes.update({
+      t,
+      dt: Math.max(0, dt),
+      camera,
+      target: surface,
+      reduced,
+      photo,
+      night: night,
+      towardCamera: pause ? pause.towardCamera : Math.max(intro, s, rest ? 1 : 0),
+      squint: pause ? pause.exhale * 0.34 : 0,
+      shut: pause ? pause.lift : 0,
+    });
     const orcaAttack = level === 4 && (phase === 'raid' || phase === 'stolen');
     if (orcaAttack) surface.set(fish.position.x, water, fish.position.z);
     splash(
@@ -333,6 +362,19 @@ export async function createScene(canvas: HTMLCanvasElement) {
             : 1 - smooth((age - (release ? 0.92 : 0.28)) / 0.38),
       fight,
     );
+    if (recordCapture) {
+      const head = model.scene.getObjectByName('Head');
+      if (head) {
+        head.getWorldPosition(captureHead);
+        head.getWorldQuaternion(captureQuat);
+        // Head local +Z points out through the face on this rig.
+        captureForward.set(0, 0, 1).applyQuaternion(captureQuat);
+        camera.position.copy(captureHead).addScaledVector(captureForward, 0.92);
+        camera.position.y += 0.06;
+        camera.lookAt(captureHead.x, captureHead.y + 0.02, captureHead.z);
+        camera.updateMatrixWorld();
+      }
+    }
     renderer.render(scene, camera);
   }
   // Render a fresh portrait in the same WebGL context. Copy the buffer before

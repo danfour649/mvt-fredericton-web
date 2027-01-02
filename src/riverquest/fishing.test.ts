@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { snapshot, readSnapshot } from './snapshot';
 import { motion, reminderWeight, retrieve, swell } from './motion';
+import { breakMotion } from './break';
 import { Fishing, levels, lastLevel } from './fishing';
+
+function liftCount(phase: 'break' | 'toast') {
+  const f = new Fishing();
+  f.phase = phase;
+  let lifts = 0;
+  let raised = false;
+  for (let t = 0; t < 30; t += 0.05) {
+    f.age = t;
+    const lift = breakMotion(f).lift;
+    if (!raised && lift > 0.9) {
+      lifts += 1;
+      raised = true;
+    } else if (raised && lift < 0.2) raised = false;
+  }
+  return lifts;
+}
 
 function cast(seconds = 1.3) {
   const f = new Fishing();
@@ -301,6 +318,34 @@ describe('River Quest', () => {
     ])
       expect(readSnapshot(bad)).toBeUndefined();
   });
+  it('plays three sips on an unattended break and on the toast after a tap', () => {
+    expect(liftCount('break')).toBe(3);
+    expect(liftCount('toast')).toBe(3);
+    const unattended = new Fishing();
+    unattended.unlocked = 1;
+    unattended.beginBreak(0);
+    unattended.step(9.1);
+    expect(unattended.phase).toBe('break');
+    unattended.step(20);
+    expect(unattended.phase).toBe('break');
+    unattended.step(1);
+    expect(unattended.phase).toBe('ready');
+    expect(unattended.level).toBe(1);
+
+    const tapped = new Fishing();
+    tapped.unlocked = 1;
+    tapped.beginBreak(0);
+    tapped.step(0.44);
+    tapped.press();
+    expect(tapped.phase).toBe('toast');
+    tapped.step(2.5);
+    expect(tapped.phase).toBe('toast');
+    tapped.step(27.4);
+    expect(tapped.phase).toBe('toast');
+    tapped.step(0.2);
+    expect(tapped.phase).toBe('ready');
+    expect(tapped.level).toBe(1);
+  });
   it('breaks are opt-in, skippable and never affect fishing scores', () => {
     for (const skip of [true, false]) {
       const f = new Fishing();
@@ -314,7 +359,12 @@ describe('River Quest', () => {
         f.step(0.44);
         f.press();
         f.lift();
-        f.step(3);
+        f.skipBreak();
+        expect(f.phase).toBe('ready');
+        f.beginBreak(0);
+        f.step(0.44);
+        f.press();
+        f.step(30);
       }
       expect(f.level).toBe(1);
       expect(f.score).toBe(0);

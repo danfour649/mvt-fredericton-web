@@ -16,6 +16,11 @@ export type Phase =
   | 'break'
   | 'toast';
 
+// Both the unattended break and the toast after a tap play three sips or puffs.
+export const BREAK_BEATS = 3;
+export const BREAK_BEAT_SECONDS = 10;
+export const BREAK_SECONDS = BREAK_BEATS * BREAK_BEAT_SECONDS;
+
 export const levels = [
   {
     species: 'Yellow perch',
@@ -229,6 +234,11 @@ export class Fishing {
   skipBreak() {
     if (this.phase === 'break' || this.phase === 'toast') this.advance();
   }
+  beginBreak(level = this.level) {
+    this.breaksEnabled = true;
+    this.level = level;
+    this.enter('break');
+  }
   private advance() {
     this.enter('ready');
     this.select(Math.min(lastLevel, this.level + 1));
@@ -368,10 +378,8 @@ export class Fishing {
         if (this.age >= 1.35) this.fail(this.predator + ' stole the catch!');
         break;
       case 'break':
-        if (this.age > 9) this.advance();
-        break;
       case 'toast':
-        if (this.age >= 2.45) this.advance();
+        if (this.age >= BREAK_SECONDS) this.advance();
         break;
       case 'fight': {
         this.fightTime += dt;
