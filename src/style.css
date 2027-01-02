@@ -367,7 +367,14 @@ body { font-family: system-ui, sans-serif; }
   opacity: 0.85; /* dim at rest; .pressed goes fully opaque */
 }
 #ctl-right button.round { width: 64px; height: 64px; border-radius: 50%; }
-#ctl-right button.e-btn { background: rgba(31, 170, 85, 0.55); }
+#ctl-right button.e-btn {
+  background: rgba(31, 170, 85, 0.55);
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px));
+  transform: translateX(-50%);
+  z-index: 23;
+}
 #ctl-right button.pedal {
   width: 76px; height: 100px; border-radius: 14px; font-size: calc(15px * var(--hud-k, 1));
 }
@@ -377,6 +384,7 @@ body { font-family: system-ui, sans-serif; }
   background: rgba(255, 210, 63, 0.75); color: #20180a; transform: translateY(2px);
   opacity: 1;
 }
+#ctl-right button.e-btn.pressed { transform: translateX(-50%) translateY(2px); }
 #ctl-right button.fire-btn {
   width: 80px; height: 80px; font-size: calc(15px * var(--hud-k, 1)); background: rgba(190, 40, 30, 0.55);
 }
@@ -487,7 +495,7 @@ body.tilt-driving #stick-zone { pointer-events: none; }
    game-sound mute button while body.follow-mode is set
    (applyScheme in main.ts). */
 #follow-hint {
-  position: absolute; left: 50%; bottom: 108px; transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: max(92px, calc(env(safe-area-inset-bottom) + 86px)); transform: translateX(-50%);
   font: 700 calc(12px * var(--hud-k, 1)) system-ui, sans-serif; color: rgba(255,255,255,0.85);
   text-shadow: 0 1px 3px rgba(0,0,0,0.8); pointer-events: none;
   /* v0.34: nowrap ran the line off both edges of a phone screen —
@@ -533,8 +541,8 @@ body.car-burning #ctl-buttons [data-action="interact"] {
   animation: e-bail 0.45s ease-in-out infinite alternate;
 }
 @keyframes e-bail {
-  from { transform: scale(1); }
-  to { transform: scale(1.14); }
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.14); }
 }
 /* Gear line: weapon/ammo/armour/card, under the top bar. */
 #hud-gear {
@@ -706,7 +714,7 @@ body.car-burning #ctl-buttons [data-action="interact"] {
   #ctl-right .mute-row { order: -1; margin-top: 0; flex-direction: column; }
   #stick-zone { width: calc(100% - 420px); }
   #stick-base { bottom: 16px; }
-  #follow-hint, #drag-hint { bottom: 26px; }
+  #follow-hint, #drag-hint { bottom: max(92px, calc(env(safe-area-inset-bottom) + 86px)); }
   #pager .pager-head { display: none; }
   #gradio {
     right: min(calc(100% + 12px), calc(100vw - 254px)); bottom: 0; width: clamp(230px, calc(100vw - 100% - 32px), 304px);
@@ -812,7 +820,7 @@ body.car-burning #ctl-buttons [data-action="interact"] {
 /* Game HUD offset by the header height. */
 #goalbar { top: var(--header-h); }
 #topbar { top: calc(var(--header-h) + 5px); }
-#hud-gear { top: calc(var(--header-h) + 46px); right: 64px; max-width: calc(100vw - 74px); text-align: right; }
+#hud-gear { top: var(--hud-gear-y, calc(var(--header-h) + 38px)); right: 64px; max-width: calc(100vw - 74px); text-align: right; }
 #input-readout { top: calc(var(--header-h) + 38px); }
 #car-banner { top: calc(var(--header-h) + 40px); }
 #hud-toast { top: calc(var(--header-h) + 96px); }
@@ -824,7 +832,7 @@ body.car-burning #ctl-buttons [data-action="interact"] {
 @media (pointer: coarse) {
   #help { top: var(--hud-help-y, calc(var(--header-h) + 46px)); }
   #help #help-full:not([hidden]) { max-height: calc(100dvh - var(--hud-help-y, 138px) - 92px); }
-  #hud-gear { top: var(--hud-gear-y, calc(var(--header-h) + 46px)); }
+  #hud-gear { top: var(--hud-gear-y, calc(var(--header-h) + 38px)); }
   #input-readout { top: var(--hud-readout-y, calc(var(--header-h) + 66px)); }
   #pager, #pager-show { bottom: auto; top: var(--hud-pager-y, calc(var(--header-h) + 52px)); }
   #car-banner { top: var(--hud-banner-y, calc(var(--header-h) + 150px)); }

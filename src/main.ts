@@ -24,6 +24,7 @@ import { GameAudio, stationForClass, STATIONS, type AudioStateSnapshot } from '.
 import { shapeSteer, stickDeflection } from './platform/stickMath';
 import { createHudLayout } from './platform/hudLayout';
 import { PAGER_IDLE_MS, pagerBeepDue, pagerPrompting } from './platform/pagerPrompt';
+import { healthHearts } from './platform/healthHearts';
 import {
   TiltSensor,
   tiltConfigFor,
@@ -1888,7 +1889,8 @@ async function boot(): Promise<void> {
       hudScore.textContent = fmt(hud.score);
       hudMult.textContent = `×${hud.multiplier}`;
       hudStars.textContent = '★'.repeat(hud.stars) + '☆'.repeat(5 - hud.stars);
-      hudLives.textContent = '♥'.repeat(Math.max(0, hud.lives));
+      hudLives.textContent = healthHearts(hud.playerHealth);
+      hudLives.setAttribute('aria-label', `health ${hud.playerHealth}`);
       hudSpeed.textContent = hud.inCar
         ? `${hud.reversing ? 'R · ' : ''}${hud.speedKmh} km/h${hud.carHealth !== null ? ` · car ${hud.carHealth}%` : ''}`
         : '';
@@ -1926,10 +1928,9 @@ async function boot(): Promise<void> {
       // Gear line (v0.30): weapon + ammo on foot, armour/card always.
       {
         const bits = [
-          // Health shows in AND out of the car (2026-11-30):
-          // police rams now injure the driver too, and a ❤ that
-          // only appears on foot read as "hits cost nothing".
-          `❤ ${hud.playerHealth}`,
+          // The heart row is health now. Lives stay as a count so a
+          // lost life is still visible after health refills.
+          `${hud.lives} ${hud.lives === 1 ? 'life' : 'lives'}`,
           hud.inCar
             ? ''
             : `${hud.weaponId === 'fists' ? '👊' : '🔫'} ${hud.weaponName}${hud.ammo !== null ? ` · ${hud.ammo}` : ''}`,

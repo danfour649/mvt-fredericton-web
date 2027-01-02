@@ -141,7 +141,8 @@ export function createHudLayout(): HudLayout {
     const top = header.offsetHeight;
     const rowOne = Math.max(...rects([score, lives, stars]).map((r) => r.b), top);
     setPx('--hud-help-y', Math.max(top + 46, rowOne + 3));
-    const gearY = Math.max(top + 46, topbar.getBoundingClientRect().bottom - 3);
+    const heartsBottom = Math.max(...rects([lives, stars]).map((r) => r.b), top);
+    const gearY = heartsBottom + 2;
     setPx('--hud-gear-y', gearY);
     let y = gearY;
     if (!gear.hidden) y += gear.offsetHeight + GAP;
@@ -217,6 +218,8 @@ export function createHudLayout(): HudLayout {
     // Pager sits under the cash on every screen. Touch screens also
     // stack the banner, toast and controls around it.
     setPx('--hud-pager-y', topbar.getBoundingClientRect().bottom + GAP);
+    const heartsBottom = Math.max(...rects([lives, stars]).map((r) => r.b), header.offsetHeight);
+    setPx('--hud-gear-y', heartsBottom + 2);
     if (touch.matches) {
       stack();
       stepAside();
