@@ -150,7 +150,8 @@ export function createHudLayout(): HudLayout {
     setPx('--hud-readout-y', leftY);
     if (!readout.hidden) leftY += readout.offsetHeight + GAP;
     const rowsEnd = sideways.matches ? y : leftY;
-    const pagerY = sideways.matches ? leftY : Math.max(top + 58, leftY);
+    // Sit the pager directly under the cash line, clear of the top strip.
+    const pagerY = topbar.getBoundingClientRect().bottom + GAP;
     setPx('--hud-pager-y', pagerY);
 
     const blocks = rects([...buttons, ...hints, stick, radio]);
@@ -213,6 +214,9 @@ export function createHudLayout(): HudLayout {
       resized = false;
       measureText();
     }
+    // Pager sits under the cash on every screen. Touch screens also
+    // stack the banner, toast and controls around it.
+    setPx('--hud-pager-y', topbar.getBoundingClientRect().bottom + GAP);
     if (touch.matches) {
       stack();
       stepAside();

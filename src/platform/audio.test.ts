@@ -305,6 +305,10 @@ describe('audio: GameAudio against a fake AudioContext', () => {
     const beeps = fake.oscs.slice(-2);
     expect(beeps.every((o) => o.type === 'square' && o.frequency.value === 1046)).toBe(true);
 
+    a.pagerNudge();
+    expect(fake.oscs.at(-1)?.type).toBe('sine');
+    expect(fake.oscs.at(-1)?.frequency.value).toBe(880);
+
     const before = oscCount();
     a.missionComplete();
     const sting = fake.oscs.slice(before);

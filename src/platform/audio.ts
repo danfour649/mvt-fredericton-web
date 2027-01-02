@@ -588,6 +588,11 @@ export class GameAudio {
     this.tone({ type: 'square', f0: 1046, dur: 0.09, gain: 0.07, delay: 0.13 });
   }
 
+  /** Soft reminder that the minimized pager has something to read. */
+  pagerNudge(): void {
+    this.tone({ type: 'sine', f0: 880, dur: 0.08, gain: 0.035 });
+  }
+
   /** Mission complete: short rising arpeggio. */
   missionComplete(): void {
     const notes = [523.25, 659.25, 783.99, 1046.5];

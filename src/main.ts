@@ -23,6 +23,7 @@ import { Haptics } from './platform/haptics';
 import { GameAudio, stationForClass, STATIONS, type AudioStateSnapshot } from './platform/audio';
 import { shapeSteer, stickDeflection } from './platform/stickMath';
 import { createHudLayout } from './platform/hudLayout';
+import { PAGER_IDLE_MS, pagerBeepDue, pagerPrompting } from './platform/pagerPrompt';
 import {
   TiltSensor,
   tiltConfigFor,
@@ -1472,8 +1473,23 @@ async function boot(): Promise<void> {
   // display blocks the map — a button removes it). Sticky until the
   // player brings it back with the 📟 PAGER button; the frame loop
   // keeps both elements' visibility in step with the brief state.
-  let pagerDismissed = false;
+  // Start collapsed so the brief does not cover the street. The
+  // compact PAGER chip sits under the cash until the player opens it.
+  let pagerDismissed = true;
   let pagerHasContent = false;
+  let pagerUnread = false;
+  let pagerSeen = '';
+  let pagerIdleAt = performance.now();
+  let pagerHushed = false;
+  let pagerLastBeepAt = 0;
+  const notePagerInput = (): void => {
+    pagerIdleAt = performance.now();
+    pagerHushed = true;
+    pagerLastBeepAt = 0;
+    pagerShow.classList.remove('pager-nudge');
+  };
+  window.addEventListener('pointerdown', notePagerInput, { passive: true });
+  window.addEventListener('keydown', notePagerInput);
   const hudBrief = el('hud-brief');
   const hudObjective = el('hud-objective');
   const hudTimer = el('hud-timer');
@@ -1533,7 +1549,9 @@ async function boot(): Promise<void> {
   });
   pagerShow.addEventListener('click', () => {
     pagerDismissed = false;
+    pagerUnread = false;
     pagerShow.hidden = true;
+    pagerShow.classList.remove('pager-nudge');
     pager.hidden = !pagerHasContent;
     haptics.tick();
   });
@@ -1878,6 +1896,16 @@ async function boot(): Promise<void> {
       // Pager: only when it has something to say — and only while
       // the player hasn't dismissed it off the map.
       const showPager = hud.brief !== '' || hud.objective !== '';
+      const pagerKey = `${hud.brief}\n${hud.objective}`;
+      if (showPager && pagerKey !== pagerSeen) {
+        pagerUnread = true;
+        pagerHushed = false;
+        pagerSeen = pagerKey;
+      }
+      if (!showPager) {
+        pagerUnread = false;
+        pagerSeen = '';
+      }
       pagerHasContent = showPager;
       pager.hidden = !showPager || pagerDismissed;
       pagerShow.hidden = !(showPager && pagerDismissed);
@@ -1941,6 +1969,21 @@ async function boot(): Promise<void> {
     // the old in-block write raced the station announcement.
     hudToast.textContent = performance.now() < chromeToastUntil ? chromeToastText : hud.toast;
     hudLayout.frame();
+    const pagerIdleMs = performance.now() - pagerIdleAt;
+    if (pagerHushed && pagerIdleMs >= PAGER_IDLE_MS) pagerHushed = false;
+    const nudge = pagerPrompting({
+      minimized: pagerDismissed,
+      hasContent: pagerHasContent,
+      unread: pagerUnread,
+      idleMs: pagerIdleMs,
+      hushed: pagerHushed,
+    });
+    pagerShow.classList.toggle('pager-nudge', nudge);
+    if (pagerBeepDue(nudge, performance.now(), pagerLastBeepAt)) {
+      pagerLastBeepAt = performance.now();
+      audio.pagerNudge();
+    }
+    if (!nudge) pagerLastBeepAt = 0;
     if (readoutOn) {
       const car = game.drivenCar;
       const tiltBit =
