@@ -38,8 +38,9 @@ npm run dev        # http://localhost:5173
 - `?renderer=canvas` swaps the MapLibre renderer for the Route C canvas
   adapter — same game, same data. `?scenario=demo` boots into a scripted
   live-gameplay state (used for screenshots).
-- The [Three.js street view](docs/THREE-SPIKE.md) is the default. `?renderer=maplibre` loads the old MapLibre map.
-  Add `&scenario=demo` to start in a moving car on Queen Street.
+- The [3D street](docs/STREET-3D.md) is the default. `?renderer=maplibre` loads the old MapLibre map.
+  `?scenario=demo` starts in a moving car on Queen Street; `?scenario=moose` and
+  `?scenario=bear` start Rob a few steps from the animal.
 
 ### Playtest MVTF 99.9
 
@@ -374,7 +375,15 @@ Stdlib-only; queries GeoNB's public ArcGIS services in a 3×3 grid.
   frame derives from © OpenStreetMap contributors, licensed under the
   [ODbL](https://opendatacommons.org/licenses/odbl/).
 - **Rendering:** [MapLibre GL JS](https://maplibre.org) (BSD-3) and
-  [PMTiles](https://github.com/protomaps/PMTiles) (BSD-3).
+  [PMTiles](https://github.com/protomaps/PMTiles) (BSD-3), and
+  [three.js](https://threejs.org) (MIT).
+- **Moose:** "[Low Poly Moose](https://sketchfab.com/3d-models/low-poly-moose-ad0d58f8668f43d5b362d529371a7f6d)"
+  by Nioma van der Steen (fromthestone), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modified: smoothed,
+  rescaled, and given new antlers and a dewlap.
+- **Street textures:** [Poly Haven](https://polyhaven.com) (CC0). **Walks:** Quaternius
+  Universal Animation Library (CC0).
+- Other models come from the PC game; see [docs/STREET-3D.md](docs/STREET-3D.md).
 
 ## Layout
 
@@ -382,6 +391,8 @@ Stdlib-only; queries GeoNB's public ArcGIS services in a 3×3 grid.
 src/core/            renderer-agnostic simulation (no DOM/MapLibre/canvas)
 src/render/maplibre/ Route A adapter (MapLibre statics + sprite overlay)
 src/render/canvas/   Route C adapter (same sprites, plain Canvas 2D)
+src/render/three/    the 3D street (default), drawn under the canvas badges
+src/fight/           the fight, loaded when one starts
 src/render/sprites.ts generated top-down sprites shared by both adapters
 src/render/groundwork.ts pavement geometry + skid tracks (both adapters)
 src/platform/        haptics (Vibration API) + audio (WebAudio synth) — platform layer, not core
@@ -389,4 +400,5 @@ src/main.ts          boot, input (keyboard/touch/gamepad), HUD wiring
 public/data/         downtown.json (GeoNB extract)
 public/              fredericton.pmtiles (full-city context, from maps-of-nb)
 tools/               build_downtown.py — the GeoNB data pull
+tools/assets/        rebuilds public/street and public/fight from the PC game
 ```

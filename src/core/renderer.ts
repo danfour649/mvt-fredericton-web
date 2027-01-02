@@ -14,6 +14,7 @@
  */
 import type { Vec2 } from './geo';
 import type { WorldModel } from './world';
+import type { Animal } from './wildlife';
 
 export type EntityKind =
   | 'player' | 'car-parked' | 'car-traffic' | 'car-driven' | 'car-cop' | 'ped' | 'pickup';
@@ -98,6 +99,8 @@ export interface RenderFrame {
   /** Seconds since boot, for pulse/blink animation phases. */
   timeSec: number;
   entities: RenderEntity[];
+  /** The moose, the bear and the birds (core/wildlife.ts). */
+  animals?: readonly Animal[];
   markers: RenderMarker[];
   /** v0.30: transient effects (fire, explosions, splashes, tracers). */
   effects: RenderEffect[];

@@ -111,34 +111,40 @@ function distToSegment(p: Vec2, a: Vec2, b: Vec2): number {
   return Math.hypot(p.x - (a.x + abx * t), p.z - (a.z + abz * t));
 }
 
+/** Unit direction of a road leaving a junction. */
+function leaving(edge: RoadGraph['nodes'][number]['edges'][number]): Vec2 {
+  const path = edge.road.path;
+  const end = edge.atStart ? path[0] : path[path.length - 1];
+  const next = edge.atStart ? path[1] : path[path.length - 2];
+  const len = Math.hypot(next.x - end.x, next.z - end.z) || 1;
+  return { x: (next.x - end.x) / len, z: (next.z - end.z) / len };
+}
+
 /**
- * Zebra stripes at junction nodes. A node qualifies when ≥2 DISTINCT
- * roads meet there (mid-block segment splits of one road don't get a
- * crossing). For each incident road end, one band is laid across the
- * road just clear of the junction centre.
+ * Zebra stripes at junctions, where at least two roads cross or meet at an
+ * angle (a street merely split in two mid-block gets none). Each arm gets
+ * one band, set back behind the width of the road it crosses, so bands stay
+ * out of the middle and off each other.
  */
 export function crosswalkStripes(graph: RoadGraph): Vec2[][] {
   const stripes: Vec2[][] = [];
   const placedAt: Vec2[] = [];
   graph.nodes.forEach((node) => {
-    const roads = new Set(node.edges.map((e) => e.road));
-    if (roads.size < 2) return;
+    const arms = node.edges.map((edge) => ({ edge, out: leaving(edge) }));
+    const across = (a: Vec2, b: Vec2) => Math.abs(a.x * b.z - a.z * b.x);
+    if (!arms.some((a) => arms.some((b) => across(a.out, b.out) > 0.5))) return;
     if (placedAt.some((p) => Math.hypot(p.x - node.pos.x, p.z - node.pos.z) < 10)) return;
     placedAt.push(node.pos);
-    for (const edge of node.edges) {
-      const path = edge.road.path;
-      const end = edge.atStart ? path[0] : path[path.length - 1];
-      const next = edge.atStart ? path[1] : path[path.length - 2];
-      let dx = end.x - next.x;
-      let dz = end.z - next.z;
-      const len = Math.hypot(dx, dz) || 1;
-      dx /= len;
-      dz /= len;
-      // Band centre sits BAND_DEPTH/2 + 1.1 m out from the junction.
-      const bc: Vec2 = {
-        x: node.pos.x + dx * (BAND_DEPTH / 2 + 1.1),
-        z: node.pos.z + dz * (BAND_DEPTH / 2 + 1.1),
-      };
+    for (const { edge, out } of arms) {
+      const { x: dx, z: dz } = out;
+      let clear = 0;
+      for (const other of arms) {
+        const sin = across(out, other.out);
+        if (sin > 0.35) clear = Math.max(clear, (other.edge.road.widthM / 2 + 0.8) / sin);
+      }
+      const back = clear + BAND_DEPTH / 2;
+      if (edge.road.lanes < 2 || edge.road.lengthM < back + BAND_DEPTH) continue;
+      const bc: Vec2 = { x: node.pos.x + dx * back, z: node.pos.z + dz * back };
       const side = { x: -dz, z: dx };
       const halfW = (edge.road.widthM * 0.92) / 2;
       for (let o = -halfW + STRIPE_W / 2; o < halfW - 0.2; o += STRIPE_PITCH) {

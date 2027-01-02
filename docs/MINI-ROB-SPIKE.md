@@ -1,5 +1,7 @@
 # Spike: mini Rob in the street game
 
+> Superseded by [STREET-3D.md](STREET-3D.md). Kept as the record of the first spike.
+
 This note records a first pass at drawing River Quest's Rob as the on-foot player in the default Three.js street view.
 
 ## What was done

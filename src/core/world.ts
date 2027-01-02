@@ -504,6 +504,29 @@ export function deriveBridges(world: WorldModel): { bridges: BridgeSpan[]; barri
   return { bridges, barriers };
 }
 
+/**
+ * How built-up a spot is: 0 lawns, 1 solid downtown. Only the large
+ * footprints within 30 m count, so a street of houses stays green.
+ */
+export function builtUp(buildings: readonly Building[], p: Vec2): number {
+  let mass = 0;
+  for (const b of buildings) {
+    const dx = Math.max(b.minX - p.x, 0, p.x - b.maxX);
+    const dz = Math.max(b.minZ - p.z, 0, p.z - b.maxZ);
+    const d = Math.hypot(dx, dz);
+    if (d >= 30) continue;
+    let area = 0;
+    b.polygon.forEach((a, i) => {
+      const q = b.polygon[(i + 1) % b.polygon.length];
+      area += (a.x * q.z - q.x * a.z) / 2;
+    });
+    area = Math.abs(area);
+    if (area > 260) mass += (1 - d / 30) * Math.min(1, area / 900);
+  }
+  const t = Math.max(0, Math.min(1, mass - 0.7));
+  return t * t * (3 - 2 * t);
+}
+
 /** Is `p` on open water? (outer ring, minus holes/islands) */
 export function pointInWater(world: WorldModel, p: Vec2): boolean {
   for (const w of world.water) {

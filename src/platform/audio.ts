@@ -644,6 +644,56 @@ export class GameAudio {
     }
   }
 
+  /** Everything heard in a fist fight. */
+  brawl(what: 'whoosh' | 'hit' | 'heavy' | 'block' | 'slip' | 'bellow' | 'growl' | 'hoof' | 'bell' | 'full' | 'cheer'): void {
+    switch (what) {
+      case 'whoosh':
+        this.noiseHit({ dur: 0.09, gain: 0.07, freq: 1500 });
+        break;
+      case 'slip':
+        this.noiseHit({ dur: 0.16, gain: 0.08, freq: 900 });
+        break;
+      case 'hit':
+        this.noiseHit({ dur: 0.07, gain: 0.34, freq: 1300 });
+        this.tone({ type: 'sine', f0: 170, f1: 58, dur: 0.1, gain: 0.3 });
+        break;
+      case 'heavy':
+        this.noiseHit({ dur: 0.16, gain: 0.5, freq: 900 });
+        this.tone({ type: 'sine', f0: 125, f1: 34, dur: 0.28, gain: 0.48 });
+        break;
+      case 'block':
+        this.noiseHit({ dur: 0.06, gain: 0.22, freq: 620 });
+        this.tone({ type: 'triangle', f0: 210, f1: 120, dur: 0.08, gain: 0.14 });
+        break;
+      case 'bellow': // a bull moose: a low nasal grunt that sags
+        this.tone({ type: 'sawtooth', f0: 152, f1: 82, dur: 0.55, gain: 0.09 });
+        this.tone({ type: 'square', f0: 76, f1: 50, dur: 0.6, gain: 0.05 });
+        this.noiseHit({ dur: 0.4, gain: 0.07, freq: 420 });
+        break;
+      case 'growl':
+        this.tone({ type: 'sawtooth', f0: 74, f1: 52, dur: 0.55, gain: 0.11 });
+        this.noiseHit({ dur: 0.5, gain: 0.13, freq: 340 });
+        break;
+      case 'hoof':
+        this.tone({ type: 'sine', f0: 88, f1: 28, dur: 0.4, gain: 0.5 });
+        this.noiseHit({ dur: 0.34, gain: 0.3, freq: 300 });
+        break;
+      case 'bell':
+        for (const delay of [0, 0.16]) {
+          this.tone({ type: 'triangle', f0: 1046, dur: 0.5, gain: 0.12, delay });
+          this.tone({ type: 'sine', f0: 2489, dur: 0.3, gain: 0.05, delay });
+        }
+        break;
+      case 'full':
+        this.tone({ type: 'square', f0: 523, dur: 0.08, gain: 0.06 });
+        this.tone({ type: 'square', f0: 784, dur: 0.14, gain: 0.06, delay: 0.08 });
+        break;
+      case 'cheer':
+        [523, 659, 784, 1046].forEach((f0, i) => this.tone({ type: 'triangle', f0, dur: 0.24, gain: 0.11, delay: i * 0.1 }));
+        break;
+    }
+  }
+
   /** The big one: sub thump + crack + a rumble tail. */
   explosion(): void {
     this.noiseHit({ dur: 0.7, gain: 0.5, freq: 240 });

@@ -31,6 +31,7 @@ import type { WorldModel } from '../../core/world';
 import { buildRoadGraph } from '../../core/routing';
 import type { Renderer, RenderFrame } from '../../core/renderer';
 import { carSprite, personSprite, drawSprite, drawAnchorRing, walkFrame, hairFor, PLAYER_HAIR } from '../sprites';
+import { drawAnimals } from '../animalSprites';
 import { drawScorches, drawEffects, drawPickup } from '../effects';
 import { SkidTracks, expandedPolygon, offsetPath, laneCentreOffsets } from '../groundwork';
 import { segmentRoof, shadeHex, polygonArea, type RoofPiece } from '../segment';
@@ -50,8 +51,8 @@ const MARKER_BG: Record<string, string> = {
 
 const ROOF_KINDS: TextureKind[] = ['roof1', 'roof2', 'roof3', 'roofgrid'];
 
-/** Optional replacement for buildings, tree canopies and moving sprites.
- * Returning null keeps the entire frame on the original Canvas path. */
+/** Optional replacement for the ground, buildings, trees and everything that
+ * moves. Returning null keeps the entire frame on the original Canvas path. */
 export interface StreetLayer {
   init(world: WorldModel, trees: TreeSpot[], clutter: ClutterItem[][]): void;
   render(frame: RenderFrame, width: number, height: number): HTMLCanvasElement | null;
@@ -193,6 +194,12 @@ export class CanvasRenderer implements Renderer {
     }
     const models = this.street?.render(frame, w, h);
     if (this.overview) this.canvas.dataset.street = models ? 'three' : 'canvas';
+    if (models) {
+      this.shake(frame.impact);
+      ctx.drawImage(models, 0, 0, w, h);
+      this.drawActors(frame, scale, sx, sy, near, true);
+      return;
+    }
     // Road visibility by bounding box, NOT by endpoints: the old
     // endpoint-only test culled any long segment that crossed the
     // frame with both ends off-screen — whole streets vanished,
@@ -218,10 +225,7 @@ export class CanvasRenderer implements Renderer {
     // Ground: mottled grass texture (world-scaled).
     ctx.fillStyle = this.pattern('grass', scale, frame.camera, w, h);
     ctx.fillRect(0, 0, w, h);
-    if (frame.impact > 0.02) {
-      const m = frame.impact * 7;
-      ctx.translate((Math.random() * 2 - 1) * m, (Math.random() * 2 - 1) * m);
-    }
+    this.shake(frame.impact);
 
     // Water (v0.28): the Saint John River — bold blue over the grass,
     // under the pavement; pale bank halo + dark waterline on every
@@ -360,7 +364,6 @@ export class CanvasRenderer implements Renderer {
       trace(t.shadow);
       ctx.fillStyle = 'rgba(14,14,18,0.3)';
       ctx.fill();
-      if (models) continue;
       trace(t.ring);
       ctx.fillStyle = TREE_FILLS[t.variant];
       ctx.globalAlpha = 0.95;
@@ -388,7 +391,7 @@ export class CanvasRenderer implements Renderer {
     //     moved to the walls; skylight glass only on giant slabs);
     //  5. clutter riding the roof plane, roofline + footprint lines.
     // Collision never sees any of this — footprints are untouched.
-    if (!models) for (const i of this.buildingOrder) {
+    for (const i of this.buildingOrder) {
       const b = this.world.buildings[i];
       if (!near(b.center.x, b.center.z)) continue;
       const idx = (i * 7 + Math.floor(b.heightM)) % WALL_COLORS.length;
@@ -471,31 +474,34 @@ export class CanvasRenderer implements Renderer {
       ctx.stroke();
     }
 
-    this.drawActors(frame, scale, sx, sy, near, models);
+    this.drawActors(frame, scale, sx, sy, near);
   }
 
+  /** Jolt the whole picture on a hard impact. */
+  private shake(impact: number): void {
+    if (impact <= 0.02) return;
+    const m = impact * 7;
+    this.ctx.translate((Math.random() * 2 - 1) * m, (Math.random() * 2 - 1) * m);
+  }
+
+  /** Sprites, effects and badges. Over the street layer (`modelled`) only
+   *  what it leaves to us: pickups, effects and badges. */
   private drawActors(
     frame: RenderFrame, scale: number, sx: (x: number) => number, sy: (z: number) => number,
-    near: (x: number, z: number) => boolean, models?: HTMLCanvasElement | null,
+    near: (x: number, z: number) => boolean, modelled = false,
   ): void {
     const ctx = this.ctx;
     const t = frame.timeSec;
     const lightPhase = (Math.floor(t * 2.6) % 2) as 0 | 1;
 
-    // v0.30: explosion scorch marks, under everything dynamic.
-    drawScorches(ctx, frame.scorches, (p) => ({ x: sx(p.x), y: sy(p.z) }), scale);
+    if (!modelled) {
+      // v0.30: explosion scorch marks, under everything dynamic.
+      drawScorches(ctx, frame.scorches, (p) => ({ x: sx(p.x), y: sy(p.z) }), scale);
 
-    // Skid marks under the cars.
-    this.skids.update(frame.entities, t);
-    this.skids.draw(ctx, (p) => ({ x: sx(p.x), y: sy(p.z) }), 0.3 * scale, t);
-
-    // Composite before pickups, effects and labels. All layers share
-    // the same screen shake and the same ground projection.
-    if (models) {
-      for (const e of frame.entities) {
-        if (e.anchor) drawAnchorRing(ctx, sx(e.pos.x), sy(e.pos.z), scale, t);
-      }
-      ctx.drawImage(models, 0, 0, this.canvas.clientWidth, this.canvas.clientHeight);
+      // Skid marks under the cars.
+      this.skids.update(frame.entities, t);
+      this.skids.draw(ctx, (p) => ({ x: sx(p.x), y: sy(p.z) }), 0.3 * scale, t);
+      drawAnimals(ctx, frame.animals, (p) => ({ x: sx(p.x), y: sy(p.z) }), scale, false);
     }
     // Entities via shared sprites (with v0.23 drop shadows).
     const ordered = [...frame.entities].sort((a, b) => {
@@ -503,7 +509,7 @@ export class CanvasRenderer implements Renderer {
       return rank(a.kind) - rank(b.kind);
     });
     for (const e of ordered) {
-      if (models && e.kind !== 'pickup') continue;
+      if (modelled && e.kind !== 'pickup') continue;
       if (!near(e.pos.x, e.pos.z)) continue;
       const px = sx(e.pos.x);
       const py = sy(e.pos.z);
@@ -534,6 +540,8 @@ export class CanvasRenderer implements Renderer {
       else if (e.kind === 'car-cop') drawSprite(ctx, carSprite(e.color, { police: true, lightPhase }), px, py, scale, e.heading);
       else drawSprite(ctx, carSprite(e.color, { wrecked: e.wrecked, reverseLights: !!e.reversing, body: e.bodyType }), px, py, scale, e.heading);
     }
+
+    if (!modelled) drawAnimals(ctx, frame.animals, (p) => ({ x: sx(p.x), y: sy(p.z) }), scale, true);
 
     // v0.30: transient effects over the entities.
     drawEffects(ctx, frame.effects, (p) => ({ x: sx(p.x), y: sy(p.z) }), scale, t);

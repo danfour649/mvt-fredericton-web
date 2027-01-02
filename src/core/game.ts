@@ -24,7 +24,7 @@
  * No DOM, no MapLibre, no canvas anywhere in here.
  */
 import { dist, mvtGridToLocal, type Vec2 } from './geo';
-import { nearestRoadPoint, pointAlongRoad, pointInWater, type Road, type WorldModel } from './world';
+import { collideWorld, nearestRoadPoint, pointAlongRoad, pointInWater, type Road, type WorldModel } from './world';
 import { moveCircle, stepCar, type CarInput, type CarState } from './physics';
 import { spawnTraffic, updateTraffic, type TrafficCar } from './traffic';
 import { buildRoadGraph, type RoadGraph } from './routing';
@@ -37,6 +37,7 @@ import { SaveStore, type StorageAdapter } from './save';
 import { Loadout, WEAPONS, type WeaponId } from './weapons';
 import { placePickups, PICKUP_STYLE, RESPAWN_SEC, type Pickup } from './pickups';
 import type { RenderFrame, RenderEntity, RenderEffect, RenderMarker } from './renderer';
+import { Wildlife, type Beast } from './wildlife';
 
 export type BodyType = 'car' | 'taxi' | 'van' | 'pickup';
 
@@ -75,6 +76,12 @@ export interface CarEntity extends CarState {
 
 export type GamePhase = 'play' | 'busted' | 'wasted' | 'gameover' | 'district-done';
 export type GoalState = 'progress' | 'to-exit' | 'done';
+/** Who the player just hit: a beast, or a pedestrian by id. */
+export interface FightRequest {
+  foe: Beast | 'person';
+  pedId?: string;
+}
+export type FightResult = 'won' | 'lost' | 'fled';
 
 export interface HudState {
   score: number;
@@ -415,6 +422,8 @@ export class Game {
    *  the PRNG sequence and measurably perturbed the traffic bubble's
    *  top-up history (the v0.24 ≥8-within-220 m invariant dipped to 7). */
   private pedRng = mulberry32(31337);
+  /** The moose, the bear and the birds. */
+  readonly wildlife: Wildlife;
 
   constructor(world: WorldModel, storage: StorageAdapter) {
     this.world = world;
@@ -437,6 +446,7 @@ export class Game {
     this.peds = spawnPeds(world, SPAWN_POS, 26, mulberry32(777));
     this.pickups = placePickups(world);
     this.markVehJobCar();
+    this.wildlife = new Wildlife(world, SPAWN_POS, mulberry32(1785));
   }
 
   /** v0.30: designate a parked car as the vehicle-job car (nearest
@@ -1032,7 +1042,7 @@ export class Game {
     });
   }
 
-  private showToast(text: string): void {
+  showToast(text: string): void {
     this.toast = text;
     this.toastTtl = 4;
   }
@@ -1109,7 +1119,60 @@ export class Game {
 
   // --- main update --------------------------------------------------------------
 
+  /** Set while a fight owns the screen: the street holds still behind it. */
+  fightLock = false;
+  /** A punch that landed on someone who fights back. The platform opens the
+   *  fight and reports how it went through finishFight(). */
+  fightRequest: FightRequest | null = null;
+
+  finishFight(result: FightResult, { foe, pedId }: FightRequest): void {
+    this.fightLock = false;
+    this.fightRequest = null;
+    const beast = foe === 'person' ? null : foe;
+    if (beast) this.wildlife.afterFight(beast, result === 'won', this.playerPos);
+    if (result === 'won') {
+      const ped = this.peds.find((p) => p.id === pedId);
+      if (ped) this.pedDowned(ped, 'fist');
+      const gained = this.wallet.earn(beast ? 500 : 120);
+      this.showToast(
+        `${beast ? `The ${beast} has had enough.` : 'You won the fight!'} +$${gained.toLocaleString()}`,
+      );
+    } else if (result === 'lost') {
+      this.hurtPlayer(28);
+      this.showToast(beast ? `The ${beast} sent you packing.` : 'You lost the fight.');
+    } else {
+      this.showToast(beast ? `You back away from the ${beast}.` : 'You back out of it.');
+    }
+  }
+
+  private updateWildlife(dt: number): void {
+    const car = this.drivenCar;
+    const events = this.wildlife.update(dt, {
+      pos: car ? car.pos : this.playerPos,
+      onFoot: !car,
+      speed: car ? Math.hypot(car.vel.x, car.vel.z) : 0,
+    });
+    for (const e of events) {
+      if (e.kind === 'huff') {
+        this.showToast(`The ${e.who} huffs at you. Give it room, or throw a punch.`);
+      } else if (e.kind === 'car-hit' && car) {
+        this.damageCar(car, Math.min(34, 8 + e.speed * 1.4), true);
+        car.vel = { x: car.vel.x * 0.35, z: car.vel.z * 0.35 };
+        car.speed *= 0.35;
+        this.lastImpactAt = this.time;
+        this.lastImpactMag = 1;
+        this.showToast(`You hit the ${e.who}! Your car came off worse.`);
+      } else if (e.kind === 'eagle-dive') {
+        this.showToast('Eagle! Move!');
+      } else if (e.kind === 'snatch') {
+        const stolen = this.wallet.spend(20);
+        if (stolen > 0) this.showToast(`The eagle snatched $${stolen}!`);
+      }
+    }
+  }
+
   update(dt: number): void {
+    if (this.fightLock) return;
     dt = Math.max(0, Math.min(dt, 0.05)); // time never runs backwards
     this.time += dt;
     this.toastTtl = Math.max(0, this.toastTtl - dt);
@@ -1199,6 +1262,7 @@ export class Game {
     else this.updateOnFoot(dt);
 
     this.updatePeds(dt);
+    this.updateWildlife(dt);
     this.updateCops(dt);
     this.updateCombat(dt);
     this.updateBurning(dt);
@@ -1611,6 +1675,8 @@ export class Game {
         0.55,
       );
       this.playerPos = moved.pos;
+      const clear = this.wildlife.block(this.playerPos, 0.35);
+      if (clear !== this.playerPos) this.playerPos = moveCircle(this.world, clear, 0, 0, 0.55).pos;
     }
     // v0.29: walk-cycle phase is driven by DISTANCE actually walked
     // (post-collision), so the feet step in sync with the ground.
@@ -2090,9 +2156,13 @@ export class Game {
         bestD = d;
         best = ped;
       }
-      if (best) this.pedDowned(best, 'fist');
+      const beast = this.wildlife.strike(this.playerPos, this.playerHeading);
+      if (beast) this.fightRequest = { foe: beast };
+      else if (best) this.fightRequest = { foe: 'person', pedId: best.id };
       return;
     }
+
+    this.wildlife.startle(this.playerPos);
 
     if (def.projectile) {
       // Rocket: a travelling projectile that explodes on contact.
@@ -2606,6 +2676,7 @@ export class Game {
       car.heading = 0.63; // along Queen in the core frame
       car.speed = 9;
       car.vel = { x: Math.cos(car.heading) * 9, z: Math.sin(car.heading) * 9 };
+      car.id = 'demo-hero';
       this.enterCarSilent(car);
     }
     this.wanted.heat = 2.2;
@@ -2622,6 +2693,17 @@ export class Game {
     this.camPos = { ...this.playerPos };
     // ≈ the settled short-side span at the demo's 9 m/s roll.
     this.camViewM = 58 * this.bigScreenFactor * Math.max(1, this.viewportAspect);
+  }
+
+  /** Start the day a few steps from the moose or the bear. */
+  applyBeastScenario(kind: Beast): void {
+    this.introSuppressed = true;
+    this.introActive = false;
+    const beast = this.wildlife.get(kind);
+    const from = { x: beast.pos.x + 2.5, z: beast.pos.z + 5.5 };
+    this.playerPos = collideWorld(this.world, from, 0.6) ?? from;
+    this.playerHeading = Math.atan2(beast.pos.z - this.playerPos.z, beast.pos.x - this.playerPos.x);
+    this.camPos = { ...this.playerPos };
   }
 
   private drainBriefForDemo(): void {
@@ -2833,6 +2915,7 @@ export class Game {
       playerInCar: !!this.drivenCar,
       timeSec: this.time,
       entities,
+      animals: this.wildlife.animals,
       markers,
       effects,
       scorches: this.scorches,
