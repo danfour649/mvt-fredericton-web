@@ -42,3 +42,10 @@ Recorded with `?eyeCapture=1`, which shortens the blink gap to 2 to 4 seconds fo
 - The same close-up at quarter speed, 120 seconds, with the clock showing the original time (25,208,556 bytes): https://drive.google.com/file/d/1UfD0l5UDodE59WHx_g2RwMpq0tdN6ZNA/view
 - Blinks fully closed at 0:00.6, 0:04.7, 0:07.9, 0:11.6, 0:15.2, 0:19.4, 0:23.8, 0:27.0 and 0:29.9
 - Updated SHA-256 manifest: https://drive.google.com/file/d/1sGGrCkAr_xHCQ84sTbN_PoTR2slc_Bc5/view
+
+### Longer breaks with live eyes
+
+Commit 9646691 makes an unattended break last 40 seconds, up from 9 seconds, with four sips of beer or four drags of the cigarette. Between them Rob glances at the water or the camera, and blinks on the shipped timing. A cigarette exhale adds a slight squint.
+
+- Full break clip (42 s, 960x720, 30 fps, 16,472,791 bytes): https://drive.google.com/file/d/1X4CDQSq3CKpDqeWm4NsOWPS4vdD00jNH/view
+- Updated SHA-256 manifest: https://drive.google.com/file/d/1R3YhaPIhXbMAsupJbrsT3qKhlUYMTKG4/view
