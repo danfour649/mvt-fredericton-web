@@ -38,6 +38,8 @@ npm run dev        # http://localhost:5173
 - `?renderer=canvas` swaps the MapLibre renderer for the Route C canvas
   adapter — same game, same data. `?scenario=demo` boots into a scripted
   live-gameplay state (used for screenshots).
+- `?renderer=three` tries the [Three.js street rendering spike](docs/THREE-SPIKE.md).
+  Add `&scenario=demo` to start in a moving car on Queen Street.
 
 ### Playtest MVTF 99.9
 
