@@ -6,9 +6,11 @@ This note records a first pass at drawing selected 3D game models in the default
 
 - The Three.js street layer lazy-loads eleven small GLBs from `public/street/` after that view starts. MapLibre (`?renderer=maplibre`) and Canvas (`?renderer=canvas`) do not request those files.
 - If any model fails to load, the existing box cars and box pedestrians stay in place.
-- Pickup traffic and parked pickups use the modelled truck. Some other cars use the Peugeot or the motorcycle. The rest stay boxes.
+- Pickup traffic and parked pickups use the modelled truck. Most other nearby cars use the Peugeot or the motorcycle, drawn larger than the box cars. The demo scenario puts the player in a Peugeot.
 - A portion of pedestrians use Ruby, the grey-haired elder, or one of two Beach Goth dancers. The rest stay boxes. At most 8 hero cars and 8 hero pedestrians are drawn at once.
-- A crow, a songbird, a dog and a cat wander near the player. The crow circles above the street. The others stay on the ground.
+- The crow, songbird, dog and cat are gone. A flock of five gulls circles a fixed patch of river, one eagle circles high over downtown, and one moose and one bear roam grass near spawn. They keep to those homes and do not follow the player. The moose and bear are larger than a person.
+- If the player walks close, the moose or bear charges and can hurt them. Hitting one with a car damages the car and stuns the animal. The eagle can swoop and take $20. Gulls scatter when the player comes through.
+- Punching a pedestrian, the moose, or the bear cuts to a side-on fight. The fight code loads only when that happens. Punch, kick and block work from the buttons or J, K and L. A win pays cash. A loss costs health.
 - People and animals play a walk clip when the source has one. Ruby has no clip, so she uses the same procedural stride as mini Rob.
 - The web car model is still a four-wheel arcade car. The motorcycle can appear in traffic, parked, and as the car the player is driving, but it steers and leans like a car.
 
@@ -25,10 +27,10 @@ All sources were read from `danfour649/GTAfredericton`. `danfour649/mvtf-model-p
 | `elder.glb` | `assets/characters/locals/local_elder_woman.glb` | Grey-haired local used across the street cast |
 | `goth-woman.glb` | `assets/characters/beach_goths/goth_woman_corset.glb` | Beach Goth Party dancer |
 | `goth-man.glb` | `assets/characters/beach_goths/goth_man_hat_chains.glb` | Beach Goth Party dancer |
-| `crow.glb` | `assets/wildlife/crow_tripo_rigged.glb` | Crow with idle and walk clips |
-| `songbird.glb` | `assets/wildlife/songbird_brown_tripo_rigged.glb` | Brown songbird with idle and walk clips |
-| `dog.glb` | `assets/wildlife/stray_dog_tripo_rigged.glb` | Stray dog |
-| `cat.glb` | `assets/wildlife/stray_cat_tripo_rigged.glb` | Stray cat |
+| `moose.glb` | `assets/wildlife/moose.glb` | Moose |
+| `bear.glb` | `assets/wildlife/black_bear_tripo_rigged.glb` | Black bear with idle and walk clips |
+| `eagle.glb` | `assets/wildlife/bald_eagle_player_tripo.glb` | Bald eagle |
+| `gull.glb` | `assets/wildlife/gull_adult_meshy.glb` | Adult gull, cloned for the flock |
 
 The goth dancers come from the Beach Goth Party models. The River Quest fishing video is a separate film and does not contain those dancers.
 
@@ -85,11 +87,11 @@ MapLibre and Canvas downloaded none of the street GLBs, before or after. On this
 
 ## Next steps
 
-1. Check the same downtown walk on a phone. Watch frame time with several hero pedestrians on screen.
-2. Give the motorcycle its own handling, or keep it as a visual stand-in.
-3. Add a walk clip for Ruby if the procedural stride reads poorly.
-4. If the phone budget holds, raise the hero share. If it does not, drop the pool caps or bake cheaper LODs.
-5. Merge materials on the Peugeot and the truck so each car is one draw. They currently keep several material groups.
+1. Phone play of the charge, the car hit, and a fight started by an actual punch, not only the debug trigger used for the clip.
+2. Fight camera still crops a large moose in portrait. Pull the camera back.
+3. Give the motorcycle its own handling, or keep it as a visual stand-in.
+4. Add a walk clip for Ruby if the procedural stride reads poorly.
+5. Merge materials on the Peugeot and the truck so each car is one draw.
 
 ## Clips (Google Drive)
 
