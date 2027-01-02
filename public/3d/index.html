@@ -379,7 +379,10 @@
       if (!s) return;
       var src = s.getAttribute('src') || '';
       if (src.indexOf('/videos/') === 0) {
-        s.setAttribute('src', '/api/media/' + src.split('/').pop());
+        // Keep the direct MP4 as the browser's next source if the proxy fails.
+        var proxy = s.cloneNode(false);
+        proxy.setAttribute('src', '/api/media/' + src.split('/').pop());
+        v.insertBefore(proxy, s);
         v.load();
       }
     });

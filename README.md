@@ -41,6 +41,44 @@ npm run dev        # http://localhost:5173
 - `?renderer=three` tries the [Three.js street rendering spike](docs/THREE-SPIKE.md).
   Add `&scenario=demo` to start in a moving car on Queen Street.
 
+### Playtest MVTF 99.9
+
+Open [the FM audition](http://localhost:5173/?fm=MVTF#radio) on the dev
+server and press **Play**. Switch to **2D** and use the header radio to
+skip ahead. The opening story, **The Jam Line**, should continue through
+the tab change.
+On touch screens you can also open the in-game radio above the E button.
+Ordinary visits keep the usual station and session behavior. Pick preset
+**12** to tune in from there.
+
+The station runs for about 13 minutes 51 seconds before repeating. Each
+rotation includes 18 stories, three breaking news reports, three forecasts
+and three time signals. One or two stories play between breaks. The breaks
+reshuffle as **Lost and Found** ends. The playlist shows the upcoming order.
+Each MP3 has a second of trailing silence for the player's early handoff.
+
+Four of the stories are **The Garden Line**, a gardening call-in with
+Garden Society expert Marjorie Bell: aphids on a caller's cannabis plant,
+squirrels versus tulip bulbs, drunk waxwings on a mountain ash, and a
+very large caller from Odell Park. They were produced with ElevenLabs
+voices through fal.ai (host Sarah, Marjorie Lily, a new caller voice per
+episode) rather than the Kokoro stock voices below; the squirrel episode's
+rant turn is a Google Gemini voice via fal, after two other checkers
+declined it.
+
+The tones are part of the jokes and play between stories, independent of
+the hour. The FM display shows the current time in Fredericton during each
+signal, using the device clock and Atlantic daylight saving rules.
+
+The show is a fictional news parody with stock Kokoro voices. The host
+uses `af_heart`. Vivienne (`af_bella`) and a neighbour (`am_michael`) read
+two verbatim Qwen2.5 0.5B replies from a controlled Godot playtest of
+[the in-game LLM spike](https://github.com/danfour649/GTAfredericton/pull/2164).
+The river, patios and bridge reports are the same three authored stories
+as the Godot audition. The extra sketches and breaks are scripted. The
+recordings play locally from `public/audio/mvtf/`.
+No live news, player chat collection or model server is involved.
+
 ## Polish pass (2026-11-23) — desktop, radio, 3D page, models
 
 A quality pass after a run of fast content drops:

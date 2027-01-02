@@ -1,8 +1,8 @@
 /* MVT Fredericton radio — one engine for the whole site.
  *
- * The seven stations (each a playlist of banked MVT Fredericton songs
- * streaming from the assets host) play through ONE Audio element that
- * lives as long as the page does, so the radio keeps playing while
+ * The music presets stream from the assets host. MVTF's fictional
+ * local reports live under /audio/mvtf/. The shared player lasts
+ * as long as the page does, so the radio keeps playing while
  * you drive the 2D game or browse Models / Maps / the 3D tab. Two
  * UIs drive it: the full head unit in the FM tab (index.html) and the
  * mini player in the site header (mountMini below, also used by the
@@ -16,7 +16,7 @@
  *
  * First load of the 2D game (Daniel, 2026-11-29): the page opts in
  * with init({ autoplay: true }) and the radio starts ITSELF on
- * the Christmas station instead of leaving the game's sounds in front.
+ * CFOR instead of leaving the game's sounds in front.
  * Browsers block sound before the first tap, so init tries to play
  * at once and, when that is refused, starts on the visitor's first
  * tap or keypress anywhere. Any deliberate radio control (pause,
@@ -98,7 +98,8 @@
       ['Snowed In on Mountain Road', 'snowed-in-on-mountain-road.ogg', 'Inspired by Julie Doiron'],
       ['Viral Geometry', 'viral-geometry.ogg', 'Inspired by Omnivide'],
       ['Ça Sent le Moulin', 'ca-sent-le-moulin.ogg', 'Inspired by Nirvana'],
-      ['All My Girls', 'all-my-girls.ogg', 'Inspired by The Kid LAROI']
+      ['All My Girls', 'all-my-girls.ogg', 'Inspired by The Kid LAROI'],
+      ["Say I Don't", 'say-i-dont.ogg', 'Inspired by Ashe']
     ]},
     { call: 'CFHA', freq: '91.7', name: 'Folk & Roots', tracks: [
       ['Eight Metres Rising (The 2018 Freshet)', 'eight-metres-rising.ogg'],
@@ -211,8 +212,81 @@
       ['Grind With Me, Freddy', 'grind-with-me-freddy.ogg', 'Inspired by Pretty Ricky'],
       ['Fell in Love at the Club', 'fell-in-love-at-the-club.ogg', 'Inspired by T-Pain'],
       ['Bounce It Big on the South Side', 'bounce-it-big-on-the-south-side.ogg', 'Inspired by Magnolia Shorty']
-    ]}
+    ]},
+    // Append only: saved sessions use station indices. Each spoken clip
+    // has a second of trailing silence for the early handoff below.
+    { call: 'MVTF', freq: '99.9', name: 'Local Satire', tracks: mvtfRotation() }
   ];
+
+  // Plan the whole show up front. The playlist, preloader, media keys and
+  // 'ended' fallback all see the same next clip, even across a long pause.
+  function mvtfRotation(previousKind) {
+    var stories = [
+      ['The Jam Line', '/audio/mvtf/market.mp3', 'Boyce Farmers Market'],
+      ['Fredericton Calls In', '/audio/mvtf/calls.mp3', 'Vivienne & a neighbour'],
+      ['Still Going Around', '/audio/mvtf/roundabout.mp3', 'Smythe Street'],
+      ['I Know Your Cousin', '/audio/mvtf/odell.mp3', 'Odell Park'],
+      ['The Riverfront Office', '/audio/mvtf/river.mp3', 'City Hall'],
+      ['Just One More Chapter', '/audio/mvtf/library.mp3', 'Public library'],
+      ['Five Minutes Away', '/audio/mvtf/uptown.mp3', 'Vivienne calls back'],
+      ['A Quiet Game', '/audio/mvtf/rink.mp3', 'At the rink'],
+      ['Three Patios, Four People', '/audio/mvtf/queen.mp3', 'Queen Street'],
+      ['River View, Furnished', '/audio/mvtf/realtor.mp3', 'Rental report'],
+      ['The Long Way Home', '/audio/mvtf/pedway.mp3', 'Walking bridge'],
+      ['The Courtesy Jam', '/audio/mvtf/traffic.mp3', 'Bridge traffic'],
+      ['Standing Guard', '/audio/mvtf/garrison.mp3', 'Officers’ Square'],
+      ['The Garden Line: Aphids', '/audio/mvtf/garden-aphids.mp3', 'The Garden Line'],
+      ['The Garden Line: Squirrels', '/audio/mvtf/garden-squirrels.mp3', 'The Garden Line'],
+      ['The Garden Line: Drunk Waxwings', '/audio/mvtf/garden-waxwings.mp3', 'The Garden Line'],
+      ['The Garden Line: The Odell Caller', '/audio/mvtf/garden-sasquatch.mp3', 'The Garden Line'],
+      ['Lost and Found', '/audio/mvtf/lost.mp3', 'The Green']
+    ];
+    var groups = [
+      shuffle([
+        ['The Regent Street Cone', '/audio/mvtf/news-cone.mp3', 'Breaking news'],
+        ['Negotiations at the Boat Launch', '/audio/mvtf/news-goose.mp3', 'Breaking news'],
+        ['Change Downtown', '/audio/mvtf/news-meter.mp3', 'Breaking news']
+      ]),
+      shuffle([
+        ['Halfway up College Hill', '/audio/mvtf/weather-hill.mp3', 'Weather'],
+        ['The Laundry Forecast', '/audio/mvtf/weather-line.mp3', 'Weather'],
+        ['Gusts out of Devon', '/audio/mvtf/weather-wind.mp3', 'Weather']
+      ]),
+      shuffle([
+        ['The Stove Clock', '/audio/mvtf/time-oven.mp3', 'Time signal'],
+        ['Nine More Minutes', '/audio/mvtf/time-snooze.mp3', 'Time signal'],
+        ['The Maritime Goodbye', '/audio/mvtf/time-maritime.mp3', 'Time signal']
+      ])
+    ];
+    function shuffle(items) {
+      for (var i = items.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = items[i]; items[i] = items[j]; items[j] = tmp;
+      }
+      return items;
+    }
+    // Deal one of each kind per round. Avoid two forecasts (etc.)
+    // in a row, even where two rounds or two rotations meet.
+    var breaks = [];
+    while (groups.length) {
+      shuffle(groups);
+      if (groups[0][0][2] === previousKind) groups.push(groups.shift());
+      groups.forEach(function (group) {
+        var clip = group.pop();
+        breaks.push(clip);
+        previousKind = clip[2];
+      });
+      groups = groups.filter(function (group) { return group.length; });
+    }
+    // Opening story, first break, then one or two stories between breaks.
+    // Reserve the last story for the sign-off.
+    var show = [stories.shift(), breaks.shift()];
+    var gaps = breaks.map(function (_, i) { return i < stories.length - breaks.length - 1 ? 2 : 1; });
+    shuffle(gaps).forEach(function (count) {
+      show = show.concat(stories.splice(0, count), [breaks.shift()]);
+    });
+    return show.concat(stories);
+  }
 
   // What a fresh page opens on (Daniel, 2026-12-24): CFOR, the
   // Wolastoq Classical station — and the starting song is RANDOM,
@@ -313,6 +387,13 @@
           && STATIONS[saved.si] && STATIONS[saved.si].tracks[saved.ti]) {
         R.si = saved.si;
         R.ti = saved.ti;
+        if (R.station().call === 'MVTF') {
+          // The original four-track player saved just an index.
+          var oldName = ['calls', 'river', 'queen', 'traffic'][saved.ti];
+          var file = saved.file || '/audio/mvtf/' + oldName + '.mp3';
+          R.ti = R.station().tracks.findIndex(function (t) { return t[1] === file; });
+          if (R.ti < 0) { R.ti = 0; saved.t = 0; }
+        }
         R._resumeT = saved.t || 0;
         R._resumePlaying = !!saved.playing;
       }
@@ -377,6 +458,7 @@
       if (!R.audio) return;
       rememberS('mvt-radio-state', JSON.stringify({
         si: R.si, ti: R.ti, t: R.audio.currentTime || 0,
+        file: R.station().call === 'MVTF' ? R.track()[1] : undefined,
         playing: R.playing(), muted: !!R.audio.muted, ts: Date.now()
       }));
     },
@@ -385,6 +467,15 @@
     _nextIndex: function () {
       var n = STATIONS[R.si].tracks.length;
       return n ? (R.ti + 1) % n : -1;
+    },
+    _advance: function (index) {
+      var st = R.station();
+      if (st.call === 'MVTF' && R.ti === st.tracks.length - 1 && index === 0) {
+        // The first story stays fixed so the preloaded audio still matches.
+        st.tracks = mvtfRotation(st.tracks[st.tracks.length - 2][2]);
+        R._spareKey = R._spareBad = null;
+      }
+      R.ti = index;
     },
     /** Every timeupdate of the current element (~4×/s while playing). */
     _tick: function () {
@@ -419,7 +510,7 @@
     _finishHandoff: function () {
       var to = R._handoffTo, from = R._handoffFrom;
       R._handoffTo = R._handoffFrom = null;
-      R.ti = R._handoffTi;
+      R._advance(R._handoffTi);
       R.audio = to;
       R._spare = from;
       R._spareKey = null;
@@ -496,6 +587,10 @@
       }
       var start = function (ev) {
         if (R._userDrove || R.playing()) { R._disarmAutoplay(); return; }
+        // A first tap on Play must reach its own toggle while still paused.
+        // Starting here in capture would make the click immediately pause it.
+        if (ev.target && ev.target.closest &&
+            ev.target.closest('#hu-play, #hu-playlist button, #gr-play, .mr-play, #listen')) return;
         // Blocked view (Maps/Models/3D): skip this gesture, stay armed.
         if (fresh && R._autoplayBlocked(ev)) return;
         R._inAutoplay = true;
@@ -582,7 +677,7 @@
       R._drove();
       var n = STATIONS[R.si].tracks.length;
       if (!n) return;
-      R.ti = (R.ti + d + n) % n;
+      R._advance((R.ti + d + n) % n);
       R.load(true);
     },
     /** Like every car stereo: back restarts the song unless you're in

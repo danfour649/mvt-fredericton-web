@@ -4,17 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>MVT Fredericton — the GTA Fredericton game, playable in your browser</title>
-    <meta name="description" content="GTA Fredericton, in your browser: MVT Fredericton is a top-down, GTA 1-style game built from real GeoNB buildings, roads and LiDAR. Plus seven radio stations of original Fredericton songs, the 3D game's music video, models and maps." />
+    <meta name="description" content="GTA Fredericton, in your browser: MVT Fredericton is a top-down, GTA 1-style game built from real GeoNB buildings, roads and LiDAR. Plus radio stations with original Fredericton songs and local satire, the 3D game's music video, models and maps." />
     <link rel="canonical" href="https://www.mvtfredericton.ca/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="MVT Fredericton" />
     <meta property="og:title" content="MVT Fredericton — the GTA Fredericton game, playable in your browser" />
-    <meta property="og:description" content="The web-playable, top-down Fredericton built from real GeoNB buildings, roads and LiDAR — plus seven radio stations of original Fredericton songs, the 3D music video, models and maps." />
+    <meta property="og:description" content="The web-playable, top-down Fredericton built from real GeoNB buildings, roads and LiDAR — plus radio stations with original Fredericton songs and local satire, the 3D music video, models and maps." />
     <meta property="og:url" content="https://www.mvtfredericton.ca/" />
     <meta property="og:image" content="https://www.mvtfredericton.ca/3d/poster.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="MVT Fredericton — the GTA Fredericton game, playable in your browser" />
-    <meta name="twitter:description" content="The playable top-down Fredericton, seven radio stations of original songs, the 3D music video, models and maps." />
+    <meta name="twitter:description" content="The playable top-down Fredericton, radio stations with original songs and local satire, the 3D music video, models and maps." />
     <meta name="twitter:image" content="https://www.mvtfredericton.ca/3d/poster.jpg" />
     <meta name="theme-color" content="#0b1009" />
     <script type="application/ld+json">
@@ -36,7 +36,7 @@
           "name": "MVT Fredericton",
           "alternateName": ["MVTF", "GTA Fredericton"],
           "url": "https://www.mvtfredericton.ca/",
-          "description": "Also known as GTA Fredericton: a top-down, GTA 1-style game set in a real-data Fredericton, New Brunswick — buildings, roads and terrain built from GeoNB LiDAR, aerial imagery and river soundings. Play the 2D city free in your browser, watch the 3D game's Fredericton (Bam Bam) music video, explore the 3D models and maps, and listen to seven radio stations of original Fredericton songs.",
+          "description": "Also known as GTA Fredericton: a top-down, GTA 1-style game set in a real-data Fredericton, New Brunswick — buildings, roads and terrain built from GeoNB LiDAR, aerial imagery and river soundings. Play the 2D city free in your browser, watch the 3D game's Fredericton (Bam Bam) music video, explore the 3D models and maps, and listen to radio stations with original Fredericton songs and local satire.",
           "image": "https://www.mvtfredericton.ca/3d/poster.jpg",
           "applicationCategory": "Game",
           "operatingSystem": "Web browser",
@@ -138,7 +138,7 @@
           </header>
           <ol class="hu-playlist" id="hu-playlist"></ol>
         </section>
-        <p class="sc-foot">Every track is an original MVT Fredericton song — written in-house, generated on Suno, banked in the audio pipeline. The stations mirror the dial in MVTF6's cars. Sketch music videos for the head unit are coming; the <a href="/3d/">Bam Bam</a> video is already up.</p>
+        <p class="sc-foot">MVTF 99.9 airs fictional Fredericton news and call-ins with synthetic voices. The music stations play original MVT Fredericton songs written in-house and generated on Suno. Watch the <a href="/3d/">Bam Bam</a> video.</p>
       </div>
     </section>
 
@@ -1038,12 +1038,12 @@
       // Leaving the tab no longer stops the music: the radio keeps
       // playing over the 2D game, Models, Maps and the 3D tab.
       (function () {
-        // First load: the radio starts itself on the Christmas
-        // station (CXMS) rather than the game's sounds leading — see the
-        // autostart note in /radio.js. The game silences itself
-        // while the radio plays (body.fm-on), so the song is the
-        // sound of the site from the first tap on.
-        var R = window.MVTRadio.init({ autoplay: true });
+        // The direct link cues the opening story and waits for Play.
+        // Ordinary visits keep CFOR autostart and existing session restore.
+        var audition = location.hash === '#radio' && new URLSearchParams(location.search).get('fm') === 'MVTF';
+        var R = window.MVTRadio.init(audition
+          ? { start: { call: 'MVTF', file: '/audio/mvtf/market.mp3' } }
+          : { autoplay: true });
         var STATIONS = R.stations;
         var BAND_MIN = 88, BAND_MAX = 108;
         function $(id) { return document.getElementById(id); }
@@ -1068,10 +1068,24 @@
             el.trackWrap.classList.add('marquee');
           }
         }
-        var builtFor = -1;
+        var builtFor = null;
+        // The pips are prerecorded. Show actual Fredericton time alongside
+        // them, including daylight saving, even for listeners outside NB.
+        var atlanticClock;
+        function stationLabel(st) {
+          if (st.call !== 'MVTF' || R.track()[2] !== 'Time signal') return st.name;
+          if (atlanticClock === undefined) {
+            try {
+              atlanticClock = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'America/Moncton', hour: '2-digit', minute: '2-digit', second: '2-digit'
+              });
+            } catch (e) { atlanticClock = null; }
+          }
+          return atlanticClock ? 'Atlantic ' + atlanticClock.format() : 'Time signal';
+        }
         function buildPlaylist() {
           var st = R.station();
-          builtFor = R.si;
+          builtFor = st.tracks;
           el.playlist.innerHTML = '';
           el.listCall.textContent = st.call + ' ' + st.freq;
           el.listCount.textContent = st.tracks.length + (st.tracks.length === 1 ? ' track' : ' tracks');
@@ -1102,9 +1116,9 @@
         }
         function render() {
           var st = R.station(), a = R.audio, on = R.playing();
-          if (builtFor !== R.si) buildPlaylist();
+          if (builtFor !== st.tracks) buildPlaylist();
           el.freq.textContent = st.freq;
-          el.call.textContent = st.call; el.genre.textContent = st.name;
+          el.call.textContent = st.call; el.genre.textContent = stationLabel(st);
           var tkName = R.track() ? R.track()[0] : '— songs coming soon —';
           if (el.track.textContent !== tkName) { el.track.textContent = tkName; fitTrack(); }
           el.pos.textContent = st.tracks.length ? 'TRK ' + (R.ti + 1) + '/' + st.tracks.length : 'TRK 0/0';

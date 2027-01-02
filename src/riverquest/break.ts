@@ -1,10 +1,47 @@
 import * as T from 'three';
 import { forms } from './outdoors';
-import { clamp, type Fishing } from './fishing';
+import { BREAK_BEATS, BREAK_SECONDS, clamp, type Fishing } from './fishing';
 import { packaging } from './packaging';
 
+// The toast after a tap used to lift the can or cigarette once for 2.45 s.
+// Both that toast and an unattended break now play three sips or puffs,
+// with a pause between them, then fishing resumes.
+const CYCLE = BREAK_SECONDS / BREAK_BEATS;
+
+const smooth = (n: number) => {
+  const x = clamp(n);
+  return x * x * (3 - 2 * x);
+};
+
+export function breakMotion(game: Fishing) {
+  if (game.phase !== 'break' && game.phase !== 'toast') {
+    return { lift: 0, exhale: 0, towardCamera: 0, glance: 0, beat: -1 };
+  }
+  const beat = Math.min(BREAK_BEATS - 1, Math.floor(game.age / CYCLE));
+  const u = game.age - beat * CYCLE;
+  let lift = 0;
+  if (u >= 0.8 && u < 1.7) lift = smooth((u - 0.8) / 0.9);
+  else if (u >= 1.7 && u < 3.0) lift = 1;
+  else if (u >= 3.0 && u < 3.9) lift = 1 - smooth((u - 3.0) / 0.9);
+  const exhale =
+    !game.beer && u >= 4.1 && u < 5.8 ? Math.sin(((u - 4.1) / 1.7) * Math.PI) : 0;
+  const pausing = lift < 0.12 && exhale < 0.15;
+  // Odd pauses look toward the water. Even pauses come back to the camera.
+  const towardCamera = pausing ? (beat % 2 === 0 ? 0.18 : 0.92) : 0.8;
+  const glance = pausing && beat % 2 === 0 ? 0.26 : 0;
+  return { lift, exhale, towardCamera, glance, beat };
+}
+
+export function breakSipStarted(previous: number, age: number) {
+  for (let beat = 0; beat < BREAK_BEATS; beat++) {
+    const at = beat * CYCLE + 1.7;
+    if (previous < at && age >= at) return true;
+  }
+  return false;
+}
+
 // Optional intermission. Only reached by players who enable the 19+ mode.
-export function intermission(scene: T.Scene) {
+export function intermission(scene: T.Object3D) {
   const { add, box, finish } = forms();
   const can = new T.Group(),
     pack = new T.Group(),
@@ -65,8 +102,8 @@ export function intermission(scene: T.Scene) {
       for (const m of haze) m.visible = false;
       return { can, pack, stick };
     }
-    const age = game.phase === 'toast' ? game.age : 0;
-    const lift = Math.sin(clamp(age / 2.33) * Math.PI) ** 0.74;
+    const motion = breakMotion(game);
+    const lift = motion.lift;
     const mouth = head.getWorldPosition(v(0, 0, 0)).add(v(0.013, 0.02, 0.18));
     can.rotation.set(-1.37 * lift, -0.64 * lift, 0.04 * lift, 'YXZ');
     const rim = v(0, 0.087, -0.03).applyQuaternion(can.quaternion);
@@ -75,12 +112,13 @@ export function intermission(scene: T.Scene) {
     stick.position.lerpVectors(v(-0.109, 1.34, 0.374), mouth, lift);
     stick.rotation.set(-0.24 * (1 - lift) + 0.14 * lift, -0.69, 0);
     const ember = stick.localToWorld(v(0, 0, 0.115));
+    const smoking = stick.visible && (lift > 0.45 || motion.exhale > 0.05);
     haze.forEach((m, i) => {
-      m.visible = stick.visible && age > 0.41;
+      m.visible = smoking;
       if (!m.visible) return;
       const u = (i / 12 + t * 0.87) % 1;
       m.scale.setScalar(0.007 + u * 0.042);
-      m.material.opacity = 0.21 * (1 - u);
+      m.material.opacity = 0.21 * (1 - u) * (0.45 + 0.55 * Math.max(lift, motion.exhale));
       m.position.copy(ember).add(v(u * 0.073 * Math.cos(u * 5 + t), u * 0.36, 0));
     });
     return { can, pack, stick };

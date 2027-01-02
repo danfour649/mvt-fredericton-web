@@ -16,6 +16,11 @@ export type Phase =
   | 'break'
   | 'toast';
 
+// Both the unattended break and the toast after a tap play three sips or puffs.
+export const BREAK_BEATS = 3;
+export const BREAK_BEAT_SECONDS = 10;
+export const BREAK_SECONDS = BREAK_BEATS * BREAK_BEAT_SECONDS;
+
 export const levels = [
   {
     species: 'Yellow perch',
@@ -115,7 +120,10 @@ export class Fishing {
     return this.phase === 'ready' && this.level === 0 && this.catches === 0;
   }
   get idleTime() {
-    return this.guiding ? this.age % 12 : 0;
+    if (this.phase !== 'ready' && this.phase !== 'lost') return 0;
+    // After the tutorial, leave more time to line up a jumping fish
+    // before Rob turns away from the water.
+    return this.guiding ? this.age % 12 : Math.max(0, (this.age % 20) - 4);
   }
   get wriggle() {
     if (this.phase !== 'caught' || this.photographed) return 0;
@@ -141,6 +149,12 @@ export class Fishing {
   risePower = 0.55;
   defended = false;
   fightTime = 0;
+  reeling = 0;
+  crank = 0;
+  get stroke() {
+    return this.fightTime * (3.95 - this.level * 0.24);
+  }
+  keyboard = false;
   private attacked = false;
   private easing = false;
   windup = 0;
@@ -158,12 +172,12 @@ export class Fishing {
     return 0.5 - 0.5 * Math.cos(this.age * 3.6);
   }
   get predator() {
-    return this.level === 2 ? 'Black bear' : 'Bald eagle';
+    return this.level === lastLevel ? 'Orca' : this.level === 2 ? 'Black bear' : 'Bald eagle';
   }
   // One chance to pull away as the animal reaches the line.
   raidCenter = 0.63;
   get raidRadius() {
-    return 0.2 - 0.022 * this.level;
+    return Math.min(1 - this.raidCenter, 0.2 - 0.022 * this.level + (this.keyboard ? 0.08 : 0));
   }
   get canDefend() {
     return Math.abs(this.age / this.raidWindow - this.raidCenter) <= this.raidRadius;
@@ -208,6 +222,8 @@ export class Fishing {
     return this.running ? Math.sin((Math.PI * (this.runTime - this.startRun)) / this.runDuration) : 0;
   }
   aimAt(x: number) {
+    // Aiming interrupts the reminder, but never reset a held cast's power clock.
+    if (this.phase === 'ready' || this.phase === 'lost') this.age = 0;
     if (['ready', 'lost', 'aim'].includes(this.phase)) this.aimX = clamp(x, 0.49, 0.88);
   }
   private newRise() {
@@ -217,6 +233,11 @@ export class Fishing {
   }
   skipBreak() {
     if (this.phase === 'break' || this.phase === 'toast') this.advance();
+  }
+  beginBreak(level = this.level) {
+    this.breaksEnabled = true;
+    this.level = level;
+    this.enter('break');
   }
   private advance() {
     this.enter('ready');
@@ -256,8 +277,16 @@ export class Fishing {
     this.phase = phase;
   }
 
-  press() {
+  private saveFish() {
+    this.defended = true;
+    this.tension = 0.43;
+    this.enter('fight');
+  }
+
+  press(keyboard = false) {
     if (this.held) return;
+    // Keep the timing band fixed for the whole encounter.
+    if (this.phase !== 'raid') this.keyboard = keyboard;
     this.held = true;
     switch (this.phase) {
       case 'ready':
@@ -272,6 +301,7 @@ export class Fishing {
         this.fail('Too soon! Wait for the dip.');
         break;
       case 'strike':
+        this.reeling = this.crank = 0;
         this.tension = 0.37;
         this.runOffset = Math.random() * 0.55;
         this.attackAt = this.castLength * (0.35 + 0.25 * Math.random());
@@ -285,9 +315,7 @@ export class Fishing {
           this.enter('stolen');
           break;
         }
-        this.defended = true;
-        this.tension = 0.43;
-        this.enter('fight');
+        this.saveFish();
         break;
       case 'break':
         this.timed = Math.abs(this.marker - 0.5) < 0.15;
@@ -301,6 +329,10 @@ export class Fishing {
   }
 
   lift(cancel = false) {
+    // If the reel key was already down, its release is a deliberate edge.
+    // Blur, pause and pointer cancellation never count as a defence.
+    if (this.held && this.keyboard && !cancel && this.phase === 'raid' && this.canDefend)
+      this.saveFish();
     this.held = false;
     if (this.phase !== 'aim') return;
     if (cancel) return this.enter('ready');
@@ -346,14 +378,15 @@ export class Fishing {
         if (this.age >= 1.35) this.fail(this.predator + ' stole the catch!');
         break;
       case 'break':
-        if (this.age > 9) this.advance();
-        break;
       case 'toast':
-        if (this.age >= 2.45) this.advance();
+        if (this.age >= BREAK_SECONDS) this.advance();
         break;
       case 'fight': {
         this.fightTime += dt;
         const run = this.running;
+        this.reeling += (Number(this.held) - this.reeling) * (1 - Math.exp(-dt * 9));
+        // Wind faster on the downstroke, slower while lifting against the fish.
+        this.crank += dt * this.reeling * (run ? 3.7 : 8.4 - 4.6 * Math.sin(this.stroke));
         const difficulty = this.level / lastLevel;
         const pull = this.held
           ? run

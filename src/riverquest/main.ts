@@ -6,6 +6,7 @@ import { setupAlbum } from './album';
 import { readSnapshot } from './snapshot';
 import { dishes } from './kitchen';
 import { createScene } from './scene';
+import { reminderWeight } from './motion';
 
 const el = (id: string) => document.getElementById(id)!;
 const play = el('play') as HTMLButtonElement,
@@ -161,7 +162,11 @@ function interrupted(e: PointerEvent) {
 window.addEventListener('pointercancel', interrupted);
 play.addEventListener('lostpointercapture', interrupted);
 window.addEventListener('keydown', (e) => {
-  if (blocked() || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (blocked() || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.repeat) {
+    if (e.code === key) e.preventDefault();
+    return;
+  }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     game.aimAt(game.aimX + (e.key === 'ArrowLeft' ? -0.025 : 0.025));
     return;
@@ -173,6 +178,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code !== 'Space' && e.code !== 'KeyT' && !(e.key === 'Enter' && e.target === play)) return;
   if (
     e.code === 'Space' &&
+    game.phase !== 'raid' &&
     e.target instanceof HTMLButtonElement &&
     e.target !== play &&
     e.target.matches(':focus-visible')
@@ -182,7 +188,7 @@ window.addEventListener('keydown', (e) => {
   if (key || pointer !== null || play.disabled) return;
   if (showChoice()) return;
   key = e.code;
-  game.press();
+  game.press(true);
 });
 window.addEventListener('keyup', (e) => {
   if (key !== e.code) return;
@@ -236,12 +242,16 @@ function updateHud() {
     case 'release':
       if (game.slipped) msg = 'Fish got free · Points kept';
       break;
-    case 'raid':
-      msg = game.predator + (game.canDefend ? ' · Tap now!' : ' · Tap in green');
+    case 'raid': {
+      const action = game.keyboard
+        ? (held ? 'Release' : 'Press') + ' ' + (key || 'Space').replace('KeyT', 'T')
+        : 'Tap';
+      msg = game.predator + ' · ' + action + (game.canDefend ? ' now!' : ' in green');
       progress = age / game.raidWindow;
       break;
+    }
     case 'stolen':
-      msg = game.predator + ' got away!';
+      msg = game.predator + ' took the fish!';
       break;
     case 'break':
       msg = game.brand + ' · Tap in green';
@@ -296,6 +306,11 @@ function updateHud() {
       msg = game.lost;
       break;
   }
+  const reminding = reminderWeight(game.idleTime, reduced.matches) > 0.05;
+  if (reminding && !game.guiding) {
+    msg = game.idleTime > 7 ? 'Hold the gold button ↓' : 'Tap the water to aim';
+  }
+  play.classList.toggle('startCue', reminding || game.guiding || (phase === 'lost' && catches === 0));
   if (phase === 'ready' || phase === 'aim' || phase === 'lost') {
     el('sight').style.left = game.aimX * 100 + '%';
     el('rise').style.left = game.riseX * 100 + '%';
@@ -319,7 +334,6 @@ function updateHud() {
         /* optional in embedded browsers */
       }
     }
-    play.classList.toggle('startCue', game.guiding || (phase === 'lost' && catches === 0));
     el('location').textContent = game.stage.place + ', NB';
     const rest = phase === 'break' || phase === 'toast';
     el('skip').hidden = !rest;
@@ -420,14 +434,43 @@ createScene(canvas)
       };
       void document.fonts.ready.then(openShared);
     }
+    const captureParams = new URLSearchParams(location.search);
+    if (captureParams.has('breakCapture')) {
+      // Recording hook only. Shipped blink gaps stay 2 to 5 seconds.
+      game.beginBreak(1);
+    }
+    const captureStep =
+      captureParams.has('eyeCapture') || captureParams.has('breakCapture') ? 1 / 30 : 0;
     function frame(now: number) {
-      const dt = clamp((now - last) / 1000, 0, 0.12);
+      // Capture recordings advance one 30 fps frame at a time, even if the
+      // machine draws slowly. Normal play still follows the wall clock.
+      const dt = captureStep || clamp((now - last) / 1000, 0, 0.12);
       last = now;
       if (!blocked() && !document.hidden) {
         time += dt;
         game.step(dt);
         updateHud();
         draw(game, time);
+        if (captureStep) {
+          const w = window as unknown as {
+            __eyeFrame?: number;
+            __eyeFrames?: string[];
+            __eyeGrab?: boolean;
+            __eyeSamples?: { frame: number; t: number; closure: number }[];
+            __eyeBlink?: { times: number[]; closure: number };
+          };
+          w.__eyeFrame = (w.__eyeFrame || 0) + 1;
+          if (w.__eyeGrab) {
+            w.__eyeFrames ??= [];
+            w.__eyeFrames.push(canvas.toDataURL('image/jpeg', 0.82));
+            w.__eyeSamples ??= [];
+            w.__eyeSamples.push({
+              frame: w.__eyeFrame,
+              t: time,
+              closure: w.__eyeBlink?.closure ?? 0,
+            });
+          }
+        }
         audio.update(game, reduced.matches);
       } else audio.stop();
       requestAnimationFrame(frame);
