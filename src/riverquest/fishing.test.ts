@@ -303,6 +303,7 @@ describe('River Quest', () => {
   });
   it('holds an unattended break long enough for several sips or drags', () => {
     const f = new Fishing();
+    f.unlocked = 1;
     f.beginBreak(0);
     f.step(9.1);
     expect(f.phase).toBe('break');
