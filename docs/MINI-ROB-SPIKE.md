@@ -12,7 +12,7 @@ This note records a first pass at drawing River Quest's Rob as the on-foot playe
 
 ## Street scale
 
-Rob's mesh is about 1.82 m tall. At street zoom that sits naturally beside the placeholder cars. The same zoomed-out scale boost as the old box keeps him readable when the camera pulls back.
+Rob's mesh is about 1.82 m tall. At the default street framing he reads as a small person beside the placeholder cars: cap, dark vest, tan waders and boots are visible, and the figure stays inside the spawn ring. The same zoomed-out scale boost as the old box keeps him from shrinking away when the camera pulls back. A closer zoom makes the face, pack and stride easy to read. From the tilted north-up camera, heading is clearest when he walks toward or away from the south edge; east and west read as profile.
 
 ## Performance notes
 

@@ -5,7 +5,6 @@ import type { RenderEntity } from '../../core/renderer';
 // River Quest's angler, reused as the on-foot street avatar. The GLB
 // has no clips, so idle and walk are posed on the existing bones.
 export const ROB_URL = '/riverquest/rob.glb';
-export const ROB_HEIGHT_M = 1.82;
 
 const AXIS_X = new T.Vector3(1, 0, 0);
 const AXIS_Z = new T.Vector3(0, 0, 1);
@@ -136,8 +135,10 @@ export class MiniRob {
   private rig: MiniRobRig | null = null;
   private loading: Promise<void> | null = null;
   private disposed = false;
+  private scene: T.Scene;
 
-  constructor(private scene: T.Scene) {
+  constructor(scene: T.Scene) {
+    this.scene = scene;
     this.group.visible = false;
     this.scene.add(this.group);
   }
